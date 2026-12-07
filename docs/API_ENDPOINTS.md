@@ -1,4 +1,8 @@
-# API evidence (25/11/2026)
+# Bằng chứng API (lịch sử 25/11/2026)
+
+> Ưu tiên [CURRENT_STATE](CURRENT_STATE.md) và TEST_REPORT P0 2026-12-07 cho hiện trạng. Giữ nguyên chuỗi bằng chứng bên dưới để không mất nguồn audit; không suy ra live PASS từ kết quả lịch sử hoặc fixture.
+
+> **Trạng thái kiểm toán 2026-12-07:** mã hiện tại dùng plugin projection `/{journal}/api/v1/publicPublications/issues[/{id}]`, không dùng stock anonymous issues API. Các kiểm tra live mới BLOCKED vì localhost OJS không kết nối; mọi bằng chứng live 2026-11-26 bên dưới là STALE cho release hiện tại. Xem tham chiếu contract trước P2 tại [API_P2_REFERENCE](API_P2_REFERENCE.md) và thiết kế tổng thể tại `docs/design/tdu-ejournal-production-evolution/DESIGN.md`.
 
 ## Latest approved tapchi2 evidence (2026-11-26)
 Exact plugin allowlist now tapchi1,tapchi2. Anonymous lists both 200: tapchi1 one issue, tapchi2 zero. tapchi2 requesting tapchi1 issue 1 returns 404. Malformed issue abc now returns 404 in both contexts after controller route fix. Positive second-journal detail/reverse isolation blocked by empty published list. Explicit null publishingMode is permitted by installed nullable schema and anonymous NONE-denying policy; malformed coercion removed. See TEST_REPORT; no access settings/publications changed.

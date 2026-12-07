@@ -1,0 +1,30 @@
+name: P0 quality gates
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+          cache: npm
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+      - run: npm ci
+      - run: npm test
+      - run: php integrations/ojs-public-publications/tests/visibility.php
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npm run build
+      - name: Record build provenance (not deployment approval)
+        run: node scripts/release-manifest.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-manifest
+          path: release-manifest.json

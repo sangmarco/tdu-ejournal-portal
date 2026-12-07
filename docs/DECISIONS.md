@@ -1,4 +1,10 @@
-# Decision log
+# Nhật ký quyết định
+
+- D18 (2026-12-07, P1): theo lựa chọn mới của chủ dự án, catalog dùng **PostgreSQL riêng cho portal**, thay khuyến nghị SQLite ban đầu trong design. OJS DB giữ nguyên. Prototype inject SQL transaction interface; chưa tự cài driver/service/migration. TTL cứng 240 giây từ đầu reconcile, fail closed khi hết hạn; atomic replace xóa withdrawals, purge fence writer. Memory adapter chỉ fixture. UI vẫn direct đến khi DB integration được nghiệm thu; không tuyên bố 500 RPS từ microbenchmark. Xem P1_CATALOG.md.
+
+- D17 (2026-12-07, P0): chưa có nguồn có thẩm quyền thì dùng thông báo không có dữ liệu, không đoán license/contact/editorial policy. Chưa đưa license vào projection; không suy quyền PDF từ metadata. Contact không thu thập dữ liệu thay vì form no-op. CI không tương đương live acceptance; runbook không tương đương deployment approval. Hiện trạng hợp nhất tại CURRENT_STATE.md; quyết định lịch sử bên dưới không thay thế đính chính mới.
+
+## Quyết định lịch sử (giữ nguyên bằng chứng)
 - D16 (2026-11-26, live integration): Deployed and activated independent GenericPlugin `publicPublications` in `C:\xampp\htdocs\ojs\plugins\generic\publicPublications` for pilot context `tapchi1`.
   - Registered via `APIHandler::endpoints::plugin` (`function ($hook, $router)` in OJS 3.5.0.6).
   - Controller `PublicPublicationsController` extends `PKPBaseController` with `authorize()` returning true and fail-closed `Visibility::context()`.

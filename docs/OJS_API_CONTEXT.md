@@ -1,4 +1,6 @@
-# OJS API context – evidence from 25/11/2026
+# Bối cảnh API OJS — bằng chứng lịch sử 25/11/2026
+
+> Hiện trạng tiếng Việt tại CURRENT_STATE.md; kiểm tra mới tại TEST_REPORT.md. Những đoạn OAI=0, chỉ tapchi1 hoặc chưa có bìa bên dưới là lịch sử, không phải kết luận hiện hành.
 Installed source verified read-only on 2026-11-26: `C:\xampp\htdocs\ojs\dbscripts\xml\version.xml:13–20` declares OJS 3.5.0.6, tag 3_5_0-6 (2026-10-31). Database upgrade state not inspected. Base http://localhost/ojs/index.php; approved test journal tapchi1, numeric context 1. Fresh anonymous REST list/detail return 401; locale reader pages and OAI are reachable. See API_ENDPOINTS for exact middleware chain and TEST_REPORT for scope.
 
 ## Installed visibility evidence (supersedes historical uncertainty below)
