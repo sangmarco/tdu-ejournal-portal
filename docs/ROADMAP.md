@@ -1,6 +1,37 @@
 # Lộ trình
 
-## Cập nhật công cụ trích dẫn học thuật tự động và chia sẻ bài báo (2026-11-26; mới nhất)
+## Bài báo mới nhất và sidebar Landing (2026-12-09; mới nhất)
+- HOÀN TẤT: trình bày tối đa hai bài OJS thật; khi chưa có dữ liệu công khai, dùng hai thẻ minh họa có cảnh báo, không giả lập PDF/trích dẫn.
+- HOÀN TẤT: bố trí CTA Gửi bài báo cùng logo trường và logo Khoa Công nghệ thông tin ở sidebar; responsive desktop/mobile.
+- HOÀN TẤT: thu hẹp sidebar, cân bằng kích thước hiển thị hai logo, tăng cỡ tiêu đề trường; cả hai tiêu đề giữ một hàng, tên khoa nhỏ hơn.
+- HOÀN TẤT: xóa gallery bìa demo bị trùng với hai thẻ minh họa trong bài mới nhất.
+- HOÀN TẤT: bỏ riêng khối Danh mục tạp chí khỏi Landing; không thay đổi trang danh mục riêng.
+- ĐẠT: `npm test` 20/20, TypeScript, lint component, `git diff --check`, GET `/vi` HTTP 200.
+- BROWSER: **BLOCKED** vì Playwright Chromium không có sẵn; production build chưa chạy lại.
+
+## Tái bố cục thống kê Landing (2026-12-09; mới nhất)
+- HOÀN TẤT: bỏ thanh tìm kiếm trong content, giữ chức năng tìm kiếm ở header; đặt tiêu đề ngay dưới banner và bố cục thống kê responsive theo Figma.
+- HOÀN TẤT: hiển thị 1000 bài báo Việt Nam, 600 bài báo quốc tế, hạng 100 Việt Nam và 6.969 thế giới về Giáo dục chất lượng theo số liệu người dùng cung cấp; chưa xác minh trực tiếp từ OJS/THE. CTA gửi bài nằm trong sidebar bài mới nhất.
+- HOÀN TẤT: banner nhỏ dùng bản 1600×803 riêng để tránh trùng nguồn hero và giảm tải ảnh.
+- ĐẠT: `npm test` 20/20, TypeScript, lint component và HTTP cục bộ 200.
+- CHỜ: browser bị chặn do thiếu Playwright Chromium; production build chưa chạy lại. Xác minh số liệu bằng nguồn chính thức trước khi trình bày như dữ liệu OJS/THE.
+- CÒN TỒN TẠI: `npm run lint` toàn dự án thất bại ở 15 lỗi và 1 cảnh báo `.cjs` dưới `.github/prompts/`.
+
+## Cập nhật Header theo ảnh tham chiếu (2026-12-09)
+- HOÀN TẤT: header có đúng 5 mục điều hướng, icon tìm kiếm, nút Đăng nhập/Đăng ký dạng UI, chuyển ngôn ngữ và menu mobile.
+- HOÀN TẤT: thay monogram TDU bằng logo chính thức `public/images/logos/logo_truong.png`; kiểm tra ảnh header tải được ở browser.
+- ĐẠT: kiểm tra trình duyệt tại 375/768/1024/1440/1920px; menu mobile có đủ mục, không tràn ngang; lint component, TypeScript và unit tests đều đạt.
+- CHỜ: kích hoạt các nút tài khoản khi có URL OJS hợp lệ.
+
+## Cập nhật Landing page Figma (2026-12-09)
+- HOÀN TẤT: xây dựng bố cục trang chủ VI/EN theo frame “TRANG CHỦ 2”; thay vùng banner 1481×744 bằng ảnh banner đã cung cấp, dùng logo trường và họa tiết quả địa cầu.
+- HOÀN TẤT: thêm bìa demo trong khu vực minh họa có ghi rõ không phải ấn phẩm TDU; không đưa chúng vào danh sách dữ liệu OJS.
+- ĐẠT: unit tests 20/20, TypeScript, lint component và kiểm tra trình duyệt VI 1920/1440/1024/768/375 + EN 375; ảnh tải được và không tràn ngang.
+- HOÀN TẤT: production build trong bản sao cô lập, không ảnh hưởng dev server.
+- CHỜ: live OJS integration khi có journal công khai được cấu hình.
+- CHỜ: sửa lỗi lint toàn dự án ở các script `.cjs` dưới `.github/prompts/`.
+
+## Cập nhật công cụ trích dẫn học thuật tự động và chia sẻ bài báo (2026-11-26)
 - HOÀN TẤT: Xây dựng module trích dẫn học thuật độc lập `src/lib/citation.ts` hỗ trợ 3 chuẩn định dạng quốc tế APA 7th Edition, BibTeX và RIS.
 - HOÀN TẤT: Kiểm thử đơn vị tự động 23/23 ĐẠT với 3 ca kiểm thử định dạng học thuật trong `src/lib/citation.test.ts`.
 - HOÀN TẤT: Thiết kế component tương tác `ArticleActions.tsx` (sao chép trích dẫn, tải tệp `.bib`/`.ris`, sao chép liên kết, chia sẻ qua email, bản quyền CC BY-NC 4.0).

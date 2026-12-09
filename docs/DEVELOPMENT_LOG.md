@@ -1,5 +1,71 @@
 # Nhật ký phát triển
 
+## 2026-12-09 — căn chỉnh thẻ logo sidebar
+- Thu hẹp cột sidebar, scale riêng hai ảnh có khoảng trắng nội bộ khác nhau để logo cân bằng; tăng cỡ tên trường, giữ một hàng; tên khoa nhỏ hơn và cũng một hàng.
+- `npx tsc --noEmit`, ESLint component, unit tests (20/20), `git diff --check` và SSR VI xác nhận tên/logo — ĐẠT.
+
+## 2026-12-09 — bỏ khối Danh mục tạp chí khỏi Landing
+- Xóa section danh mục, nút CTA và trạng thái rỗng khỏi trang chủ theo ảnh tham chiếu; giữ route và liên kết footer danh mục riêng cùng CTA trong sidebar bài báo mới nhất.
+- `npx tsc --noEmit`, lint component, `git diff --check` và kiểm tra SSR `/vi` — ĐẠT; heading section danh mục không còn trên trang chủ.
+
+## 2026-12-09 — bỏ gallery bìa demo trùng lặp
+- Xóa mục “Một số bìa tạp chí mẫu” vì hai ảnh demo đã được dùng trong các thẻ bài báo mới nhất.
+- TypeScript, ESLint component, `git diff --check` và kiểm tra SSR nội dung `/vi` đạt; không còn tiêu đề gallery dư.
+
+## 2026-12-09 — bố cục bài báo mới nhất và sidebar
+- Dựng khu vực hai cột theo ảnh tham chiếu: bài báo bên trái, CTA gửi bài và logo Trường Đại học Thành Đông/Khoa Công nghệ thông tin bên phải; xếp dọc ở màn nhỏ.
+- Hiển thị tối đa hai bài công khai từ OJS; khi chưa có bài, dùng hai ảnh và nội dung mẫu trong thẻ ghi rõ minh họa, không phải dữ liệu TDU. Nút PDF và trích dẫn của thẻ mẫu bị vô hiệu hóa.
+- `npm test` (20/20), `npx tsc --noEmit`, `npx eslint 'app/[locale]/PortalContent.tsx'`, `git diff --check` và GET `/vi` (HTTP 200) — ĐẠT.
+- Browser trực quan — BỊ CHẶN: thiếu Playwright Chromium. Production build và live OJS integration chưa chạy trong lượt này.
+
+## 2026-12-09 — bổ sung hàng xếp hạng thế giới Landing
+- Thêm chỉ số 6.969 thế giới và nhãn Giáo dục chất lượng / THE Impact Rankings – SDG 4 thành hàng riêng bên dưới khối quả địa cầu; ở màn nhỏ, phần mô tả xuống hàng để tránh chèn lấn.
+- Chỉ số 6.969 lấy từ ảnh tham chiếu người dùng cung cấp, chưa xác minh trực tiếp từ THE; không thêm năm xếp hạng.
+- `npm test` (20/20), `npx tsc --noEmit`, `npx eslint 'app/[locale]/PortalContent.tsx'`, `git diff --check` và GET `/vi` qua localhost (HTTP 200) — ĐẠT.
+- Browser trực quan — BỊ CHẶN: Playwright không có Chromium tại đường dẫn cache hiện tại. Production build và live OJS integration chưa chạy trong lượt này.
+
+## 2026-12-09 — khôi phục JSX Landing và thống nhất nguồn số liệu
+- Sửa lại JSX từ `return` của `PortalContent` sau khi đoạn giao diện bị thay thế nhầm; giữ nguyên banner, bố cục thống kê, danh mục và các phần Landing còn lại.
+- Giữ các chỉ số 1000 bài báo Việt Nam, 600 bài báo quốc tế và hạng 100 Việt Nam về THE Impact Rankings – SDG 4 theo thông tin người dùng cung cấp; không xem là dữ liệu đã xác minh trực tiếp từ OJS/THE. Quả địa cầu chỉ mang tính trang trí.
+- `npm test` (20/20), `npx tsc --noEmit`, `npx eslint 'app/[locale]/PortalContent.tsx'`, `git diff --check` và GET `/vi` qua localhost (HTTP 200) — ĐẠT.
+- Browser và production build chưa chạy lại sau lần khôi phục; OJS live integration vẫn bị chặn vì chưa cấu hình journal công khai.
+
+## 2026-12-09 — tái bố cục Landing theo ảnh Figma
+- Bỏ form tìm kiếm trong content, giữ biểu tượng/tuyến tìm kiếm ở header; đưa tiêu đề thống kê ngay dưới hero và dựng lưới responsive với số bài tiếng Việt, tiếng Anh, số journal và tổng số bài đã xuất bản.
+- Số bài được tính từ các bài OJS của registry cấu hình và chỉ hiển thị khi mọi journal đọc thành công; khi registry rỗng hoặc dữ liệu không đầy đủ, hiển thị `—`. CTA gửi bài được chuyển sang tiêu đề danh mục để giữ chức năng hiện có.
+- Thêm `public/images/banners/banner-small.jpg`, bản JPEG 1600×803 (~328 KB) từ banner người dùng cung cấp, dùng riêng cho banner thu nhỏ; tránh trùng URL Next Image với hero. Giữ ảnh mock chỉ trong vùng minh họa đã gắn nhãn và quả địa cầu ở vai trò trang trí.
+- Browser: VI tại 1920/1440/1024/768/375 và EN tại 375 — ĐẠT; title trên một dòng ở desktop/tablet, wrap ở mobile; content không có thanh search, tìm kiếm header còn hoạt động, ảnh tải và không tràn ngang.
+- `npm test` 20/20, `npx tsc --noEmit`, lint component — ĐẠT. `npm run lint` — KHÔNG ĐẠT với 15 lỗi và 1 cảnh báo đã có trong `.github/prompts/**/scripts/*.cjs`.
+- Production build — ĐẠT trong bản sao cô lập sau khi cài dependencies tại bản sao. Lần thử đầu với symlink `node_modules` ngoài Turbopack root thất bại; không ảnh hưởng workspace/dev server. `npm ci` cô lập thông báo 2 advisory (1 low, 1 critical); không thay dependency hoặc lockfile.
+- OJS live integration — BỊ CHẶN: không có journal công khai cấu hình trong môi trường này. Xem TEST_REPORT để biết kết quả từng lệnh.
+
+## 2026-12-09 — tích hợp banner, logo và ảnh minh họa Landing
+- Thay placeholder bằng `public/images/banners/banner.png`; ảnh 4096×2057 giữ nguyên tỷ lệ, giới hạn chiều rộng theo khung Figma 1481px, không crop nội dung chữ. Dùng `loading="eager"` cho banner đầu trang theo chẩn đoán của Next.js.
+- Thay monogram trong `src/components/layout/Header.tsx` bằng `public/images/logos/logo_truong.png`; không đổi menu hoặc nút tài khoản.
+- Dùng `nua_qua_cau.png` làm họa tiết nhẹ ở khối khám phá. Đưa `demo1.png` và `demo2.jpg` vào mục “Ảnh minh họa” riêng, nêu rõ chúng không phải ấn phẩm/dữ liệu TDU.
+- Xác minh ảnh thực tế trong browser: banner, logo, họa tiết và hai bìa tải được; VI 1920/1440/1024/768/375 và EN 375 không tràn ngang. Sau khi thêm `loading="eager"` cho banner và giảm kích thước họa tiết, không còn cảnh báo LCP liên quan ảnh trong lần kiểm tra cuối.
+- `npm test` 20/20, `npx tsc --noEmit`, `npx eslint 'app/[locale]/PortalContent.tsx' 'src/components/layout/Header.tsx'`: ĐẠT. `npm run lint`: KHÔNG ĐẠT do 15 lỗi và 1 cảnh báo ở các script `.cjs` trong `.github/prompts/brand` và `.github/prompts/design-system`.
+- `npm run build`: ĐẠT trong bản sao cô lập (63 route-generation entries), không ghi đè `.next` của dev server. `curl` GET `http://localhost:3000/vi`: HTTP 200. OJS live integration BỊ CHẶN do môi trường chưa có journal công khai cấu hình. Figma MCP refresh BỊ CHẶN bởi HTTP 429; sử dụng số đo frame đã được ghi nhận trước đó.
+
+## 2026-12-09 — chỉnh header theo danh sách mục xác nhận
+- Sửa `src/components/layout/Header.tsx` với đúng thứ tự: Trang chủ, Giới thiệu, Số mới nhất, Các số đã xuất bản, Tác giả & Phản biện; thêm icon tìm kiếm và hai nút Đăng nhập/Đăng ký.
+- Mục Tác giả & Phản biện mở submenu đến hai trang hướng dẫn hiện có. Các nút tài khoản được dựng giao diện nhưng disabled theo yêu cầu vì chưa có URL đích.
+- Browser kiểm tra ở 375/768/1024/1440/1920px: không tràn ngang; xác nhận menu mobile, nhãn điều hướng và trạng thái nút tài khoản.
+- `npx eslint 'src/components/layout/Header.tsx'`, `npx tsc --noEmit`, `npm test` (20/20): ĐẠT. Production build chưa chạy để giữ nguyên dev server đang hoạt động.
+
+## 2026-12-09 — làm mới header theo ảnh tham chiếu (bản đầu, đã điều chỉnh)
+- Thiết kế lại `src/components/layout/Header.tsx` với thương hiệu TDU hai dòng, điều hướng desktop, nút tìm kiếm, chuyển VI/EN, CTA gửi bài và menu responsive.
+- Không có logo trường trong assets; dùng monogram chữ TDU tạm thời. Không thêm nút đăng nhập/đăng ký khi chưa có URL OJS công khai được xác minh; CTA dẫn tới route gửi bài hiện có.
+- Browser kiểm tra header ở 320/375/768/1024/1440px: không tràn ngang; menu di động mở/đóng và hiển thị đúng liên kết.
+- `npx eslint 'src/components/layout/Header.tsx'`, `npx tsc --noEmit`, `npm test`: ĐẠT. Production build chưa chạy để không ảnh hưởng dev server đang hoạt động.
+
+## 2026-12-09 — Landing page theo thiết kế Figma
+- Đọc frame “TRANG CHỦ 2” trong file WEB KHOA HỌC THÀNH ĐÔNG. Frame desktop là 1481×5616; node banner `8:206` là vùng ảnh 1481×744, asset chưa được thêm theo yêu cầu nên chỉ giữ placeholder.
+- Cập nhật `app/[locale]/PortalContent.tsx`: giữ VI/EN, tìm kiếm, header/footer và tích hợp dữ liệu; bổ sung banner slot, thống kê động từ danh mục OJS, danh mục journal và bài mới chia theo ngôn ngữ metadata. Giao diện theo màu và bo góc trên Figma.
+- Không hard-code số liệu, thứ hạng, bài mẫu, DOI hoặc khả năng tải PDF từ mockup. Chỉ hiển thị số bài khi mọi journal đọc thành công; metadata ngôn ngữ không nhận diện được hiển thị trong nhóm bài mới nhất.
+- Kết quả: `npm test` 20/20 ĐẠT; `npx tsc --noEmit` ĐẠT; `npx eslint 'app/[locale]/PortalContent.tsx'` ĐẠT; `npm run build` ĐẠT (63 route-generation entries). `npm run lint` TOÀN DỰ ÁN thất bại với 15 lỗi và 1 cảnh báo từ `.cjs` trong `.github/prompts/brand` và `.github/prompts/design-system`.
+- Bản production local trả HTTP 200 cho `/vi`; danh mục OJS chưa cấu hình ở môi trường này nên live data check BỊ CHẶN. Playwright không có trong dependencies; chưa chạy nghiệm thu viewport. Banner asset và nghiệm thu responsive vẫn chờ.
+
 ## 2026-11-26 — tích hợp công cụ trích dẫn học thuật tự động (APA/BibTeX/RIS) và chia sẻ bài báo
 - Đối chiếu yêu cầu wireframe trang 2 (Article Detail) trong `docs/UI_UX_GUIDELINES.md`:
   - Wireframe yêu cầu có công cụ trích dẫn khoa học (APA, RIS, BibTeX), chia sẻ (share link, email) và tuyên bố bản quyền / truy cập mở.

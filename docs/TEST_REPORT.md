@@ -1,5 +1,95 @@
 # Báo cáo kiểm thử
 
+## 2026-12-09 — căn chỉnh thẻ logo sidebar
+- `npx tsc --noEmit` — **PASS**.
+- `npx eslint 'app/[locale]/PortalContent.tsx'` — **PASS**.
+- `npm test` — **PASS**, 20/20.
+- `git diff --check` — **PASS**.
+- SSR `/vi` qua `curl` — **PASS**: hai logo và nhãn trường/khoa hiển thị; cột sidebar hẹp hơn, tiêu đề có `whitespace-nowrap`, nhãn khoa nhỏ hơn và không xuống dòng.
+- Browser trực quan — **NOT RUN**; chưa có Playwright Chromium trong môi trường.
+
+## 2026-12-09 — bỏ khối Danh mục tạp chí khỏi Landing
+- `npx tsc --noEmit` — **PASS**.
+- `npx eslint 'app/[locale]/PortalContent.tsx'` — **PASS**.
+- `git diff --check` — **PASS**.
+- SSR qua `curl -fsS http://localhost:3000/vi` — **PASS**: heading section `journal-directory-title` không còn; liên kết footer vẫn được giữ.
+- Unit tests — **NOT RUN** cho lần xóa JSX thuần; lần chạy gần nhất trước đó đạt 20/20. Browser trực quan — **BLOCKED** do thiếu Playwright Chromium.
+
+## 2026-12-09 — bỏ gallery bìa demo trùng lặp
+- `npx tsc --noEmit` — **PASS**.
+- `npx eslint 'app/[locale]/PortalContent.tsx'` — **PASS**.
+- `git diff --check` — **PASS**.
+- SSR qua `curl -fsS http://localhost:3000/vi` — **PASS**: phần “Số bài báo mới nhất”, CTA và nhãn demo còn; tiêu đề “Một số bìa tạp chí mẫu” không còn.
+
+## 2026-12-09 — bài báo mới nhất và sidebar Landing
+- `npm test` — **PASS**, 20/20.
+- `npx tsc --noEmit` — **PASS**.
+- `npx eslint 'app/[locale]/PortalContent.tsx'` — **PASS**.
+- `git diff --check` — **PASS**.
+- `curl -sS -o /dev/null -w 'HTTP %{http_code}\n' --max-time 10 http://localhost:3000/vi` — **PASS**, HTTP 200.
+- Browser trực quan — **BLOCKED**: thiếu Playwright Chromium (`chrome-headless-shell` không tồn tại trong cache). Production build — **NOT RUN**; live OJS — **BLOCKED**, chưa có journal công khai cấu hình.
+
+## 2026-12-09 — bổ sung hàng xếp hạng thế giới Landing
+- `npm test` — **PASS**, 20/20.
+- `npx tsc --noEmit` — **PASS**.
+- `npx eslint 'app/[locale]/PortalContent.tsx'` — **PASS**.
+- `git diff --check` — **PASS**.
+- `curl -sS -o /dev/null -w 'HTTP %{http_code}\n' --max-time 10 http://localhost:3000/vi` — **PASS**, HTTP 200.
+- Browser trực quan — **BLOCKED**: Playwright Chromium chưa được cài tại cache hiện tại (`chrome-headless-shell` không tồn tại). Không cài thêm trong lượt này. Production build — **NOT RUN**; live OJS — **BLOCKED**, chưa có journal công khai cấu hình.
+
+## 2026-12-09 — khôi phục JSX Landing
+- `npm test` — **PASS**, 20/20.
+- `npx tsc --noEmit` — **PASS**.
+- `npx eslint 'app/[locale]/PortalContent.tsx'` — **PASS**.
+- `git diff --check -- 'app/[locale]/PortalContent.tsx'` — **PASS**.
+- `curl -sS -o /dev/null -w 'HTTP %{http_code}\n' --max-time 10 http://localhost:3000/vi` — **PASS**, HTTP 200.
+- Browser sau lần khôi phục và production build — **NOT RUN**; chưa có lượt xác minh mới sau sửa JSX. OJS live integration — **BLOCKED**, chưa cấu hình journal công khai.
+
+## 2026-12-09 — tái bố cục thống kê Landing
+- `npm test` — **PASS**, 20/20.
+- `npx tsc --noEmit` — **PASS**.
+- `npx eslint 'app/[locale]/PortalContent.tsx'` — **PASS**.
+- `npm run lint` — **FAIL**, 15 lỗi `@typescript-eslint/no-require-imports` và 1 cảnh báo `no-unused-vars` trong các script `.cjs` tại `.github/prompts/brand` và `.github/prompts/design-system`; không nằm trong component đã sửa.
+- Browser trên dev server hiện có: VI tại 1920/1440/1024/768/375 và EN tại 375 — **PASS**; title một dòng ở desktop/tablet, wrap hợp lý thành 2 dòng ở mobile; không có form/input search trong main, liên kết search ở header còn, ảnh hero/banner nhỏ/mock tải thành công và không có tràn ngang. Môi trường không có journal công khai cấu hình; giao diện hiển thị `—`, không suy diễn số liệu OJS.
+- `npm run build` — **PASS**, Next.js 16.4.6/Turbopack sinh 63 route-generation entries trong bản sao cô lập. Lần thử đầu dùng symlink `node_modules` ngoài Turbopack root **FAIL** với lỗi không tìm thấy `next/package.json`; cài dependencies riêng trong bản sao rồi chạy lại thành công. `npm ci` trong bản sao báo 2 audit advisories (1 low, 1 critical); không sửa dependency.
+- Chromium/Next có cảnh báo preload banner chọn candidate 1920w nhưng ảnh thực tế dùng 2048w trên trang kiểm tra mặc định; ảnh vẫn tải, không có lỗi hiển thị. Sau khi tách URL banner nhỏ, cảnh báo LCP do cùng URL hero/banner nhỏ không còn. Cần xác nhận preload ở trình duyệt/viewport triển khai khác.
+- Live OJS integration — **BLOCKED** vì registry công khai chưa được cấu hình; không xem fixture hay dữ liệu rỗng là kiểm thử tích hợp.
+
+## 2026-12-09 — tích hợp assets Landing
+- `npm test` — **PASS**, 20/20.
+- `npx tsc --noEmit` — **PASS**.
+- `npx eslint 'app/[locale]/PortalContent.tsx' 'src/components/layout/Header.tsx'` — **PASS**.
+- Browser trên dev server hiện có: `/vi` tại viewport 1920/1440/1024/768/375, `/en` tại 375 — **PASS**; không tràn ngang, logo/banner/họa tiết/hai bìa minh họa đều tải được. Accessibility snapshot xác nhận nhãn ảnh và phần công khai rằng bìa demo không thuộc TDU.
+- `curl -sS -o /dev/null -w 'HTTP %{http_code}\n' --max-time 5 http://localhost:3000/vi` — **PASS**, HTTP 200. Môi trường không có journal công khai cấu hình, nên dữ liệu OJS trực tiếp **BLOCKED**.
+- `npm run lint` — **FAIL**, 15 lỗi `@typescript-eslint/no-require-imports` và 1 cảnh báo trong các script `.cjs` thuộc `.github/prompts/brand` và `.github/prompts/design-system`; không phát sinh từ hai component sửa đổi.
+- `npm run build` — **PASS**, Next.js 16.4.6/Turbopack biên dịch và sinh 63 route-generation entries trong bản sao cô lập; thư mục `.next` của dev server không bị đụng tới. Figma MCP refresh — **BLOCKED**, API trả HTTP 429; đối chiếu bằng kích thước frame/banner đã xác minh trong lần đọc trước.
+- Trong lần rà soát browser đầu tiên, Next.js cảnh báo banner LCP; sau khi thêm `loading="eager"` và thu nhỏ họa tiết trang trí, không còn cảnh báo LCP ảnh ở lần kiểm tra cuối.
+
+## 2026-12-09 — chỉnh header theo danh sách mục xác nhận
+- `npx eslint 'src/components/layout/Header.tsx'` — **PASS**.
+- `npx tsc --noEmit` — **PASS**.
+- `npm test` — **PASS**, 20/20.
+- Browser tại `http://localhost:3000/vi` — **PASS**: header không tràn ngang tại 375/768/1024/1440/1920px; menu mobile có đủ mục và hai nút tài khoản disabled như yêu cầu.
+- `npm run build` — **NOT RUN** để giữ nguyên dev server đang hoạt động. Live OJS integration — **NOT RUN**, thay đổi chỉ giới hạn ở header.
+
+## 2026-12-09 — Header theo ảnh tham chiếu (bản đầu, đã thay thế)
+- `npx eslint 'src/components/layout/Header.tsx'` — **PASS**.
+- `npx tsc --noEmit` — **PASS**.
+- `npm test` — **PASS**, 20/20.
+- Browser trên `http://localhost:3000/vi` — **PASS**: header không tràn ngang tại 320/375/768/1024/1440px; menu di động mở/đóng và hiển thị đủ liên kết.
+- Tab trình duyệt cũ tại `http://localhost:3102/vi` không kết nối được (**ERR_CONNECTION_REFUSED**); chuyển sang dev server đang hoạt động tại cổng 3000 và xác nhận trang trả HTTP 200.
+- `npm run build` — **NOT RUN** để giữ nguyên dev server sẵn có. Live OJS integration — **NOT RUN**, thay đổi chỉ giới hạn ở header.
+
+## 2026-12-09 — Landing page theo Figma
+- `npm test` — **PASS**, 20/20.
+- `npx tsc --noEmit` — **PASS**.
+- `npx eslint 'app/[locale]/PortalContent.tsx'` — **PASS**.
+- `npm run build` — **PASS**, Next.js 16.4.6/Turbopack tạo build và sinh 63 route-generation entries.
+- `npm run lint` — **FAIL**, 15 lỗi `@typescript-eslint/no-require-imports` và 1 cảnh báo trong các script `.cjs` dưới `.github/prompts/brand` và `.github/prompts/design-system`; file landing page không có lỗi lint.
+- `npm run start -- --port 3102`, sau đó `curl -sS -o /dev/null -w 'HTTP %{http_code}\n' http://localhost:3102/vi` — **PASS**, HTTP 200. Đã kiểm tra accessibility snapshot và ảnh desktop; trang hiển thị đúng trạng thái chưa cấu hình journal.
+- Tích hợp OJS — **BLOCKED**: môi trường hiện tại không có journal công khai cấu hình, nên không thể xác nhận dữ liệu thật. Nghiệm thu Playwright ở 375/768/1024/1440 — **NOT RUN**, Playwright không cài cục bộ. Kiểm thử PHP plugin — **NOT RUN**, không thay đổi plugin OJS.
+- Banner — **PENDING**: Figma node `8:206` là vùng 1481×744; chưa có asset theo yêu cầu. Chưa tuyên bố nghiệm thu responsive/live integration.
+
 ## 2026-11-26 — Tích hợp công cụ trích dẫn học thuật tự động (APA/BibTeX/RIS) và chia sẻ bài báo
 - **Nghiệm thu định dạng trích dẫn khoa học**:
   - `formatAPA()`: Kiểm tra định dạng theo chuẩn APA 7th Edition với đầy đủ tên tác giả, năm, tiêu đề, tên tạp chí, tập, số, trang và DOI. Trường hợp thiếu tác giả hoặc năm có cơ chế fallback `(n.d.)` chuẩn học thuật.
