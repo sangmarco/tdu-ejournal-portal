@@ -1,5 +1,10 @@
 # Bắt đầu tại đây — bàn giao cho phiên tiếp theo
 
+## Hướng dẫn phát triển giao diện Portal 2026-12-09
+- Đã bổ sung [PORTAL_UI_DEVELOPMENT.md](PORTAL_UI_DEVELOPMENT.md) cho banner, header, footer và trang chủ trong cùng ứng dụng Next.js.
+- Tài liệu xác định ranh giới Portal/OJS, cấu trúc file hiện tại, kiến trúc Server/Client Component, dữ liệu/i18n/SEO/design system, quy trình nhánh, quality gates và tiêu chí nghiệm thu.
+- Đây là tài liệu hướng dẫn; chưa redesign hoặc thay đổi mã giao diện. Trước khi triển khai cần chốt nội dung/tài sản thương hiệu và nhánh nền vì P2 đang ở nhánh riêng chưa merge.
+
 ## P1 nền tảng 2026-12-07 — mới nhất
 - Đã giảm duplicate list trong aggregate, memoization request-scoped, bài detail dừng ở issue chứa bài; worst-case direct vẫn scan vì v1 thiếu lookup.
 - Thêm prototype PostgreSQL catalog/interface/synchronizer TTL 240s, fencing/backoff/atomic replacement/purge, GIN search adapter; chưa driver/DB/UI integration. Không SQLite, không đổi OJS DB. Xem `P1_CATALOG.md`.

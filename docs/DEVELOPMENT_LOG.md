@@ -1,5 +1,13 @@
 # Nhật ký phát triển
 
+## 2026-12-09 — tài liệu phát triển UI shell và trang chủ Portal
+
+- Tạo `docs/PORTAL_UI_DEVELOPMENT.md` cho việc phát triển banner/hero, header, footer và trang chủ chung trong ứng dụng Next.js hiện có.
+- Ghi rõ ranh giới: Portal chịu trách nhiệm trình bày; OJS là nguồn dữ liệu xuất bản, visibility và galley entitlement.
+- Đối chiếu cấu trúc thực tế (`app/[locale]`, `src/components/layout`, `PortalContent`, `globals.css`) và đề xuất Server Component mặc định, client boundary tối thiểu.
+- Bổ sung quy định VI/EN, SEO, design tokens, accessibility, responsive, trạng thái loading/empty/error, quy trình feature branch và acceptance gates.
+- Chỉ thay đổi tài liệu; không redesign, không sửa OJS/DB/env, không merge/deploy và không chạy test/build vì không thay đổi mã runtime.
+
 ## 2026-12-07 — Triển khai P2: metadata học thuật (DOI, license, structured authors, ORCID, keywords)
 
 - **Mục tiêu P2:** Mở rộng projection v1 với DOI, license, ISSN, structured authors/ORCID (verified flag), abstract, keywords; implement generateMetadata động cho citation/OpenGraph/JSON-LD ScholarlyArticle; test negative cases (withdrawn/private); update Vietnamese docs.
