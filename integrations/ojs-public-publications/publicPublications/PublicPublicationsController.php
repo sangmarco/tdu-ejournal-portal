@@ -50,6 +50,24 @@ class PublicPublicationsController extends PKPBaseController
         $n = (int) $value;
         return $n >= $min && $n <= $max ? $n : null;
     }
+
+    // P2: validate ISSN format; not full checksum validation
+    private function isValidIssn(?string $issn): bool {
+        return $issn && preg_match('/^[0-9]{4}-?[0-9]{3}[0-9X]$/i', $issn) ? true : false;
+    }
+
+    // P2: validate DOI URL format
+    private function isValidDoiUrl(?string $url): bool {
+        return $url && preg_match('#^https://doi\.org/[0-9.a-z\-()\/]+$#i', $url) ? true : false;
+    }
+
+    // P2: validate license URL format with safe protocol
+    private function isValidLicenseUrl(?string $url): bool {
+        if (!$url) return false;
+        $parsed = parse_url($url);
+        return isset($parsed['scheme']) && in_array($parsed['scheme'], ['http', 'https']) && !isset($parsed['user']) ? true : false;
+    }
+
     private function issueDto($i): ?array
     {
         $c = $this->getRequest()->getContext();
@@ -69,6 +87,17 @@ class PublicPublicationsController extends PKPBaseController
             }
             if (!empty($coverUrl)) $dto['coverUrl'] = $coverUrl;
         }
+        
+        // P2: optional ISSN and DOI at issue level
+        $printIssn = $c->getData('printIssn');
+        $onlineIssn = $c->getData('onlineIssn');
+        if ($this->isValidIssn($printIssn) || $this->isValidIssn($onlineIssn)) {
+            $dto['issn'] = [];
+            if ($this->isValidIssn($printIssn)) $dto['issn']['print'] = $printIssn;
+            if ($this->isValidIssn($onlineIssn)) $dto['issn']['online'] = $onlineIssn;
+        }
+        // Note: issue-level DOI would come from $i->getDoi() if available
+        
         return $dto;
     }
     private function readerUrl(string $page, $id): string
@@ -76,6 +105,60 @@ class PublicPublicationsController extends PKPBaseController
         $r = $this->getRequest();
         return $r->getDispatcher()->url($r, Application::ROUTE_PAGE, $r->getContext()->getPath(), $page, 'view', [$id], urlLocaleForPage: '');
     }
+
+    // P2: map OJS author objects to public author array; never invent names
+    private function mapAuthors($authors): array {
+        $result = [];
+        if (!is_iterable($authors)) return $result;
+        foreach ($authors as $author) {
+            if (!is_object($author)) continue;
+            $displayName = $author->getFullName();
+            if (!$displayName || !is_string($displayName)) continue;
+            $entry = ['displayName' => $displayName];
+            if ($author->getGivenName()) $entry['givenName'] = $author->getGivenName();
+            if ($author->getFamilyName()) $entry['familyName'] = $author->getFamilyName();
+            // P2: ORCID from public data, format validated
+            $orcid = $author->getOrcid();
+            if ($orcid && preg_match('#^https://orcid\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$#i', $orcid)) {
+                $entry['orcid'] = $orcid;
+                $entry['orcidVerified'] = true;
+            }
+            $result[] = $entry;
+        }
+        return $result;
+    }
+
+    // P2: map publication keywords; handle string or array
+    private function mapKeywords($keywords): array {
+        $result = [];
+        if (!is_array($keywords)) return $result;
+        foreach ($keywords as $locale => $value) {
+            if (!is_string($locale)) continue;
+            if (is_string($value)) {
+                // Split by common delimiters; preserve as-is to avoid losing meaning
+                $parts = preg_split('/[,;]\s*/', trim($value), -1, PREG_SPLIT_NO_EMPTY);
+                if (!empty($parts)) $result[$locale] = $parts;
+            } elseif (is_array($value)) {
+                $filtered = array_filter($value, fn($x) => is_string($x));
+                if (!empty($filtered)) $result[$locale] = array_values($filtered);
+            }
+        }
+        return $result;
+    }
+
+    // P2: extract publication identifiers (DOI from URL)
+    private function mapIdentifiers($pub): array {
+        $result = [];
+        if (!is_object($pub)) return $result;
+        $doiUrl = $pub->getDoi ? $pub->getDoi() : null;
+        if ($this->isValidDoiUrl($doiUrl)) {
+            if (preg_match('#^https://doi\.org/(.+)$#i', $doiUrl, $m)) {
+                $result[] = ['type' => 'doi', 'value' => $m[1]];
+            }
+        }
+        return $result;
+    }
+
     public function listing(Request $request)
     {
         $count = $this->integer($request->query('count', '100'), 1, 100);
@@ -118,6 +201,26 @@ class PublicPublicationsController extends PKPBaseController
             // Short public display only, never author objects/emails/affiliations.
             $pub['authorsStringIncludeInBrowse'] = $section->getData('hideAuthor') ? '' : $p->getAuthorString(new \ArrayIterator([]), true);
             $pub['urlPublished'] = $this->readerUrl('article', $s->getBestId());
+            
+            // P2: add structured authors with ORCID verification flag
+            if (!$section->getData('hideAuthor')) {
+                $pub['authors'] = $this->mapAuthors($p->getAuthors());
+            } else {
+                $pub['authors'] = [];
+            }
+            
+            // P2: add keywords by locale
+            $pub['keywords'] = $this->mapKeywords($p->getKeywords() ?? []);
+            
+            // P2: add DOI and identifiers
+            $pub['identifiers'] = $this->mapIdentifiers($p);
+            
+            // P2: add license URL if valid
+            $licenseUrl = $p->getLicenseUrl ? $p->getLicenseUrl() : null;
+            if ($this->isValidLicenseUrl($licenseUrl)) {
+                $pub['license'] = ['url' => $licenseUrl];
+            }
+            
             $cover = $p->getData('coverImage');
             if (is_array($cover)) {
                 $coverUrl = [];

@@ -1,0 +1,39 @@
+# TEMPLATE ONLY: review hostname/certificates/network before nginx -t and deployment.
+# http {} context. No query strings/cookies/IPs in this basic access log.
+log_format portal_safe '$status $request_time $upstream_response_time';
+limit_req_zone $binary_remote_addr zone=portal:10m rate=10r/s;
+server {
+    listen 443 ssl;
+    server_name REPLACE_HOST;
+    ssl_certificate REPLACE_CERT;
+    ssl_certificate_key REPLACE_KEY;
+    client_max_body_size 1m;
+    client_header_timeout 10s;
+    client_body_timeout 10s;
+    send_timeout 30s;
+    access_log /var/log/nginx/portal_access.log portal_safe;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header X-Frame-Options SAMEORIGIN always;
+    add_header Permissions-Policy 'camera=(), microphone=(), geolocation=()' always;
+    # Enable HSTS only after HTTPS/domain review; CSP requires staging nonce review.
+    location = /api/ready {
+        allow 127.0.0.1;
+        deny all;
+        proxy_pass http://127.0.0.1:3000;
+        proxy_cache off;
+        proxy_read_timeout 15s;
+    }
+    location / {
+        limit_req zone=portal burst=30 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_buffering off;
+        proxy_cache off; # No HTML/search stale cache: withdrawal safety first.
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 60s;
+    }
+}

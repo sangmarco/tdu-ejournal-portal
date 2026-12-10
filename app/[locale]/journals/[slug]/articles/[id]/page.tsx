@@ -1,8 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { journals, journalArticles, issueDetail } from '@/lib/ojs/multiJournal';
-import { label, id as validId } from '@/lib/ojs/publicModel';
+import { journals, articleDetail } from '@/lib/ojs/multiJournal';
+import { label } from '@/lib/ojs/publicModel';
 import { ArticleActions } from '@/components/article/ArticleActions';
 
 export default async function ArticlePage({ params }: { params: Promise<{ locale: string; slug: string; id: string }> }) {
@@ -10,11 +10,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
   const vi = locale === 'vi';
   const journal = (await journals(locale)).find(j => j.path === slug);
   if (!journal || !/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) notFound();
-  const result = await journalArticles(slug).then(articles => ({ articles, failed: false })).catch(() => ({ articles: [], failed: true }));
+  const result = await articleDetail(slug, Number(id)).then(detail => ({ detail, failed: false })).catch(() => ({ detail: null, failed: true }));
   if (result.failed) return <p role="alert" className="p-8">{vi ? 'Không thể tải bài báo từ OJS. Vui lòng thử lại.' : 'Unable to load the article from OJS. Please try again.'}</p>;
-  const article = result.articles.find(a => a.id === Number(id));
-  if (!article) notFound();
-  const issue = validId(article.issueId) ? await issueDetail(slug, article.issueId).catch(() => null) : null;
+  if (!result.detail) notFound();
+  const { article, issue } = result.detail;
 
   const citationData = {
     title: label(article.title, locale),

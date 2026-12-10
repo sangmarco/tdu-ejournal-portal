@@ -162,8 +162,8 @@ export function ArticleActions({ citation, locale }: ArticleActionsProps) {
       <div className="border-t pt-3 text-xs text-slate-600 leading-relaxed">
         <p>
           {vi
-            ? 'Tác phẩm được công bố theo giấy phép Creative Commons Ghi nhận công của tác giả - Phi thương mại 4.0 Quốc tế (CC BY-NC 4.0).'
-            : 'This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0).'}
+            ? 'Chưa có thông tin giấy phép được xác minh từ OJS. Vui lòng kiểm tra quyền sử dụng tại trang bài báo gốc.'
+            : 'Verified license information from OJS is not available. Please check usage rights on the original article page.'}
         </p>
       </div>
     </div>
