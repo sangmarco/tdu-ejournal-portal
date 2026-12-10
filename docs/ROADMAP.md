@@ -1,13 +1,21 @@
 # Lộ trình
 
-## Bài báo mới nhất và sidebar Landing (2026-12-09; mới nhất)
+## Đầu trang Landing (2026-12-10)
+- HOÀN TẤT VÀ ĐƯỢC DUYỆT: điều hướng cỡ chữ lớn hơn, mục Tác giả & Phản biện không còn xổ xuống.
+- ĐẠT: kiểm tra trình duyệt VI/EN ở 1280/1440px, menu di động, TypeScript, ESLint và kiểm thử 20/20.
+
+## Chân trang Landing (2026-12-10)
+- HOÀN TẤT VÀ ĐƯỢC DUYỆT: bố cục logo, thông tin, tiêu đề và liên hệ; email không lấn bản đồ ở màn hình rộng.
+- ĐẠT: kiểm tra trình duyệt responsive, TypeScript, ESLint và kiểm thử 20/20.
+
+## Bài báo mới nhất và sidebar Landing (2026-12-10; mới nhất)
 - HOÀN TẤT: trình bày tối đa hai bài OJS thật; khi chưa có dữ liệu công khai, dùng hai thẻ minh họa có cảnh báo, không giả lập PDF/trích dẫn.
 - HOÀN TẤT: bố trí CTA Gửi bài báo cùng logo trường và logo Khoa Công nghệ thông tin ở sidebar; responsive desktop/mobile.
-- HOÀN TẤT: thu hẹp sidebar, cân bằng kích thước hiển thị hai logo, tăng cỡ tiêu đề trường; cả hai tiêu đề giữ một hàng, tên khoa nhỏ hơn.
+- HOÀN TẤT: hoàn thiện sidebar theo Figma; hai thẻ trường/khoa đồng nhất, responsive và không tràn chữ.
 - HOÀN TẤT: xóa gallery bìa demo bị trùng với hai thẻ minh họa trong bài mới nhất.
 - HOÀN TẤT: bỏ riêng khối Danh mục tạp chí khỏi Landing; không thay đổi trang danh mục riêng.
-- ĐẠT: `npm test` 20/20, TypeScript, lint component, `git diff --check`, GET `/vi` HTTP 200.
-- BROWSER: **BLOCKED** vì Playwright Chromium không có sẵn; production build chưa chạy lại.
+- ĐẠT: `npm test` 20/20, TypeScript, lint component, browser responsive 1440/1024/768/375px, `git diff --check`, GET `/vi` HTTP 200.
+- Production build chưa chạy.
 
 ## Tái bố cục thống kê Landing (2026-12-09; mới nhất)
 - HOÀN TẤT: bỏ thanh tìm kiếm trong content, giữ chức năng tìm kiếm ở header; đặt tiêu đề ngay dưới banner và bố cục thống kê responsive theo Figma.

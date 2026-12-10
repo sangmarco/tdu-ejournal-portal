@@ -89,6 +89,7 @@ type DemoArticle = {
   language: 'EN' | 'VN';
   title: string;
   authors: string;
+  summaryDemo: { vi: string; en: string };
 };
 
 const demoArticles: DemoArticle[] = [
@@ -103,6 +104,10 @@ const demoArticles: DemoArticle[] = [
     language: 'EN',
     title: 'ViLLM-Eval: A Comprehensive Evaluation Suite for Vietnamese Large Language Models',
     authors: 'TH Nguyen, AC Le, VC Nguyen.',
+    summaryDemo: {
+      vi: 'Đoạn văn này chỉ minh họa vị trí và độ dài phần tóm tắt trong giao diện. Nội dung không mô tả nghiên cứu thật và không đại diện cho siêu dữ liệu TDU/OJS.',
+      en: 'This text only demonstrates the placement and length of an abstract in the interface. It does not describe a real study or represent TDU/OJS metadata.',
+    },
   },
   {
     cover: '/images/mock-demo/demo2.jpg',
@@ -115,6 +120,10 @@ const demoArticles: DemoArticle[] = [
     language: 'VN',
     title: 'Phân tích áp lực hô hấp trên các sai hình xương sọ mặt khác nhau',
     authors: 'Vũ Thị Thu Trang, Vũ Đình Việt Anh, Lê Đình Tùng, Đỗ Hoàng Việt, Trần Thị Bích Hòa, Nguyễn Thanh Huyền.',
+    summaryDemo: {
+      vi: 'Đoạn văn này chỉ minh họa vị trí và độ dài phần tóm tắt trong giao diện. Nội dung không mô tả nghiên cứu thật và không đại diện cho siêu dữ liệu TDU/OJS.',
+      en: 'This text only demonstrates the placement and length of an abstract in the interface. It does not describe a real study or represent TDU/OJS metadata.',
+    },
   },
 ];
 
@@ -170,6 +179,183 @@ function DemoArticleCard({ article, locale }: { article: DemoArticle; locale: st
   );
 }
 
+function LanguageArticleCard({ article, language, locale }: { article: JournalArticle; language: 'en' | 'vi'; locale: string }) {
+  const vi = locale === 'vi';
+  const title = label(article.title, language) || (vi ? 'Chưa có tiêu đề' : 'Title unavailable');
+  const sectionName = label(article.sectionName, language);
+  const abstract = label(article.abstract, language);
+
+  return (
+    <article lang={language} className="rounded-[23px] border border-[#E2E2E2] bg-white p-5 sm:p-6">
+      {sectionName && (
+        <p className="text-sm font-medium text-[#1B6392]">{sectionName}</p>
+      )}
+      <h3 className="mt-2 break-words text-xl font-semibold leading-snug text-[#1B6392] [overflow-wrap:anywhere]">
+        <Link
+          href={`/${locale}/journals/${article.journalPath}/articles/${article.id}`}
+          className="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B6392]"
+        >
+          {title}
+        </Link>
+      </h3>
+      {article.authorsString && (
+        <p className="mt-2 break-words text-sm leading-6 text-[#625F5F] [overflow-wrap:anywhere]">
+          {article.authorsString}
+        </p>
+      )}
+      <p className="mt-2 text-sm text-[#625F5F]">
+        {article.journalPath}
+        <span aria-hidden="true"> · </span>
+        <time dateTime={article.datePublished}>{formatDate(article.datePublished, locale)}</time>
+      </p>
+      <p className="mt-4 line-clamp-5 whitespace-pre-line break-words text-sm leading-6 text-[#625F5F] [overflow-wrap:anywhere]">
+        {abstract || (vi ? 'Nguồn công khai hiện chưa cung cấp tóm tắt.' : 'An abstract is not currently available from the public source.')}
+      </p>
+      <Link
+        href={`/${locale}/journals/${article.journalPath}/articles/${article.id}`}
+        className="mt-4 inline-flex min-h-10 items-center rounded-md bg-[#CD0000] px-4 text-sm font-semibold text-white hover:bg-[#A90000] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#CD0000]"
+      >
+        {vi ? 'Xem thêm' : 'Read more'}
+      </Link>
+    </article>
+  );
+}
+
+function DemoLanguageArticleCard({ article, language, locale }: { article: DemoArticle; language: 'en' | 'vi'; locale: string }) {
+  const vi = locale === 'vi';
+  const languageLabel = language === 'en'
+    ? (vi ? 'Bài báo tiếng Anh' : 'English-language article')
+    : (vi ? 'Bài báo tiếng Việt' : 'Vietnamese-language article');
+
+  return (
+    <article lang={language} className="rounded-[23px] border border-[#E2E2E2] bg-white p-5 sm:p-6">
+      <p className="inline-flex rounded-full border border-[#1B6392] px-3 py-1 text-xs font-semibold uppercase text-[#1B6392]">
+        {languageLabel}
+      </p>
+      <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-[#9A3412]">
+        {vi ? 'Nội dung minh họa · Không phải dữ liệu TDU/OJS' : 'Illustration · Not TDU/OJS publication data'}
+      </p>
+      <h3 className="mt-2 break-words text-xl font-semibold leading-snug text-[#1B6392] [overflow-wrap:anywhere]">
+        {article.title}
+      </h3>
+      <p className="mt-2 break-words text-sm leading-6 text-[#625F5F] [overflow-wrap:anywhere]">
+        {article.authors}
+      </p>
+      <p className="mt-4 line-clamp-5 text-sm leading-6 text-[#625F5F]">
+        {article.summaryDemo[language]}
+      </p>
+      <button
+        type="button"
+        disabled
+        title={vi ? 'Bài báo minh họa không có trang chi tiết' : 'Illustrative article has no detail page'}
+        className="mt-4 inline-flex min-h-10 cursor-not-allowed items-center rounded-md bg-[#CD0000] px-4 text-sm font-semibold text-white opacity-70"
+      >
+        {vi ? 'Xem thêm' : 'Read more'}
+      </button>
+    </article>
+  );
+}
+
+function LanguageArticleSection({
+  language,
+  articles,
+  demoArticle,
+  hasPublicArticles,
+  locale,
+}: {
+  language: 'en' | 'vi';
+  articles: JournalArticle[];
+  demoArticle?: DemoArticle;
+  hasPublicArticles: boolean;
+  locale: string;
+}) {
+  const vi = locale === 'vi';
+  const title = language === 'en'
+    ? (vi ? 'Bài báo tiếng Anh' : 'English-language articles')
+    : (vi ? 'Bài báo tiếng Việt' : 'Vietnamese-language articles');
+  const headingId = `${language}-articles-title`;
+
+  return (
+    <section aria-labelledby={headingId} className="mt-12">
+      <div className="mb-5 flex items-center gap-3 sm:gap-5">
+        <h2 id={headingId} className="shrink-0 text-xl font-semibold uppercase tracking-tight text-[#172B3B] sm:text-2xl">
+          {title}
+        </h2>
+        <span aria-hidden="true" className="hidden h-px min-w-5 flex-1 bg-[#9B9B9B] sm:block" />
+        {articles.length > 0 && (
+          <Link
+            href={`/${locale}/search?language=${language}`}
+            className="inline-flex min-h-9 shrink-0 items-center rounded-md bg-[#CD0000] px-3 text-xs font-semibold text-white hover:bg-[#A90000] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#CD0000] sm:text-sm"
+          >
+            {vi ? 'Xem tất cả' : 'View all'}
+          </Link>
+        )}
+      </div>
+      <div className="space-y-4">
+        {articles.length > 0 ? (
+          articles.slice(0, 3).map(article => (
+            <LanguageArticleCard
+              key={`${article.journalPath}:${article.id}`}
+              article={article}
+              language={language}
+              locale={locale}
+            />
+          ))
+        ) : !hasPublicArticles && demoArticle ? (
+          <DemoLanguageArticleCard article={demoArticle} language={language} locale={locale} />
+        ) : (
+          <p className="rounded-xl border border-[#E2E2E2] bg-white p-5 text-sm text-[#625F5F]">
+            {vi
+              ? `Chưa có bài báo tiếng ${language === 'en' ? 'Anh' : 'Việt'} trong dữ liệu công khai đã tải.`
+              : `No ${language === 'en' ? 'English' : 'Vietnamese'}-language articles in the loaded public data.`}
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function NewsSection({ locale }: { locale: string }) {
+  const vi = locale === 'vi';
+  const title = vi
+    ? 'KHOA CNTT CHÚC MỪNG HỘI THẢO KHOA HỌC QUỐC TẾ “TRÍ TUỆ NHÂN TẠO VÀ ỨNG DỤNG THÔNG MINH 2026” THÀNH CÔNG TỐT ĐẸP!'
+    : 'THE FACULTY OF IT CELEBRATES THE SUCCESS OF THE 2026 INTERNATIONAL CONFERENCE ON ARTIFICIAL INTELLIGENCE AND SMART APPLICATIONS!';
+
+  return (
+    <section aria-labelledby="news-section-title" className="mt-14">
+      <div className="mb-3 flex items-center gap-3 sm:gap-4">
+        <h2 id="news-section-title" className="shrink-0 text-2xl font-semibold uppercase tracking-tight text-[#1B6392] sm:text-3xl">
+          {vi ? 'Tin tức' : 'News'}
+        </h2>
+        <span aria-hidden="true" className="h-px min-w-3 flex-1 bg-[#9B9B9B]" />
+        <div aria-hidden="true" className="hidden shrink-0 gap-1 sm:flex">
+          {Array.from({ length: 4 }, (_, index) => (
+            <span key={index} className="h-7 w-4 rounded-md bg-[#D8D8D8]" />
+          ))}
+        </div>
+      </div>
+      <div className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 xl:grid-cols-3">
+        {Array.from({ length: 6 }, (_, index) => (
+          <article key={index} className="min-w-0">
+            <div className="relative aspect-video overflow-hidden bg-white">
+              <Image
+                src="/images/mock-demo/anh_tin_tuc_demo.png"
+                alt={vi ? 'Hình minh họa khuôn viên Trường Đại học Thành Đông' : 'Illustrative view of Thanh Dong University campus'}
+                fill
+                sizes="(min-width: 1280px) 25vw, (min-width: 640px) 45vw, 100vw"
+                className="object-cover"
+              />
+            </div>
+            <h3 className="mt-3 line-clamp-3 break-words text-xs font-semibold uppercase leading-[1.45] text-[#1B6392] sm:text-sm">
+              {title}
+            </h3>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function getLanguageGroup(language: string) {
   const normalized = language.toLowerCase();
   if (normalized.startsWith('en')) return 'en';
@@ -198,8 +384,10 @@ export default async function PortalContent({ locale }: { locale: string }) {
       else failed.push(group[index].name);
     });
   }
-
   articles.sort((a, b) => b.datePublished.localeCompare(a.datePublished));
+  const englishArticles = articles.filter(article => getLanguageGroup(article.language) === 'en');
+  const vietnameseArticles = articles.filter(article => getLanguageGroup(article.language) === 'vi');
+  const hasPublicArticles = articles.length > 0;
   return (
     <div className="bg-[#FBFBFB] text-[#172B3B]">
       <div className="mx-auto w-full max-w-[1481px] overflow-hidden bg-[#E2E2E2]">
@@ -214,7 +402,7 @@ export default async function PortalContent({ locale }: { locale: string }) {
         />
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <div className="mx-auto w-full max-w-[1300px] px-4 sm:px-6 lg:w-[calc(100%_-_120px)] lg:px-0">
         <section aria-labelledby="portal-title" className="py-10 sm:py-14">
           <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center lg:gap-5">
             <h1 id="portal-title" className="min-w-0 text-2xl font-semibold leading-tight tracking-tight text-[#172B3B] sm:text-3xl">
@@ -311,7 +499,7 @@ export default async function PortalContent({ locale }: { locale: string }) {
         </section>
 
         <section id="recent-articles" aria-labelledby="recent-articles-title" className="pb-16 sm:pb-20">
-          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(22rem,0.75fr)] lg:gap-6">
+          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_366px] lg:gap-6">
             <div className="min-w-0">
               <div className="mb-6 flex items-center gap-3 sm:gap-5">
                 <h2 id="recent-articles-title" className="shrink-0 text-2xl font-semibold tracking-tight text-[#172B3B] sm:text-3xl">
@@ -338,9 +526,24 @@ export default async function PortalContent({ locale }: { locale: string }) {
                   ))}
               </div>
 
+              <LanguageArticleSection
+                language="en"
+                articles={englishArticles}
+                demoArticle={demoArticles.find(article => article.language === 'EN')}
+                hasPublicArticles={hasPublicArticles}
+                locale={locale}
+              />
+              <LanguageArticleSection
+                language="vi"
+                articles={vietnameseArticles}
+                demoArticle={demoArticles.find(article => article.language === 'VN')}
+                hasPublicArticles={hasPublicArticles}
+                locale={locale}
+              />
+              <NewsSection locale={locale} />
             </div>
 
-            <aside aria-label={vi ? 'Gửi bài và đơn vị' : 'Submission and institutions'} className="space-y-4">
+            <aside aria-label={vi ? 'Gửi bài và đơn vị' : 'Submission and institutions'} className="min-w-0 space-y-4">
               <Link
                 href={`/${locale}/submissions`}
                 className="flex min-h-20 items-center justify-center gap-3 rounded-xl bg-[#CD0000] px-5 py-4 text-lg font-semibold text-white transition-colors hover:bg-[#A90000] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#CD0000]"
@@ -352,36 +555,36 @@ export default async function PortalContent({ locale }: { locale: string }) {
                 {vi ? 'Gửi bài báo' : 'Submit an article'}
               </Link>
 
-              <div className="flex min-h-28 items-center gap-3 rounded-2xl border border-[#E2E2E2] bg-white p-3 sm:min-h-32 sm:gap-5 sm:p-5 lg:min-h-28 lg:gap-2 lg:px-2 lg:py-3 xl:py-4">
-                <div className="relative h-16 w-16 shrink-0 sm:h-24 sm:w-24 lg:h-20 lg:w-20">
+              <div className="flex h-[82px] min-w-0 items-center gap-[3px] rounded-xl border border-[#E2E2E2] bg-white px-1">
+                <div className="relative flex h-16 w-16 shrink-0 items-center justify-center sm:h-[89px] sm:w-[89px]">
                   <Image
                     src="/images/logos/logo_truong.png"
                     alt={vi ? 'Logo Trường Đại học Thành Đông' : 'Thanh Dong University logo'}
-                    width={96}
-                    height={96}
-                    className="h-full w-full scale-[1.5] object-contain"
+                    width={89}
+                    height={89}
+                    className="h-12 w-12 object-contain sm:h-full sm:w-full"
                   />
                 </div>
-                <p className="min-w-0 flex-1 whitespace-nowrap text-sm font-semibold uppercase leading-tight tracking-[-0.05em] text-[#1B6392] sm:text-xl">
+                <p className="min-w-0 flex-1 whitespace-nowrap text-base font-semibold uppercase leading-tight tracking-tight text-[#1B6392] sm:text-xl">
                   Thanh Dong University
                 </p>
               </div>
 
-              <div className="flex min-h-28 items-center gap-3 rounded-2xl border border-[#E2E2E2] bg-white p-3 sm:min-h-32 sm:gap-5 sm:p-5 lg:min-h-28 lg:gap-2 lg:px-2 lg:py-3 xl:py-4">
-                <div className="relative h-16 w-16 shrink-0 sm:h-24 sm:w-24 lg:h-20 lg:w-20">
+              <div className="flex h-[82px] min-w-0 items-center gap-[3px] rounded-xl border border-[#E2E2E2] bg-white px-1">
+                <div className="relative flex h-16 w-16 shrink-0 items-center justify-center sm:h-[89px] sm:w-[89px]">
                   <Image
                     src="/images/logos/logo_khoa_cntt.png"
                     alt={vi ? 'Logo Khoa Công nghệ thông tin' : 'Faculty of Information Technology logo'}
-                    width={96}
-                    height={96}
-                    className="h-full w-full scale-[1.2] object-contain"
+                    width={89}
+                    height={89}
+                    className="h-12 w-12 scale-[0.8] object-contain sm:h-full sm:w-full"
                   />
                 </div>
-                <div className="min-w-0">
-                  <p className="whitespace-nowrap text-sm font-semibold uppercase leading-tight tracking-[-0.05em] text-[#1B6392] sm:text-xl">
+                <div className="min-w-0 flex-1">
+                  <p className="whitespace-nowrap text-base font-semibold uppercase leading-tight tracking-tight text-[#1B6392] sm:text-xl">
                     Thanh Dong University
                   </p>
-                  <p className="mt-1 whitespace-nowrap text-[9px] font-medium uppercase leading-tight tracking-[-0.03em] text-[#1B6392] sm:text-xs lg:text-[11px]">
+                  <p className="mt-1 whitespace-nowrap text-[10px] font-medium uppercase leading-tight tracking-tight text-[#1B6392] sm:text-xs">
                     Faculty of Information Technology
                   </p>
                 </div>

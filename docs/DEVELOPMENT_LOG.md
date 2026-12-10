@@ -1,5 +1,17 @@
 # Nhật ký phát triển
 
+## 2026-12-10 — đầu trang Landing được duyệt
+- Hoàn thiện điều hướng đầu trang theo xác nhận của người dùng: chữ dễ đọc hơn, mục Tác giả & Phản biện mở trực tiếp trang hướng dẫn.
+- TypeScript, ESLint, kiểm thử 20/20, rà soát trình duyệt VI/EN ở 1280/1440px và menu di động — ĐẠT.
+
+## 2026-12-10 — chân trang Landing được duyệt
+- Hoàn thiện chân trang theo xác nhận của người dùng: logo và nội dung thẳng lề, tiêu đề tạp chí và liên hệ cân hàng; email hiển thị gọn, không lấn bản đồ.
+- TypeScript, ESLint, kiểm thử 20/20, rà soát trình duyệt ở 1440/1280/1024/768/375px và `git diff --check` — ĐẠT.
+
+## 2026-12-10 — hoàn thiện sidebar Landing
+- Hoàn thiện sidebar theo Figma: hai thẻ trường/khoa đồng nhất, cân đối logo và chữ, hiển thị tốt trên desktop/mobile.
+- TypeScript, ESLint, unit tests (20/20), kiểm tra browser responsive và GET `/vi` — ĐẠT.
+
 ## 2026-12-09 — căn chỉnh thẻ logo sidebar
 - Thu hẹp cột sidebar, scale riêng hai ảnh có khoảng trắng nội bộ khác nhau để logo cân bằng; tăng cỡ tên trường, giữ một hàng; tên khoa nhỏ hơn và cũng một hàng.
 - `npx tsc --noEmit`, ESLint component, unit tests (20/20), `git diff --check` và SSR VI xác nhận tên/logo — ĐẠT.

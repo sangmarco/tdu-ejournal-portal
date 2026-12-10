@@ -1,12 +1,20 @@
 # Bắt đầu tại đây — bàn giao cho phiên tiếp theo
 
-## Khu vực bài báo mới nhất và sidebar (2026-12-09; mới nhất)
+## Đầu trang Landing (2026-12-10; đã được người dùng duyệt)
+- Chữ điều hướng được tăng cỡ; mục Tác giả & Phản biện dẫn thẳng tới hướng dẫn tác giả, không còn menu xổ xuống.
+- Kiểm tra kiểu, ESLint, kiểm thử 20/20 và trình duyệt VI/EN ở 1280/1440px cùng menu di động đạt; không tràn ngang.
+
+## Chân trang Landing (2026-12-10; đã được người dùng duyệt)
+- Logo, khối thông tin và hai tiêu đề chính được căn chỉnh theo thiết kế; email nằm một hàng ở màn hình rộng và không lấn bản đồ.
+- Kiểm tra kiểu, ESLint, kiểm thử 20/20, trình duyệt responsive 1440/1280/1024/768/375px và `git diff --check` đạt.
+
+## Khu vực bài báo mới nhất và sidebar (2026-12-10; mới nhất)
 - Bố cục desktop chia nội dung bài báo và sidebar; trên màn nhỏ tự xếp dọc. Sidebar có nút đỏ “Gửi bài báo”, logo Trường Đại học Thành Đông và logo Khoa Công nghệ thông tin.
-- Sidebar được thu hẹp; scale riêng hai ảnh logo để phần huy hiệu nhìn cân bằng. Cỡ tiêu đề trường tăng và giữ trên một hàng ở cả hai thẻ; dòng tên khoa nhỏ hơn và cũng một hàng.
+- Hoàn thiện sidebar theo Figma; hai thẻ nhận diện đồng nhất, responsive, chữ không tràn.
 - Khi OJS chưa trả bài công khai, hiển thị hai thẻ demo từ `public/images/mock-demo/demo1.png` và `demo2.jpg`; ghi rõ đây không phải dữ liệu TDU, nút PDF/trích dẫn bị vô hiệu hóa. Nếu có bài công khai, hiển thị tối đa hai bài thật.
 - Đã xóa gallery bìa mẫu bị lặp; hai ảnh chỉ còn trong thẻ bài demo khi không có bài OJS thật.
 - Đã gỡ khối “Danh mục tạp chí” khỏi Landing theo yêu cầu; không xóa route/trang danh mục riêng.
-- `npm test` (20/20), TypeScript, lint component, `git diff --check` và GET `/vi` (HTTP 200) đạt. Browser trực quan bị chặn do thiếu Playwright Chromium; build chưa chạy lại.
+- TypeScript, ESLint component, tests (20/20), browser responsive 1440/1024/768/375px và GET `/vi` (HTTP 200) đạt; production build chưa chạy.
 
 ## Tái bố cục thống kê Landing theo Figma (2026-12-09; mới nhất)
 - Đã bỏ thanh tìm kiếm khỏi phần nội dung; chức năng tìm kiếm vẫn ở header và các liên kết tìm kiếm hiện có.

@@ -19,9 +19,9 @@ export function Header({ locale }: { locale: string }) {
     { href: `/${locale}/about`, label: vi ? 'Giới thiệu' : 'About' },
     { href: `/${locale}/current-issue`, label: vi ? 'Số mới nhất' : 'Latest issue' },
     { href: `/${locale}/archives`, label: vi ? 'Các số đã xuất bản' : 'Published issues' },
+    { href: `/${locale}/author-guidelines`, label: vi ? 'Tác giả & Phản biện' : 'Authors & Reviewers' },
   ];
-  const navLinkClass = 'whitespace-nowrap rounded-lg border border-transparent px-2 py-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-[#205778]';
-  const subLinkClass = 'block rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-[#205778]';
+  const navLinkClass = 'whitespace-nowrap rounded-lg border border-transparent px-1 py-2 text-base font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-[#205778]';
 
   const desktopLinks = links.map(link => (
     <Link
@@ -39,38 +39,11 @@ export function Header({ locale }: { locale: string }) {
       href={link.href}
       onClick={() => setOpenPath(null)}
       aria-current={pathname === link.href ? 'page' : undefined}
-      className="rounded-lg px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 aria-[current=page]:bg-slate-50"
+      className="rounded-lg px-3 py-3 text-base font-semibold text-slate-700 hover:bg-slate-50 aria-[current=page]:bg-slate-50"
     >
       {link.label}
     </Link>
   ));
-
-  const authorReviewerMenu = (mobile = false) => (
-    <details className={mobile ? 'rounded-lg' : 'group relative'}>
-      <summary className={`${navLinkClass} flex cursor-pointer list-none items-center gap-1`}>
-        <span>{vi ? 'Tác giả & Phản biện' : 'Authors & Reviewers'}</span>
-        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-4 shrink-0" stroke="currentColor" strokeWidth="1.7">
-          <path d="m5 7.5 5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </summary>
-      <div className={mobile ? 'ml-3 mt-1 border-l border-slate-200 pl-2' : 'absolute right-0 top-full z-30 mt-2 min-w-56 rounded-lg border border-slate-200 bg-white p-2 shadow-lg'}>
-        <Link
-          href={`/${locale}/author-guidelines`}
-          onClick={() => mobile && setOpenPath(null)}
-          className={subLinkClass}
-        >
-          {vi ? 'Hướng dẫn tác giả' : 'Author guidelines'}
-        </Link>
-        <Link
-          href={`/${locale}/peer-review`}
-          onClick={() => mobile && setOpenPath(null)}
-          className={subLinkClass}
-        >
-          {vi ? 'Thông tin phản biện' : 'Peer review information'}
-        </Link>
-      </div>
-    </details>
-  );
 
   const accountButtons = (mobile = false) => (
     <div className={mobile ? 'flex flex-col gap-2 sm:flex-row xl:hidden' : 'hidden items-center gap-2 xl:flex'}>
@@ -108,7 +81,7 @@ export function Header({ locale }: { locale: string }) {
       >
         {vi ? 'Đến nội dung chính' : 'Skip to content'}
       </a>
-      <div className="mx-auto flex min-h-[76px] max-w-[1440px] items-center justify-between gap-2 px-3 min-[400px]:px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex min-h-[76px] max-w-[1440px] items-center justify-between gap-2 px-3 min-[400px]:px-4 sm:px-6 lg:px-8 xl:px-3.5 2xl:px-8">
         <Link
           href={`/${locale}`}
           aria-label={vi ? 'Trang chủ Tạp chí khoa học Thành Đông' : 'Thanh Dong University Scientific Research home'}
@@ -128,9 +101,8 @@ export function Header({ locale }: { locale: string }) {
           </span>
         </Link>
 
-        <nav aria-label={vi ? 'Điều hướng chính' : 'Main navigation'} className="hidden items-center gap-1 xl:flex">
+        <nav aria-label={vi ? 'Điều hướng chính' : 'Main navigation'} className="hidden items-center gap-3.5 min-[1400px]:gap-4 2xl:gap-7 xl:flex">
           {desktopLinks}
-          {authorReviewerMenu()}
         </nav>
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
@@ -187,7 +159,6 @@ export function Header({ locale }: { locale: string }) {
       >
         <div className="mx-auto flex max-w-[1440px] flex-col gap-1">
           {mobileLinks}
-          {authorReviewerMenu(true)}
           {accountButtons(true)}
         </div>
       </nav>

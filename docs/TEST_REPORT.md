@@ -1,5 +1,18 @@
 # Báo cáo kiểm thử
 
+## 2026-12-10 — đầu trang Landing đã được duyệt
+- `npx tsc --noEmit`, `npx eslint src/components/layout/Header.tsx`, `npm test` (20/20) và `git diff --check` — **PASS**.
+- Browser VI/EN tại 1280/1440px và menu di động — **PASS**: chữ điều hướng 16px, không có menu xổ xuống, không tràn ngang.
+
+## 2026-12-10 — chân trang Landing đã được duyệt
+- `npx tsc --noEmit`, `npx eslint src/components/layout/Footer.tsx`, `npm test` (20/20) và `git diff --check` — **PASS**.
+- Browser `/vi` tại 1440/1280/1024/768/375px — **PASS**: không tràn ngang; tiêu đề thẳng hàng ở màn hình rộng; email không lấn bản đồ. Production build — **NOT RUN**.
+
+## 2026-12-10 — sidebar Landing theo Figma
+- TypeScript, ESLint component, `npm test` (20/20), `git diff --check` — **PASS**.
+- Browser `/vi` tại 1440/1024/768/375px — **PASS**: hai thẻ thống nhất, chữ không tràn, không có tràn ngang.
+- GET `/vi` — **PASS**, HTTP 200. Production build — **NOT RUN**.
+
 ## 2026-12-09 — căn chỉnh thẻ logo sidebar
 - `npx tsc --noEmit` — **PASS**.
 - `npx eslint 'app/[locale]/PortalContent.tsx'` — **PASS**.
