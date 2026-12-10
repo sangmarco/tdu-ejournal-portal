@@ -25,3 +25,6 @@ Tài liệu này thay thế mọi mô tả hiện trạng mâu thuẫn trong b�
 - `TEST_REPORT.md`: kết quả lệnh thực tế, không đồng nhất fixture với live.
 - `OPERATIONS.md`: cổng phát hành, triển khai, rollback, backup; chỉ thực thi sau phê duyệt.
 - `API_ENDPOINTS.md`, `OJS_API_CONTEXT.md`: bằng chứng kỹ thuật lịch sử, ưu tiên hiện trạng ở đây khi mâu thuẫn.
+
+## Cập nhật kiểm tra backend P2 — 2026-12-10
+Source projection có metadata optional bounded, checksum ORCID/ISSN, DOI chuẩn hóa và không tuyên bố ORCID verified; contract additive vẫn v1. Bản deployed **chưa phải source này**: controller khác hash và live payload không có trường P2. Projection v1, bounds/cách ly và OAI public hoạt động trong phạm vi dữ liệu tự nhiên; negative visibility đặc biệt vẫn BLOCKED. PostgreSQL 19 runtime đã chạy, nhưng ứng dụng chưa có driver/pool/cấu hình test/database riêng nên catalog integration vẫn BLOCKED.

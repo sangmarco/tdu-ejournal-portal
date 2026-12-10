@@ -88,3 +88,9 @@ Tạo [API_P2_REFERENCE.md](API_P2_REFERENCE.md) ghi rõ trạng thái IMPLEMENT
 7. TIẾP THEO: kiểm thử đáp ứng/bàn phím/khả năng tiếp cận/trình duyệt tại 1440/1024/768/375, kiểm tra HTTP sơ bộ bản dựng triển khai HOÀN TẤT (cổng 3100, 2026-11-26), kiểm tra HTTP sơ bộ phát triển 200 trên cổng 3000, nghiệm thu trình duyệt trên bản dựng triển khai còn chờ; cải thiện trải nghiệm siêu dữ liệu/trích dẫn bài chỉ từ nguồn đã xác minh.
 8. TIẾP THEO: chuyển đổi các trang/hook cũ còn lại và an toàn HTML định dạng phong phú; bỏ bộ chuyển đổi trạng thái tạm sau chuyển đổi. Rà soát TTL bộ nhớ đệm và chi phí tải lặp lại.
 9. TIẾP THEO: rà soát các commit tập trung và soạn PR; main giữ nguyên tới khi được phê duyệt và các kiểm tra đạt.
+
+## Kiểm tra backend P2 — 2026-12-10
+- CẦN NGAY: review/deploy controller; deployed khác hash và chưa phát P2 fields; sau đó recheck schema/payload/merge.
+- LIVE PASS: v1, malformed/bounds, cách ly hai chiều và OAI 2/1 record.
+- BLOCKED: visibility/entitlement đặc biệt cần fixture/staging duyệt.
+- PostgreSQL runtime đã có; vẫn thiếu driver/pool, CLI PATH, cấu hình/database test và worker.

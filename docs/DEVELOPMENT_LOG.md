@@ -1,5 +1,10 @@
 # Nhật ký phát triển
 
+## 2026-12-10 — kiểm tra lại blocker backend P2 chỉ đọc
+- Bảo toàn toàn bộ diff có sẵn; không sửa UI/OJS/DB/env, không deploy. So hash/diff xác nhận controller deployed là bản v1 cũ, chưa có hardening P2; các tệp plugin phụ trợ khớp.
+- Probe anonymous bounded xác nhận projection v1, pagination/malformed, isolation và OAI 2/1 record; live P2 payload không đạt vì chưa deploy. Không có fixture tự nhiên cho negative visibility/entitlement đặc biệt.
+- PostgreSQL 19 service/listener hiện sẵn có, nhưng thiếu CLI trên PATH, driver/pool, cấu hình và database test riêng; integration vẫn blocked.
+- Chỉ cập nhật tài liệu; tests/build NOT RUN. Không commit/push/merge.
 ## 2026-12-09 — tài liệu phát triển UI shell và trang chủ Portal
 
 - Tạo `docs/PORTAL_UI_DEVELOPMENT.md` cho việc phát triển banner/hero, header, footer và trang chủ chung trong ứng dụng Next.js hiện có.
@@ -240,3 +245,10 @@ Bảo toàn diff P0/audit trên feature/multi-journal-ojs. Đọc docs/Next inst
 - Thêm trang bài theo phạm vi tạp chí và tìm kiếm liên tạp chí với bộ lọc tạp chí/năm/ngôn ngữ, sắp xếp/phân trang và thông báo lỗi nguồn từng phần. Cải thiện trang tạp chí, liên kết bài trong số và trang chủ cổng. Thay tương tác ngôn ngữ/trình đơn giữ chỗ và bỏ liên hệ chân trang chưa xác minh/điều hướng hỏng. Tuyến cũ giữ lại để chuyển đổi sau.
 - Kiểm tra HTTP sơ bộ phát triển đạt cho VI/EN/trang chủ/danh mục/tạp chí/tìm kiếm. Proxy trả 502 an toàn khi nguồn bị chặn và 404 cho users/tạp chí không biết. Kiểm tra trình duyệt cơ bản 1000px đạt, truy vấn được giữ trong liên kết ngôn ngữ; ma trận đầy đủ khung nhìn/khả năng tiếp cận CHƯA CHẠY.
 - Cập nhật tài liệu ghi nhớ chung. Thay đổi chưa commit để rà soát; không hợp nhất. Trở ngại tiếp theo là truy cập REST OJS không xác thực, sau đó xác minh định danh kết hợp thực và nghiệm thu tạp chí thứ hai.
+
+## Backend hardening P2 � 2026-12-10
+- T?o nh�nh `feature/backend-hardening` t? `feature/p2-metadata-extension`; kh�ng s?a UI v� b?o to�n t�i li?u UI.
+- S?a ORCID: checksum MOD 11-2, b? `orcidVerified` do format/upstream string kh�ng ch?ng minh OAuth. ISSN c� checksum; DOI nh?n value/URL v� chu?n h�a c� gi?i h?n.
+- Gi?i h?n locale/abstract/keywords/authors/affiliations; kh�ng t? t�ch keyword string. PHP projection v� TypeScript consumer gi? parity. Th�m abstract projection bounded.
+- Gi? contract `public-publications-v1` theo additive compatibility; th�m JSON Schema v� `P2_PUBLIC_API.md`. PostgreSQL driver/worker BLOCKED v� chua c� DB/driver/pool du?c c?p.
+- Live GET ch? d?c: PASS 8/8 status; negative withdrawal/current publication/restricted/disabled/unapproved/private galley BLOCKED fixture.

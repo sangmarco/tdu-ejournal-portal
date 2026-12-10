@@ -28,7 +28,6 @@ const article = {
       givenName: 'Alice',
       familyName: 'Smith',
       orcid: 'https://orcid.org/0000-0002-1825-0097',
-      orcidVerified: true,
     },
     {
       displayName: 'Bob Jones',

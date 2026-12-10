@@ -182,3 +182,9 @@
 
 ## Quy trình bàn giao
 Cập nhật DEVELOPMENT_LOG, TEST_REPORT, ROADMAP và các quyết định mỗi giai đoạn. Không lưu dữ liệu phản hồi/XML đặc quyền thô hoặc tài liệu riêng trong kho mã. Không bao giờ commit .env.local.
+
+## Kiểm tra lại blocker backend P2 — 2026-12-10
+- **Xác nhận chưa deploy bản hardening:** OJS cài đặt là 3.5.0.6; ba tệp plugin phụ trợ khớp SHA-256 với repository, nhưng PublicPublicationsController.php deployed khác hash và thiếu toàn bộ phần metadata P2 (diff +114/-1 khi so với source hiện tại). Không copy/deploy trong lượt chỉ đọc này.
+- Anonymous live projection: cả hai journal trả contract v1, mỗi journal một số; detail lần lượt có 2 và 1 bài, tất cả status 3. Payload deployed không có các trường P2 và không có galleys. Malformed/bounds/cách ly hai chiều trả đúng 404/400. OAI Identify và ListRecords đọc được; có 2/1 record, không có tombstone tự nhiên. Portal merge NOT RUN vì P2 chưa deploy và không đọc cấu hình bí mật.
+- Không có dữ liệu public tự nhiên để chứng minh withdrawn, old/non-current, existing-unapproved, restricted/disabled hoặc private/subscription/payment galley; vẫn **BLOCKED**.
+- PostgreSQL 19 có service đang chạy và listener 5432, nên blocker “không có runtime” đã hết. CLI, driver/pool, cấu hình và database test riêng vẫn thiếu; integration/worker **BLOCKED**.

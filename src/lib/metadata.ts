@@ -48,9 +48,7 @@ export function generateScholarlyArticleLD(article: PublicArticle, locale: strin
         '@type': 'Person',
         name: a.displayName,
       };
-      if (a.orcid && a.orcidVerified) {
-        author.identifier = a.orcid;
-      }
+      if (a.orcid) author.identifier = a.orcid;
       return author;
     });
   }

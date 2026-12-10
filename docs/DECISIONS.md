@@ -29,3 +29,5 @@
 - D10: Merge only exact canonical reader URL identities after the same approved public-base transformation. Preserve explicit xml:lang; unlabelled descriptions stay unlabelled. No numeric-ID/title guessing and no OAI-only publication fallback when REST is denied.
 - D11: Retain Cache Components; replace incompatible dynamic exports with loading/Suspense boundaries. New public metadata is rendered as React text, not raw HTML.
 - D12: Portal navigation exposes working directory/search routes; retain legacy pages for staged migration but remove unverified footer contacts/policy links. Do not claim full wireframe acceptance until live and responsive tests pass.
+
+- D19 (2026-12-10, P2 hardening): gi? `public-publications-v1` cho metadata optional c?ng thêm; ch? t?o v2 khi d?i endpoint/pagination/error/required semantics. ORCID checksum-valid không d?ng nghia verified, nên b? c? `orcidVerified`; không t? tách keyword string. PHP/TS cùng gi?i h?n. Không thêm PostgreSQL driver/worker khi chua có DB portal riêng và test runtime.

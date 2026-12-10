@@ -273,3 +273,14 @@ Nhánh: feature/multi-journal-ojs; HEAD ban đầu 982c3e9. Nhánh main không �
 | `/api/ojs/users?journal=tapchi1` | ĐẠT: HTTP 404 tài nguyên công khai không hỗ trợ |
 | `/api/ojs/issues?journal=unknown` | ĐẠT: HTTP 404 trước khi truy cập upstream |
 | Trình duyệt cơ bản 1000px | ĐẠT kết xuất cơ bản, không tràn ngang; giữ truy vấn khi đổi ngôn ngữ |
+
+## Kiểm tra lại blocker backend P2 — 2026-12-10
+| Phạm vi | Kết quả thực tế |
+|---|---|
+| Source/deployed plugin | **FAIL parity:** controller khác hash; deployed thiếu khoảng 114 dòng P2; ba tệp còn lại khớp hash. |
+| OJS/projection | **PASS legacy v1:** OJS 3.5.0.6; hai journal 200, mỗi journal một số, detail 2/1 bài status 3. **FAIL P2 live:** không có P2 fields hay galleys. |
+| Malformed/bounds/isolation | **PASS:** 404; count 0/101 và offset 9901 là 400; cách ly hai chiều 404. |
+| OAI | **PASS:** Identify/ListRecords 200, 2/1 record, không tombstone. Merge **NOT RUN**. |
+| Visibility/entitlement đặc biệt | **BLOCKED:** không có ca public tự nhiên; không thay dữ liệu/quyền. |
+| PostgreSQL | **PARTIAL PASS:** service 19 + listener 5432; thiếu CLI PATH, driver/pool, cấu hình/database test; SQL/worker **BLOCKED**. |
+| Tests/build phiên này | **NOT RUN:** chỉ sửa tài liệu. |

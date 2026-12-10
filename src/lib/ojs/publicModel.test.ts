@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mapArticles, mapIssue, isValidOrcidUri, isValidDoiUrl, isValidIssn, isValidLicenseUrl } from './publicModel';
+import { mapArticles, mapIssue, isValidOrcidUri, isValidDoiUrl, isValidIssn, isValidLicenseUrl, normalizeDoi } from './publicModel';
 import { safePublicUrl, safeCoverUrl } from './multiJournal';
 
 const publication = { id: 11, submissionId: 1, status: 3, datePublished: '2026-01-01', urlPublished: 'http://localhost/ojs/index.php/sample/article/view/custom', title: { en: 'Synthetic article' }, sectionId: 1 };
@@ -53,8 +53,8 @@ test('cover URLs validate safe file formats and reject path traversal or foreign
 
 test('P2: ORCID URI validation', () => {
   assert.equal(isValidOrcidUri('https://orcid.org/0000-0002-1825-0097'), true);
-  assert.equal(isValidOrcidUri('https://orcid.org/0000-0002-1825-009X'), true);
-  for (const bad of ['0000-0002-1825-0097', 'http://orcid.org/0000-0002-1825-0097', 'https://orcid.org/0000-0002-1825-009', 'https://orcid.org/not-an-id']) {
+  assert.equal(isValidOrcidUri('https://orcid.org/0000-0002-1694-233X'), true);
+  for (const bad of ['0000-0002-1825-0097', 'http://orcid.org/0000-0002-1825-0097', 'https://orcid.org/0000-0002-1825-0098', 'https://orcid.org/not-an-id']) {
     assert.equal(isValidOrcidUri(bad), false);
   }
 });
@@ -62,16 +62,17 @@ test('P2: ORCID URI validation', () => {
 test('P2: DOI URL validation', () => {
   assert.equal(isValidDoiUrl('https://doi.org/10.1234/example'), true);
   assert.equal(isValidDoiUrl('https://doi.org/10.1145/3458817.3476207'), true);
-  for (const bad of ['10.1234/example', 'http://doi.org/10.1234/example', 'https://doi.org/', 'ftp://doi.org/10.1234/example']) {
-    assert.equal(isValidDoiUrl(bad), false);
-  }
+  assert.equal(normalizeDoi('doi:10.1234/Example'), '10.1234/Example');
+  assert.equal(normalizeDoi('https://doi.org/10.1234/example'), '10.1234/example');
+  for (const bad of ['10.1234/example', 'http://doi.org/10.1234/example', 'https://doi.org/', 'ftp://doi.org/10.1234/example']) assert.equal(isValidDoiUrl(bad), false);
+  for (const bad of ['https://doi.org/10.1234/a?token=x', '10.12/x', 'javascript:alert(1)']) assert.equal(normalizeDoi(bad), undefined);
 });
 
 test('P2: ISSN validation', () => {
-  assert.equal(isValidIssn('1234-5678'), true);
-  assert.equal(isValidIssn('1234-567X'), true);
-  assert.equal(isValidIssn('12345678'), true);
-  for (const bad of ['123-456', '1234-56789', '1234-567a', 'not-issn']) {
+  assert.equal(isValidIssn('0317-8471'), true);
+  assert.equal(isValidIssn('2434-561X'), true);
+  assert.equal(isValidIssn('03178471'), true);
+  for (const bad of ['1234-5678', '123-456', '1234-56789', '1234-567a', 'not-issn']) {
     assert.equal(isValidIssn(bad), false);
   }
 });
@@ -84,7 +85,7 @@ test('P2: License URL validation', () => {
   }
 });
 
-test('P2: Structured authors with ORCID verification flag', () => {
+test('P2: Structured authors preserve valid ORCID without claiming verification', () => {
   const pub = {
     authors: [
       { fullName: 'Alice Smith', givenName: 'Alice', familyName: 'Smith', orcid: 'https://orcid.org/0000-0002-1825-0097' },
@@ -96,7 +97,7 @@ test('P2: Structured authors with ORCID verification flag', () => {
   assert.equal(article.authors.length, 3);
   assert.equal(article.authors[0].displayName, 'Alice Smith');
   assert.equal(article.authors[0].orcid, 'https://orcid.org/0000-0002-1825-0097');
-  assert.equal(article.authors[0].orcidVerified, true);
+  assert.equal('orcidVerified' in article.authors[0], false);
   assert.equal(article.authors[1].affiliations?.[0], 'University');
   assert.equal(article.authors[2].givenName, undefined);
 });
@@ -104,15 +105,15 @@ test('P2: Structured authors with ORCID verification flag', () => {
 test('P2: Keywords by locale', () => {
   const pub = { keywords: { en: 'machine learning, AI, NLP', vi: 'học máy, trí tuệ nhân tạo' } };
   const article = mapArticles({ ...issue, articles: [{ ...submission, publications: [{ ...publication, ...pub }] }] }, 'sample')[0];
-  assert.deepEqual(article.keywords.en, ['machine learning', 'AI', 'NLP']);
-  assert.deepEqual(article.keywords.vi, ['học máy', 'trí tuệ nhân tạo']);
+  assert.deepEqual(article.keywords.en, ['machine learning, AI, NLP']);
+  assert.deepEqual(article.keywords.vi, ['học máy, trí tuệ nhân tạo']);
 });
 
 test('P2: Issue-level ISSN and DOI', () => {
-  const issueData = { ...issue, printIssn: '1234-5678', onlineIssn: '9876-5432', doi: 'https://doi.org/10.1234/issue-example' };
+  const issueData = { ...issue, printIssn: '0317-8471', onlineIssn: '2434-561X', doi: 'https://doi.org/10.1234/issue-example' };
   const iss = mapIssue(issueData, 'sample');
-  assert.equal(iss?.issn?.print, '1234-5678');
-  assert.equal(iss?.issn?.online, '9876-5432');
+  assert.equal(iss?.issn?.print, '0317-8471');
+  assert.equal(iss?.issn?.online, '2434-561X');
   assert.equal(iss?.doi, 'https://doi.org/10.1234/issue-example');
 });
 

@@ -1,5 +1,6 @@
 // Public DTOs only. OJS 3.5.0.6 sample: published submission/publication status = 3.
-// P2 schema: extends v1 with DOI, license, structured authors, ORCID, keywords, ISSN.
+// Additive v1 metadata extension. Unknown/invalid/oversized values are omitted.
+const LIMITS = { locales: 8, localized: 20_000, authors: 100, name: 500, affiliations: 20, affiliation: 1_000, keywords: 100, keyword: 500 } as const;
 export type Row = Record<string, unknown>;
 export const record = (v: unknown): Row => v !== null && typeof v === 'object' && !Array.isArray(v) ? v as Row : {};
 export const rows = (v: unknown): Row[] => Array.isArray(v) ? v.map(record) : [];
@@ -9,7 +10,7 @@ export const published = (v: unknown) => v === true || v === 1;
 export const strings = (v: unknown): string[] => Array.isArray(v) ? v.filter(x => typeof x === 'string') : [];
 
 export function localized(v: unknown): Record<string,string> {
-  return Object.fromEntries(Object.entries(record(v)).filter((entry): entry is [string,string] => typeof entry[1] === 'string'));
+  return Object.fromEntries(Object.entries(record(v)).slice(0, LIMITS.locales).filter((entry): entry is [string,string] => typeof entry[1] === 'string' && entry[1].length <= LIMITS.localized));
 }
 
 export function label(v: unknown, locale: string) {
@@ -17,19 +18,33 @@ export function label(v: unknown, locale: string) {
   return str(v) || values[locale] || values[locale === 'vi' ? 'vi_VN' : 'en_US'] || Object.values(values).find(Boolean) || '';
 }
 
-// P2: validate ORCID as URI format (not just identifier); no OAuth tokens or badge claims
 export function isValidOrcidUri(v: unknown): v is string {
-  return typeof v === 'string' && /^https:\/\/orcid\.org\/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$/.test(v);
+  if (typeof v !== 'string' || !/^https:\/\/orcid\.org\/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$/.test(v)) return false;
+  const chars = v.slice('https://orcid.org/'.length).replaceAll('-', '');
+  let total = 0;
+  for (const char of chars.slice(0, 15)) total = (total + Number(char)) * 2;
+  const check = (12 - total % 11) % 11;
+  return chars[15] === (check === 10 ? 'X' : String(check));
 }
 
-// P2: validate DOI URL format; not full registration proof
+export function normalizeDoi(v: unknown): string | undefined {
+  if (typeof v !== 'string') return undefined;
+  let value = v.trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '').replace(/^doi:\s*/i, '');
+  try { value = decodeURIComponent(value); } catch { return undefined; }
+  if (value.length > 255 || !/^10\.\d{4,9}\/[-._;()/:A-Z0-9]+$/i.test(value) || /[\s<>"?#]/.test(value)) return undefined;
+  return value;
+}
+
 export function isValidDoiUrl(v: unknown): v is string {
-  return typeof v === 'string' && /^https:\/\/doi\.org\/[0-9.a-z\-()\/]+$/i.test(v);
+  return typeof v === 'string' && /^https:\/\/doi\.org\//i.test(v) && normalizeDoi(v) !== undefined;
 }
 
-// P2: validate ISSN format (XXXX-XXX[0-9X], 8 digits + optional X); not full validation
 export function isValidIssn(v: unknown): v is string {
-  return typeof v === 'string' && /^[0-9]{4}-?[0-9]{3}[0-9X]$/.test(v);
+  if (typeof v !== 'string' || !/^[0-9]{4}-?[0-9]{3}[0-9X]$/.test(v)) return false;
+  const chars = v.replace('-', '');
+  const sum = [...chars.slice(0, 7)].reduce((n, char, i) => n + Number(char) * (8 - i), 0);
+  const check = (11 - sum % 11) % 11;
+  return chars[7] === (check === 10 ? 'X' : String(check));
 }
 
 // P2: validate license URL as http(s) with safe host/path; no credentials
@@ -48,8 +63,7 @@ export interface PublicAuthor {
   givenName?: string;
   familyName?: string;
   affiliations?: string[];
-  orcid?: string; // URI, verified format
-  orcidVerified?: boolean; // presence indicates verified flag, not authentication
+  orcid?: string; // checksum-valid identifier from the public upstream; not OAuth verification
 }
 
 export interface PublicIdentifier {
@@ -139,10 +153,13 @@ export function mapIssue(item: Row, path: string): PublicIssue | null {
     articles: [],
   };
   // P2: optional ISSN and DOI at issue level
-  if (isValidIssn(item.printIssn) || isValidIssn(item.onlineIssn)) {
+  const sourceIssn = record(item.issn);
+  const printIssn = sourceIssn.print ?? item.printIssn;
+  const onlineIssn = sourceIssn.online ?? item.onlineIssn;
+  if (isValidIssn(printIssn) || isValidIssn(onlineIssn)) {
     issue.issn = {};
-    if (isValidIssn(item.printIssn)) issue.issn.print = item.printIssn;
-    if (isValidIssn(item.onlineIssn)) issue.issn.online = item.onlineIssn;
+    if (isValidIssn(printIssn)) issue.issn.print = printIssn;
+    if (isValidIssn(onlineIssn)) issue.issn.online = onlineIssn;
   }
   if (isValidDoiUrl(item.doi)) issue.doi = item.doi;
   return issue;
@@ -188,21 +205,16 @@ export function mapArticles(issue: Row, path: string): PublicArticle[] {
 
 // P2: map OJS author array to structured public authors
 function mapAuthors(authorData: unknown): PublicAuthor[] {
-  return rows(authorData).flatMap(a => {
+  return rows(authorData).slice(0, LIMITS.authors).flatMap(a => {
     const displayName = str(a.fullName);
-    if (!displayName) return [];
+    if (!displayName || displayName.length > LIMITS.name) return [];
     const author: PublicAuthor = { displayName };
-    if (str(a.givenName)) author.givenName = str(a.givenName);
-    if (str(a.familyName)) author.familyName = str(a.familyName);
-    if (rows(a.affiliations).length > 0) {
-      author.affiliations = rows(a.affiliations).map(af => str(af.name ?? af)).filter(Boolean);
-    }
-    // P2: ORCID from public data, format validated, no OAuth/badge
+    if (str(a.givenName).length <= LIMITS.name && str(a.givenName)) author.givenName = str(a.givenName);
+    if (str(a.familyName).length <= LIMITS.name && str(a.familyName)) author.familyName = str(a.familyName);
+    const affiliations = rows(a.affiliations).slice(0, LIMITS.affiliations).map(af => str(af.name ?? af)).filter(value => value.length > 0 && value.length <= LIMITS.affiliation);
+    if (affiliations.length) author.affiliations = affiliations;
     const orcid = str(a.orcid);
-    if (isValidOrcidUri(orcid)) {
-      author.orcid = orcid;
-      author.orcidVerified = true;
-    }
+    if (isValidOrcidUri(orcid)) author.orcid = orcid;
     return [author];
   });
 }
@@ -211,15 +223,11 @@ function mapAuthors(authorData: unknown): PublicAuthor[] {
 function mapKeywords(keywordData: unknown): Record<string, string[]> {
   const result: Record<string, string[]> = {};
   const kw = record(keywordData);
-  for (const [locale, value] of Object.entries(kw)) {
-    if (typeof value === 'string') {
-      // Split by common delimiters; preserve as-is to avoid losing meaning
-      const parts = value.split(/[,;]\s*/).filter(s => s.length > 0);
-      if (parts.length > 0) result[locale] = parts;
-    } else if (Array.isArray(value)) {
-      const arr = value.filter(x => typeof x === 'string');
-      if (arr.length > 0) result[locale] = arr;
-    }
+  for (const [locale, value] of Object.entries(kw).slice(0, LIMITS.locales)) {
+    // A source string is one keyword; splitting it would invent structure.
+    const values = typeof value === 'string' ? [value] : Array.isArray(value) ? value : [];
+    const bounded = values.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= LIMITS.keyword).slice(0, LIMITS.keywords);
+    if (bounded.length) result[locale] = [...new Set(bounded)];
   }
   return result;
 }
@@ -227,12 +235,8 @@ function mapKeywords(keywordData: unknown): Record<string, string[]> {
 // P2: map publication identifiers (DOI, etc.)
 function mapIdentifiers(pub: Row): PublicIdentifier[] {
   const ids: PublicIdentifier[] = [];
-  const doi = str(pub.doi);
-  if (isValidDoiUrl(doi)) {
-    // Extract DOI value from URL for compact representation
-    const match = doi.match(/^https:\/\/doi\.org\/(.+)$/i);
-    if (match) ids.push({ type: 'doi', value: match[1] });
-  }
+  const doi = normalizeDoi(pub.doi);
+  if (doi) ids.push({ type: 'doi', value: doi });
   return ids;
 }
 

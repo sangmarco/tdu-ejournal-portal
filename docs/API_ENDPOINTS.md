@@ -67,3 +67,6 @@ VERIFIED means user-supplied response inspected, not a live test from the develo
 | PDF download, covers, current issue indicator, other journal contexts | NOT VERIFIED | Do not fabricate |
 
 Original supplied evidence had unknown authentication context. Local anonymous checks on 2026-11-26 (no cookies/bearer tokens): issues REST returned HTTP 401 after initial timeout; locale-inserted REST URL returned 404. OAI endpoint returned 302 to /tapchi1/vi/oai; direct locale endpoint returned HTTP 200 and implemented parser read 2 records with explicit vi/en metadata labels. No raw XML retained. Continuation anonymous probes confirmed both list and `/tapchi1/api/v1/issues/1` return HTTP 401 application/json with no redirects; response bodies discarded. Installed-source inspection above now establishes mandatory anonymous authorization denial; no portal credential workaround is permitted. REST detail and hybrid live merge remain BLOCKED. Second approved real journal still required. Do not publish raw workflow data or actual test records in fixtures.
+
+## C?p nh?t contract P2 hardening 2026-12-10
+Metadata optional ti?p t?c dùng marker v1 theo additive compatibility; schema và ví d? synthetic t?i [P2_PUBLIC_API](P2_PUBLIC_API.md). Source chua d?ng nghia deployed/live payload. ORCID không còn c? verified; checksum/limits PHP-TS du?c áp d?ng.
