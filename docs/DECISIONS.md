@@ -5,6 +5,18 @@
 - D17 (2026-12-07, P0): chưa có nguồn có thẩm quyền thì dùng thông báo không có dữ liệu, không đoán license/contact/editorial policy. Chưa đưa license vào projection; không suy quyền PDF từ metadata. Contact không thu thập dữ liệu thay vì form no-op. CI không tương đương live acceptance; runbook không tương đương deployment approval. Hiện trạng hợp nhất tại CURRENT_STATE.md; quyết định lịch sử bên dưới không thay thế đính chính mới.
 
 ## Quyết định lịch sử (giữ nguyên bằng chứng)
+# Decision log
+- D20 (2026-12-09): Landing bỏ thanh tìm kiếm khỏi content nhưng giữ tìm kiếm header. CTA gửi bài đặt trong sidebar bài mới nhất. Banner nhỏ dùng ảnh derivative riêng nhằm tránh cùng URL Next Image với hero.
+- D21 (2026-12-09): Landing hiển thị 1000 bài báo Việt Nam, 600 bài báo quốc tế, hạng 100 Việt Nam và hạng 6.969 thế giới về Giáo dục chất lượng / THE Impact Rankings – SDG 4 theo số liệu/ảnh người dùng cung cấp. Đây không phải số đếm trực tiếp từ OJS hay xếp hạng đã xác minh từ THE; không thêm năm nếu chưa có nguồn. Hình nửa quả cầu là họa tiết trang trí.
+- D22 (2026-12-09): Khu vực bài mới ưu tiên tối đa hai bản ghi OJS công khai. Chỉ khi chưa có bài, hiển thị hai nội dung minh họa từ ảnh demo; phải ghi rõ không phải ấn phẩm/dữ liệu TDU và vô hiệu hóa nút PDF/trích dẫn. Không để mẫu giả thành dữ liệu bài báo thật.
+- D23 (2026-12-09): Không hiển thị gallery bìa demo riêng nếu hai ảnh đã xuất hiện trong fallback bài báo minh họa; tránh lặp ảnh và kéo dài Landing không cần thiết.
+- D24 (2026-12-09): Không hiển thị section Danh mục tạp chí trên Landing theo yêu cầu người dùng; giữ nguyên route/trang danh mục riêng và việc tải registry cần cho bài OJS.
+- D25 (2026-12-10): Sidebar Landing theo Figma, hai thẻ nhận diện trường/khoa đồng nhất và responsive, bảo đảm nội dung không tràn.
+- D26 (2026-12-10): Chân trang Landing được người dùng duyệt với logo và khối thông tin cùng lề trái, hai tiêu đề chính thẳng hàng; email một hàng ở màn hình rộng, tự xuống dòng ở màn hẹp để không lấn bản đồ.
+- D27 (2026-12-10): Đầu trang dùng chữ điều hướng 16px; mục “Tác giả & Phản biện” là liên kết trực tiếp đến hướng dẫn tác giả, không dùng danh sách xổ xuống.
+- D19 (2026-12-09): Tích hợp banner và logo do người dùng cung cấp vào Landing/header. Các ảnh trong `public/images/mock-demo/` không được gán làm bìa của bản ghi OJS; chỉ hiển thị trong vùng minh họa có thông báo không phải ấn phẩm TDU. Quả địa cầu là họa tiết trang trí.
+- D18 (2026-12-09): Ban đầu dùng monogram TDU khi chưa có logo chính thức; D19 ghi nhận đã thay bằng logo được cung cấp. Theo xác nhận của người dùng, hiển thị nút Đăng nhập/Đăng ký nhưng để disabled khi chưa có URL OJS hợp lệ; không dùng liên kết localhost. Mục Tác giả & Phản biện mở các route hướng dẫn hiện có.
+- D17 (2026-12-09): Landing page Figma dùng dữ liệu công khai có kiểm chứng thay vì số liệu/xếp hạng/bài mẫu trong mockup. Thống kê journal lấy từ registry đã duyệt; thống kê bài chỉ hiển thị khi toàn bộ journal đọc thành công. Ban đầu giữ placeholder tại banner node `8:206` (1481×744); D19 ghi nhận banner đã được tích hợp. Không thêm giả lập PDF/DOI.
 - D16 (2026-11-26, live integration): Deployed and activated independent GenericPlugin `publicPublications` in `C:\xampp\htdocs\ojs\plugins\generic\publicPublications` for pilot context `tapchi1`.
   - Registered via `APIHandler::endpoints::plugin` (`function ($hook, $router)` in OJS 3.5.0.6).
   - Controller `PublicPublicationsController` extends `PKPBaseController` with `authorize()` returning true and fail-closed `Visibility::context()`.
@@ -30,4 +42,4 @@
 - D11: Retain Cache Components; replace incompatible dynamic exports with loading/Suspense boundaries. New public metadata is rendered as React text, not raw HTML.
 - D12: Portal navigation exposes working directory/search routes; retain legacy pages for staged migration but remove unverified footer contacts/policy links. Do not claim full wireframe acceptance until live and responsive tests pass.
 
-- D19 (2026-12-10, P2 hardening): gi? `public-publications-v1` cho metadata optional c?ng th�m; ch? t?o v2 khi d?i endpoint/pagination/error/required semantics. ORCID checksum-valid kh�ng d?ng nghia verified, n�n b? c? `orcidVerified`; kh�ng t? t�ch keyword string. PHP/TS c�ng gi?i h?n. Kh�ng th�m PostgreSQL driver/worker khi chua c� DB portal ri�ng v� test runtime.
+- D19 (2026-12-10, P2 hardening): gi? `public-publications-v1` cho metadata optional c?ng th�m; ch? t?o v2 khi d?i endpoint/pagination/error/required semantics. ORCID checksum-valid kh�ng d?ng nghia verified, n�n b? c? `orcidVerified`; kh�ng t? t�ch keyword string. PHP/TS c�ng gi?i h?n. Kh�ng th�m PostgreSQL driver/worker khi chua c� DB portal ri�ng v� test runtime.

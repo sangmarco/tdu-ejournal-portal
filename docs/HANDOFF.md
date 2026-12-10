@@ -29,6 +29,49 @@
 - Nhánh local đang sau remote 2 commit chỉ chứa bổ sung skill/design-system; chưa đồng bộ để tránh thay đổi ngoài phạm vi khi đang có artifact audit chưa commit.
 
 ## Tích hợp công cụ trích dẫn học thuật tự động (APA/BibTeX/RIS) và chia sẻ bài báo (2026-11-26; mới nhất)
+## Đầu trang Landing (2026-12-10; đã được người dùng duyệt)
+- Chữ điều hướng được tăng cỡ; mục Tác giả & Phản biện dẫn thẳng tới hướng dẫn tác giả, không còn menu xổ xuống.
+- Kiểm tra kiểu, ESLint, kiểm thử 20/20 và trình duyệt VI/EN ở 1280/1440px cùng menu di động đạt; không tràn ngang.
+
+## Chân trang Landing (2026-12-10; đã được người dùng duyệt)
+- Logo, khối thông tin và hai tiêu đề chính được căn chỉnh theo thiết kế; email nằm một hàng ở màn hình rộng và không lấn bản đồ.
+- Kiểm tra kiểu, ESLint, kiểm thử 20/20, trình duyệt responsive 1440/1280/1024/768/375px và `git diff --check` đạt.
+
+## Khu vực bài báo mới nhất và sidebar (2026-12-10; mới nhất)
+- Bố cục desktop chia nội dung bài báo và sidebar; trên màn nhỏ tự xếp dọc. Sidebar có nút đỏ “Gửi bài báo”, logo Trường Đại học Thành Đông và logo Khoa Công nghệ thông tin.
+- Hoàn thiện sidebar theo Figma; hai thẻ nhận diện đồng nhất, responsive, chữ không tràn.
+- Khi OJS chưa trả bài công khai, hiển thị hai thẻ demo từ `public/images/mock-demo/demo1.png` và `demo2.jpg`; ghi rõ đây không phải dữ liệu TDU, nút PDF/trích dẫn bị vô hiệu hóa. Nếu có bài công khai, hiển thị tối đa hai bài thật.
+- Đã xóa gallery bìa mẫu bị lặp; hai ảnh chỉ còn trong thẻ bài demo khi không có bài OJS thật.
+- Đã gỡ khối “Danh mục tạp chí” khỏi Landing theo yêu cầu; không xóa route/trang danh mục riêng.
+- TypeScript, ESLint component, tests (20/20), browser responsive 1440/1024/768/375px và GET `/vi` (HTTP 200) đạt; production build chưa chạy.
+
+## Tái bố cục thống kê Landing theo Figma (2026-12-09; mới nhất)
+- Đã bỏ thanh tìm kiếm khỏi phần nội dung; chức năng tìm kiếm vẫn ở header và các liên kết tìm kiếm hiện có.
+- Đặt tiêu đề ngay dưới hero; bố cục thống kê responsive gồm 1000 bài báo Việt Nam, 600 bài báo quốc tế, hạng 100 tại Việt Nam và hạng 6.969 thế giới về Giáo dục chất lượng.
+- Các chỉ số do người dùng cung cấp, chưa được xác minh từ OJS hoặc THE; quả địa cầu là họa tiết. CTA gửi bài đặt trong sidebar bài mới nhất.
+- Dùng `banner-small.jpg` (bản 1600×803, khoảng 328 KB) làm banner thu nhỏ riêng, tránh dùng lại URL hero 8.8 MB trong Next Image; quả địa cầu tiếp tục chỉ là họa tiết.
+- Thêm hàng xếp hạng thế giới bên dưới khối quả địa cầu, responsive theo viewport. `npm test` (20/20), `npx tsc --noEmit`, lint component và HTTP cục bộ (200) đạt; browser bị chặn do thiếu Playwright Chromium, production build chưa chạy lại. OJS live integration bị chặn do môi trường chưa cấu hình journal công khai. Chi tiết trong TEST_REPORT.
+
+## Tích hợp assets Landing (2026-12-09)
+- Đã tích hợp `public/images/banners/banner.png` vào vùng banner đầu trang, giữ đúng tỷ lệ 4096×2057 gần khớp vùng Figma 1481×744; banner co giãn theo viewport và không bị cắt chữ.
+- Đã thay monogram header bằng logo trường `public/images/logos/logo_truong.png`.
+- Dùng `nua_qua_cau.png` làm họa tiết trang trí. Hai bìa trong `mock-demo/` được đưa vào mục riêng, có nhãn rõ đây chỉ là ảnh minh họa không thuộc TDU; không gán cho bài/số OJS.
+- Kiểm tra mới: unit tests 20/20, TypeScript, lint hai component và browser VI 1920/1440/1024/768/375 + EN 375 đạt; ảnh tải được và không tràn ngang. Production build ĐẠT trong bản sao cô lập để giữ nguyên `.next` của dev server. `npm run lint` toàn dự án vẫn lỗi từ script `.cjs` trong `.github/prompts/`; OJS live integration bị chặn do chưa cấu hình journal công khai. Xem TEST_REPORT mới nhất.
+
+## Header theo ảnh tham chiếu (2026-12-09)
+- Header gồm đúng các mục Trang chủ, Giới thiệu, Số mới nhất, Các số đã xuất bản, Tác giả & Phản biện; có icon tìm kiếm, nút Đăng nhập/Đăng ký, chuyển VI/EN và menu mobile.
+- Hai mục cuối về tác giả/phản biện mở submenu đến các route hướng dẫn hiện có. Route `/current-issue` và `/archives` hiện chuyển tiếp về danh mục tạp chí.
+- Logo chính thức đã được thêm vào header. Theo xác nhận của người dùng, nút Đăng nhập/Đăng ký chỉ dựng giao diện và để disabled đến khi có URL hợp lệ; không dùng URL localhost.
+- Các kiểm tra riêng cho header trước khi tích hợp logo: lint component, TypeScript, unit tests và browser 375/768/1024/1440/1920; menu mobile hiển thị đủ nhãn, không tràn ngang. Production build mới nhất đã đạt trong bản sao cô lập như mục trên.
+
+## Landing page theo Figma (2026-12-09)
+- Đã triển khai trang chủ portal tại `app/[locale]/PortalContent.tsx` theo frame Figma “TRANG CHỦ 2” (1481×5616). Banner node `8:206` (1481×744) hiện dùng `banner.png`, giữ nguyên tỷ lệ ảnh.
+- Dùng màu xanh `#1B6392`, nền `#FBFBFB`, viền `#E2E2E2`, card bo góc khoảng 23px; giữ nguyên footer, font, VI/EN và tìm kiếm ở header. Bố cục mới không có form tìm kiếm trong content.
+- Danh mục và bài mới lấy từ registry OJS công khai; thống kê được tính từ dữ liệu thực đã tải. Ẩn số bài báo nếu có journal lỗi và hiển thị `—` khi chưa có dữ liệu; không đưa số liệu/xếp hạng/bài mẫu trong Figma lên giao diện khi chưa có nguồn được xác minh. Không tự thêm nút tải PDF.
+- Các bìa mock demo không được xem là dữ liệu OJS; chúng chỉ xuất hiện trong mục hình minh họa có ghi chú.
+- `npm test` 20/20, TypeScript, lint file thay đổi và `npm run build` đã đạt ở lần triển khai Landing ban đầu. Kết quả mới sau tích hợp assets được ghi trong phần đầu tài liệu và TEST_REPORT.
+
+## Tích hợp công cụ trích dẫn học thuật tự động (APA/BibTeX/RIS) và chia sẻ bài báo (2026-11-26)
 - **ĐÃ HOÀN TẤT & ĐẠT CHUẨN UI/UX WIREFRAME**:
   - **Module trích dẫn học thuật tự động (`src/lib/citation.ts`)**:
     - Định dạng **APA 7th edition**: Định dạng chuẩn tắc tác giả, năm xuất bản `(Year)`, tiêu đề bài báo, tên tạp chí, tập(số), số trang và DOI/URL. Hỗ trợ fallback linh hoạt khi thiếu tập/số.
