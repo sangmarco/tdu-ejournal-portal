@@ -96,8 +96,8 @@ export function Header({ locale }: { locale: string }) {
             className="size-8 shrink-0 object-contain min-[400px]:size-10 sm:size-12"
           />
           <span className="flex min-w-0 flex-col text-[9px] font-bold uppercase leading-[1.45] text-[#172B3B] min-[400px]:text-[10px] sm:text-sm">
-            <span className="whitespace-nowrap">Scientific Research</span>
-            <span className="whitespace-nowrap">Thanh Dong University</span>
+            <span className="whitespace-nowrap">{vi ? 'Tạp chí khoa học' : 'Scientific Research'}</span>
+            <span className="whitespace-nowrap">{vi ? 'Trường Đại học Thành Đông' : 'Thanh Dong University'}</span>
           </span>
         </Link>
 
