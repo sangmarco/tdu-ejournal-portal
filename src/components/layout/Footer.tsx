@@ -10,21 +10,21 @@ export function Footer({ locale }: { locale: string }) {
 
   return (
     <footer className="bg-[#00054D] text-white">
-      <div className="mx-auto grid gap-y-6 px-6 py-8 sm:px-8 md:grid-cols-2 md:gap-x-10 md:px-12 lg:min-h-[520px] lg:grid-cols-[1.7fr_1fr_1fr] lg:items-start lg:gap-x-8 lg:pl-16 lg:pr-8 lg:pb-10 lg:pt-10">
+      <div className="mx-auto grid max-w-[1600px] gap-y-2 px-4 py-3 sm:px-6 md:grid-cols-2 md:gap-x-6 md:px-8 lg:min-h-[240px] lg:grid-cols-[1.7fr_1fr_1fr] lg:items-start lg:gap-x-4 lg:pl-10 lg:pr-6 lg:pb-3 lg:pt-3">
         <section>
           <Image
             src="/images/logos/logo_truong.png"
             alt={vi ? 'Logo Trường Đại học Thành Đông' : 'Thanh Dong University logo'}
             width={140}
             height={140}
-            className="h-[110px] w-[110px] object-contain md:h-[140px] md:w-[140px] lg:-ml-5"
+            className="h-[68px] w-[68px] object-contain md:h-20 md:w-20 lg:-ml-2"
           />
-          <h2 className="mt-4 max-w-[569px] text-[32px] font-semibold leading-[1.2] tracking-[-0.02em]">
+          <h2 className="mt-2 max-w-[569px] text-lg font-semibold leading-[1.2] tracking-[-0.02em]">
             {vi
               ? 'Tạp chí khoa học đại học Thành Đông'
               : 'Thanh Dong University Journal of Science'}
           </h2>
-          <div className="mt-8 space-y-4 text-[22px] leading-[1.4] text-white/90">
+          <div className="mt-3 space-y-1 text-sm leading-5 text-white/90">
             <p>
               <span className="font-semibold text-white">
                 {vi ? 'Cơ quan chủ quản:' : 'Governing institution:'}
@@ -46,15 +46,15 @@ export function Footer({ locale }: { locale: string }) {
           </div>
         </section>
 
-        <section className="md:pt-[156px]">
-          <h2 className="text-[32px] font-semibold leading-[1.2]">
+        <section className="md:pt-[88px]">
+          <h2 className="text-lg font-semibold leading-[1.2]">
             {vi ? 'Liên hệ' : 'Contact'}
           </h2>
-          <address className="mt-8 space-y-5 not-italic">
-            <div className="flex items-start gap-5">
+          <address className="mt-3 space-y-1 not-italic">
+            <div className="flex items-start gap-2">
               <svg
                 aria-hidden="true"
-                className="mt-1 h-7 w-7 shrink-0 text-[#F04B4B]"
+                className="mt-1 h-4 w-4 shrink-0 text-[#F04B4B]"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -66,12 +66,12 @@ export function Footer({ locale }: { locale: string }) {
                   d="m3 10 9-7 9 7M5.5 9v12h13V9M9.5 21v-6.5h5V21"
                 />
               </svg>
-              <p className="text-[22px] leading-[1.4] text-white/90">{address}</p>
+              <p className="text-sm leading-5 text-white/90">{address}</p>
             </div>
-            <div className="flex items-center gap-5">
+            <div className="flex items-center gap-2">
               <svg
                 aria-hidden="true"
-                className="h-7 w-7 shrink-0 text-[#F04B4B]"
+                className="h-4 w-4 shrink-0 text-[#F04B4B]"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -83,14 +83,14 @@ export function Footer({ locale }: { locale: string }) {
                   d="M3 5.5c0 8.6 6.9 15.5 15.5 15.5h2v-5l-5-1.5-2 2.5a13 13 0 0 1-6.5-6.5l2.5-2L8 3.5H3v2Z"
                 />
               </svg>
-              <p className="text-[22px] leading-[1.4] text-white/90">
+              <p className="text-sm leading-5 text-white/90">
                 {vi ? ' 0987.759.668' : ' 0987.759.668'}
               </p>
             </div>
-            <div className="flex items-center gap-5">
+            <div className="flex items-center gap-2">
               <svg
                 aria-hidden="true"
-                className="h-7 w-7 shrink-0 text-[#F04B4B]"
+                className="h-4 w-4 shrink-0 text-[#F04B4B]"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -104,7 +104,7 @@ export function Footer({ locale }: { locale: string }) {
               </svg>
               <a
                 href="mailto:tapchikhoahoc@thanhdong.edu.vn"
-                className="break-all text-lg leading-7 text-white/90 underline-offset-4 hover:text-white hover:underline xl:break-normal xl:text-xl xl:whitespace-nowrap"
+                className="break-all text-xs leading-5 text-white/90 underline-offset-4 hover:text-white hover:underline xl:break-normal xl:whitespace-nowrap"
               >
                 tapchikhoahoc@thanhdong.edu.vn
               </a>
@@ -112,8 +112,8 @@ export function Footer({ locale }: { locale: string }) {
           </address>
         </section>
 
-        <section className="md:col-span-2 lg:col-span-1 lg:mt-[60px]">
-          <div className="aspect-[16/9] overflow-hidden bg-white/10 lg:aspect-square">
+        <section className="mx-auto w-full max-w-[260px] md:col-span-2 md:max-w-[320px] lg:col-span-1 lg:mx-0 lg:mt-5 lg:max-w-[300px] lg:justify-self-end">
+          <div className="aspect-[16/9] overflow-hidden bg-white/10">
             <iframe
               title={vi ? 'Bản đồ vị trí Trường Đại học Thành Đông' : 'Map to Thanh Dong University'}
               src={mapEmbedUrl}

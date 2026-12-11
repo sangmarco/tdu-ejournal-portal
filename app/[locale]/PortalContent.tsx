@@ -390,19 +390,19 @@ export default async function PortalContent({ locale }: { locale: string }) {
   const hasPublicArticles = articles.length > 0;
   return (
     <div className="bg-[#FBFBFB] text-[#172B3B]">
-      <div className="mx-auto w-full max-w-[1481px] overflow-hidden bg-[#E2E2E2]">
+      <div className="w-full overflow-hidden bg-[#E2E2E2]">
         <Image
           src="/images/banners/banner.png"
           alt={vi ? 'Banner Tạp chí khoa học Đại học Thành Đông' : 'Thanh Dong University Scientific Journal banner'}
           width={4096}
           height={2057}
-          sizes="(min-width: 1481px) 1481px, 100vw"
+          sizes="100vw"
           loading="eager"
           className="block h-auto w-full"
         />
       </div>
 
-      <div className="mx-auto w-full max-w-[1300px] px-4 sm:px-6 lg:w-[calc(100%_-_120px)] lg:px-0">
+      <div className="mx-auto w-full max-w-[1300px] px-4 sm:px-6 lg:px-8">
         <section aria-labelledby="portal-title" className="py-10 sm:py-14">
           <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center lg:gap-5">
             <h1 id="portal-title" className="min-w-0 text-2xl font-semibold leading-tight tracking-tight text-[#172B3B] sm:text-3xl">
@@ -555,36 +555,36 @@ export default async function PortalContent({ locale }: { locale: string }) {
                 {vi ? 'Gửi bài báo' : 'Submit an article'}
               </Link>
 
-              <div className="flex h-[82px] min-w-0 items-center gap-[3px] rounded-xl border border-[#E2E2E2] bg-white px-1">
-                <div className="relative flex h-16 w-16 shrink-0 items-center justify-center sm:h-[89px] sm:w-[89px]">
+              <div className="flex min-h-[82px] min-w-0 items-center gap-2 rounded-xl border border-[#E2E2E2] bg-white px-2 py-2 sm:gap-3 sm:px-3">
+                <div className="relative flex h-14 w-14 shrink-0 items-center justify-center sm:h-[72px] sm:w-[72px]">
                   <Image
                     src="/images/logos/logo_truong.png"
                     alt={vi ? 'Logo Trường Đại học Thành Đông' : 'Thanh Dong University logo'}
                     width={89}
                     height={89}
-                    className="h-12 w-12 object-contain sm:h-full sm:w-full"
+                    className="h-full w-full object-contain"
                   />
                 </div>
-                <p className="min-w-0 flex-1 whitespace-nowrap text-base font-semibold uppercase leading-tight tracking-tight text-[#1B6392] sm:text-xl">
+                <p className="min-w-0 flex-1 text-base font-semibold uppercase leading-tight tracking-tight text-[#1B6392] sm:text-xl">
                   Thanh Dong University
                 </p>
               </div>
 
-              <div className="flex h-[82px] min-w-0 items-center gap-[3px] rounded-xl border border-[#E2E2E2] bg-white px-1">
-                <div className="relative flex h-16 w-16 shrink-0 items-center justify-center sm:h-[89px] sm:w-[89px]">
+              <div className="flex min-h-[82px] min-w-0 items-center gap-2 rounded-xl border border-[#E2E2E2] bg-white px-2 py-2 sm:gap-3 sm:px-3">
+                <div className="relative flex h-14 w-14 shrink-0 items-center justify-center sm:h-[72px] sm:w-[72px]">
                   <Image
                     src="/images/logos/logo_khoa_cntt.png"
                     alt={vi ? 'Logo Khoa Công nghệ thông tin' : 'Faculty of Information Technology logo'}
                     width={89}
                     height={89}
-                    className="h-12 w-12 scale-[0.8] object-contain sm:h-full sm:w-full"
+                    className="h-full w-full scale-[0.85] object-contain"
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="whitespace-nowrap text-base font-semibold uppercase leading-tight tracking-tight text-[#1B6392] sm:text-xl">
+                  <p className="text-base font-semibold uppercase leading-tight tracking-tight text-[#1B6392] sm:text-xl">
                     Thanh Dong University
                   </p>
-                  <p className="mt-1 whitespace-nowrap text-[10px] font-medium uppercase leading-tight tracking-tight text-[#1B6392] sm:text-xs">
+                  <p className="mt-1 text-[10px] font-medium uppercase leading-tight tracking-tight text-[#1B6392] sm:text-xs">
                     Faculty of Information Technology
                   </p>
                 </div>
