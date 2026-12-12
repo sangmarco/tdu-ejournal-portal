@@ -1,5 +1,34 @@
 # Bắt đầu tại đây — bàn giao cho phiên tiếp theo
 
+## Hướng dẫn phát triển giao diện Portal 2026-12-09
+- Đã bổ sung [PORTAL_UI_DEVELOPMENT.md](PORTAL_UI_DEVELOPMENT.md) cho banner, header, footer và trang chủ trong cùng ứng dụng Next.js.
+- Tài liệu xác định ranh giới Portal/OJS, cấu trúc file hiện tại, kiến trúc Server/Client Component, dữ liệu/i18n/SEO/design system, quy trình nhánh, quality gates và tiêu chí nghiệm thu.
+- Đây là tài liệu hướng dẫn; chưa redesign hoặc thay đổi mã giao diện. Trước khi triển khai cần chốt nội dung/tài sản thương hiệu và nhánh nền vì P2 đang ở nhánh riêng chưa merge.
+
+## P1 nền tảng 2026-12-07 — mới nhất
+- Đã giảm duplicate list trong aggregate, memoization request-scoped, bài detail dừng ở issue chứa bài; worst-case direct vẫn scan vì v1 thiếu lookup.
+- Thêm prototype PostgreSQL catalog/interface/synchronizer TTL 240s, fencing/backoff/atomic replacement/purge, GIN search adapter; chưa driver/DB/UI integration. Không SQLite, không đổi OJS DB. Xem `P1_CATALOG.md`.
+- Health/readiness và Nginx template mới; chưa deploy. P0 negative/browser/restore gates vẫn mở.
+- Unit 29/29, PHP 29/29, lint/typecheck PASS. Build đầu FAIL do dynamic config không tương thích Cache Components, sửa connection(), build lại PASS 65 trang. Benchmark memory synthetic không chứng minh 500 RPS.
+- Tiếp theo: cấp PostgreSQL portal riêng, kiểm thử transaction/purge thực, nối reader UI và worker có global rate budget; không bật catalog production từ prototype này.
+- Trước P2: tham chiếu API và hợp đồng dữ liệu tại [API_P2_REFERENCE](API_P2_REFERENCE.md), phân biệt IMPLEMENTED/PROPOSED/UNVERIFIED; P2 chưa bắt đầu.
+
+## P0 triển khai 2026-12-07 — ưu tiên hiện trạng này
+- Đã bỏ license cứng, chính sách/ban biên tập/liên hệ chưa xác minh; contact không còn form giả. Các trang mẫu pháp lý/hướng dẫn chuyển thành thông báo VI/EN trung thực.
+- Thêm CI quality gates, 3 regression tests (tổng 26), manifest SHA và probe live chỉ đọc; runbook tại `OPERATIONS.md`.
+- Nguồn hiện trạng thống nhất bằng tiếng Việt: `CURRENT_STATE.md`. Mọi phần bên dưới là lịch sử, kể cả nhãn “mới nhất”; không dùng để tuyên bố release hiện tại đạt.
+- Unit 26/26, PHP 29/29, typecheck/build PASS; lint lần đầu FAIL do CommonJS utility, đã sửa và chạy lại PASS. Live probe đạt một phần, xem TEST_REPORT. Chưa nghiệm thu negative visibility đầy đủ, browser CI, backup/restore; chưa production-ready.
+- Không commit/merge/deploy, không đổi OJS/env/access/publication hoặc khởi động dịch vụ. Giữ nguyên audit/design có sẵn. Nhánh local vẫn sau remote 2 commit skill-only; chỉ xem remote-tracking log, không pull.
+- Tiếp theo: duyệt diff; cung cấp fixture/staging được phép cho live negative/withdrawal, browser pinned và restore rehearsal. Không triển khai catalog/DB trong P0.
+
+## Kiểm toán production và kiến trúc mục tiêu (2026-12-07; mới nhất)
+- **Kết luận:** lõi public projection/OAI có ranh giới bảo mật tốt, nhưng hệ thống **CHƯA SẴN SÀNG production** cho mục tiêu trên 100 tạp chí và trên 500 RPS.
+- **Khuyến nghị:** giữ modular monolith, bổ sung public catalog/search index đồng bộ bất đồng bộ từ OJS; request độc giả không fan-out trực tiếp tới mọi tạp chí. Xem `docs/design/tdu-ejournal-production-evolution/DESIGN.md`.
+- **P0:** bỏ license/chính sách chưa có nguồn, sửa form contact không gửi, recheck live OJS/withdrawal/negative visibility, thêm CI và runbook deployment/rollback/backup, hợp nhất tài liệu mâu thuẫn.
+- **Kiểm tra mới:** `npm test` PASS 23/23; PHP predicate PASS 29/29; TypeScript PASS; lint PASS; build PASS 63 trang. Live projection/OAI BLOCKED do localhost OJS không kết nối; browser mới NOT RUN.
+- Nhánh local đang sau remote 2 commit chỉ chứa bổ sung skill/design-system; chưa đồng bộ để tránh thay đổi ngoài phạm vi khi đang có artifact audit chưa commit.
+
+## Tích hợp công cụ trích dẫn học thuật tự động (APA/BibTeX/RIS) và chia sẻ bài báo (2026-11-26; mới nhất)
 ## Đầu trang Landing (2026-12-10; đã được người dùng duyệt)
 - Chữ điều hướng được tăng cỡ; mục Tác giả & Phản biện dẫn thẳng tới hướng dẫn tác giả, không còn menu xổ xuống.
 - Kiểm tra kiểu, ESLint, kiểm thử 20/20 và trình duyệt VI/EN ở 1280/1440px cùng menu di động đạt; không tràn ngang.

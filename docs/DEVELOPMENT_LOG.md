@@ -1,5 +1,69 @@
 # Nhật ký phát triển
 
+## 2026-12-09 — tài liệu phát triển UI shell và trang chủ Portal
+
+- Tạo `docs/PORTAL_UI_DEVELOPMENT.md` cho việc phát triển banner/hero, header, footer và trang chủ chung trong ứng dụng Next.js hiện có.
+- Ghi rõ ranh giới: Portal chịu trách nhiệm trình bày; OJS là nguồn dữ liệu xuất bản, visibility và galley entitlement.
+- Đối chiếu cấu trúc thực tế (`app/[locale]`, `src/components/layout`, `PortalContent`, `globals.css`) và đề xuất Server Component mặc định, client boundary tối thiểu.
+- Bổ sung quy định VI/EN, SEO, design tokens, accessibility, responsive, trạng thái loading/empty/error, quy trình feature branch và acceptance gates.
+- Chỉ thay đổi tài liệu; không redesign, không sửa OJS/DB/env, không merge/deploy và không chạy test/build vì không thay đổi mã runtime.
+
+## 2026-12-07 — Triển khai P2: metadata học thuật (DOI, license, structured authors, ORCID, keywords)
+
+- **Mục tiêu P2:** Mở rộng projection v1 với DOI, license, ISSN, structured authors/ORCID (verified flag), abstract, keywords; implement generateMetadata động cho citation/OpenGraph/JSON-LD ScholarlyArticle; test negative cases (withdrawn/private); update Vietnamese docs.
+
+- **Triển khai Phases 1–5:**
+  - Phase 1–2: Mở rộng TypeScript DTO trong `src/lib/ojs/publicModel.ts` với interfaces `PublicAuthor`, `PublicIdentifier`, `PublicLicense`, `PublicGalley`; thêm validators cho ORCID URI, DOI URL, ISSN, license URL.
+  - Phase 2: Mở rộng OJS plugin `publicPublications/PublicPublicationsController.php` với mappers cho authors, keywords, identifiers, license; thêm đọc printIssn/onlineIssn từ context.
+  - Phase 4–5: Tạo `src/lib/metadata.ts` với functions `generateScholarlyArticleLD()`, `generateCitationMeta()`, `generateAlternateLinks()`, `sanitizeText()` cho SEO, citation meta tags, JSON-LD.
+
+- **Contract v1 ổn định:** Plugin vẫn phát hành `contract: "public-publications-v1"`; P2 fields là optional trong v1 để forward-compatible. Consumer Next.js không yêu cầu v2 cho tới khi metadata được nối.
+
+- **Kiểm thử:**
+  - Unit: 44/44 PASS (thêm 6 test cho ORCID/DOI/ISSN/license validators, structured authors, keywords mapping, identifiers; thêm 6 test cho metadata: JSON-LD, citation tags, alternate links, sanitization, fallbacks).
+  - `npx tsc --noEmit`: PASS (strict type safety trên validators, mappers, LD schema).
+  - `npm run lint`: PASS.
+  - `npm run build`: PASS (Next 16.4.6; 63+ pages static + dynamic routes).
+
+- **Trạng thái blockers:**
+  - Live OJS localhost BLOCKED (không kết nối): P2 plugin fields không được xác minh trên OJS thực.
+  - Withdrawal/negative visibility tests BLOCKED: chưa có fixture/staging đã được phê duyệt.
+  - Galley entitlement BLOCKED: chưa triển khai, không có bằng chứng quyền tải ẩn danh.
+  - generateMetadata() không được nối vào Next.js page.tsx: syntax/integration chỉ sẵn trong metadata.ts, không live render.
+
+- **Giới hạn P2 phiên này (không thay đổi, không production):**
+  - Không commit/push/deploy.
+  - Không sửa OJS/DB/env/publication/access.
+  - Không thay license hard-code ở UI (vẫn còn todo ở P0).
+  - Không test live OJS heavy load hoặc withdrawal scenarios.
+  - Không triển khai P1 catalog PostgreSQL hay P3 accessibility/CI.
+
+- **Tiếp theo:** Duyệt diff P2; nối generateMetadata() vào article page.tsx với dynamic import; test live OJS sau khi kết nối; viết negative tests cho withdrawn/unapproved/private; sau đó merge/release.
+
+## 2026-12-07 — ghi chú API và contract trước P2
+- Tạo `docs/API_P2_REFERENCE.md`, đối chiếu public projection v1, Portal health/readiness, OAI-PMH và P1 catalog với mã hiện tại.
+- Ghi rõ trạng thái IMPLEMENTED/PROPOSED/UNVERIFIED, giới hạn bảo mật, canonical URL, visibility authority, pagination, tombstone, exact-URL enrichment và điều kiện galley entitlement.
+- Ghi contract đề xuất P2 cho journal identity, ISSN, DOI, license, structured authors/ORCID, abstract/keywords và galley; không triển khai P2 hoặc thay đổi OJS/database.
+- Liên kết tài liệu tham chiếu từ `docs/API_ENDPOINTS.md` và `docs/HANDOFF.md`.
+
+## 2026-12-07 — P1 foundations
+Bảo toàn diff P0/audit trên feature/multi-journal-ojs. Đọc docs/Next installed; giảm list lặp và article full-materialization, thêm prototype catalog PostgreSQL/synchronizer/expiry/purge/search, health/readiness/safe logs và Nginx template. Không sửa OJS/env/DB; không commit/push/deploy. Chi tiết `P1_CATALOG.md`. Build đầu lỗi do dùng dynamic với Cache Components; đã thay connection và build lại PASS. Đây là lỗi sử dụng API trong code mới, không lỗi Next cần gửi feedback. Unit/PHP/typecheck/lint/build cuối PASS; DB/live withdrawal/load HTTP chưa nghiệm thu.
+
+## 2026-12-07 — triển khai P0 sau audit
+- Giữ nguyên thay đổi audit/design có sẵn; chỉ xem status/log remote-tracking (sau 2 commit skill-only), không pull/commit/merge.
+- Thay nội dung mẫu không nguồn bằng PublicInformation VI/EN: about, editorial, contact, copyright/open-access/peer-review, author-guidelines/submissions, privacy/terms. Không suy giấy phép; bỏ CC BY-NC ở ArticleActions. Contact không có form hay email giả.
+- Thêm 3 regression tests, CI install/unit/PHP/typecheck/lint/build, manifest SHA/lockfile/build ID và probe read-only có timeout/không redirect/không log body.
+- Thêm CURRENT_STATE tiếng Việt làm nguồn hiện trạng thống nhất, giữ lịch sử audit; thêm OPERATIONS cho release/deploy/rollback/backup và blockers rõ ràng.
+- Unit 26/26, PHP 29/29, typecheck/build PASS. Lint FAIL ban đầu do utility CJS, sửa và chạy lại PASS. Live lần 1 timeout một phần, lần 2 PASS 8 HTTP status, không xác minh payload/merge. Kết quả và phần NOT RUN/BLOCKED đầy đủ ở TEST_REPORT.
+- Không đổi nguồn/dữ liệu/quyền OJS, không start service; chưa production-ready. Không có ứng viên feedback lỗi Next đã xác minh.
+
+## 2026-12-07 — kiểm toán toàn diện OJS/Portal và thiết kế production
+- Kiểm toán tĩnh frontend, plugin OJS, mã OJS 3.5.0.6, tài liệu, test và hướng dẫn chính thức PKP/OAI/Next.js 16.4.6/WCAG.
+- Xác nhận điểm mạnh: projection công khai tối thiểu, ownership/current-publication fail-closed, URL/network bounds, OAI chỉ enrich REST-confirmed records, plugin repository/deployment không lệch mã.
+- Xác định P0: license CC BY-NC hard-code, các tuyên bố open-access/double-blind chưa có nguồn, form liên hệ không gửi, tài liệu mâu thuẫn và thiếu CI/runbook.
+- Với yêu cầu trên 100 tạp chí/500 RPS, loại mô hình request-time fan-out; đề xuất public catalog materialized + search index cục bộ, Nginx và synchronizer bounded trên cùng máy chủ.
+- Tạo `docs/design/tdu-ejournal-production-evolution/design.json` và `DESIGN.md`.
+- Kết quả thực tế: unit 23/23 PASS; PHP predicate 29/29 PASS; typecheck/lint/build PASS; build 63 trang. Live OJS projection/OAI BLOCKED do không kết nối localhost; browser NOT RUN.
 ## 2026-12-10 — đầu trang Landing được duyệt
 - Hoàn thiện điều hướng đầu trang theo xác nhận của người dùng: chữ dễ đọc hơn, mục Tác giả & Phản biện mở trực tiếp trang hướng dẫn.
 - TypeScript, ESLint, kiểm thử 20/20, rà soát trình duyệt VI/EN ở 1280/1440px và menu di động — ĐẠT.

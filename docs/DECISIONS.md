@@ -1,3 +1,10 @@
+# Nhật ký quyết định
+
+- D18 (2026-12-07, P1): theo lựa chọn mới của chủ dự án, catalog dùng **PostgreSQL riêng cho portal**, thay khuyến nghị SQLite ban đầu trong design. OJS DB giữ nguyên. Prototype inject SQL transaction interface; chưa tự cài driver/service/migration. TTL cứng 240 giây từ đầu reconcile, fail closed khi hết hạn; atomic replace xóa withdrawals, purge fence writer. Memory adapter chỉ fixture. UI vẫn direct đến khi DB integration được nghiệm thu; không tuyên bố 500 RPS từ microbenchmark. Xem P1_CATALOG.md.
+
+- D17 (2026-12-07, P0): chưa có nguồn có thẩm quyền thì dùng thông báo không có dữ liệu, không đoán license/contact/editorial policy. Chưa đưa license vào projection; không suy quyền PDF từ metadata. Contact không thu thập dữ liệu thay vì form no-op. CI không tương đương live acceptance; runbook không tương đương deployment approval. Hiện trạng hợp nhất tại CURRENT_STATE.md; quyết định lịch sử bên dưới không thay thế đính chính mới.
+
+## Quyết định lịch sử (giữ nguyên bằng chứng)
 # Decision log
 - D20 (2026-12-09): Landing bỏ thanh tìm kiếm khỏi content nhưng giữ tìm kiếm header. CTA gửi bài đặt trong sidebar bài mới nhất. Banner nhỏ dùng ảnh derivative riêng nhằm tránh cùng URL Next Image với hero.
 - D21 (2026-12-09): Landing hiển thị 1000 bài báo Việt Nam, 600 bài báo quốc tế, hạng 100 Việt Nam và hạng 6.969 thế giới về Giáo dục chất lượng / THE Impact Rankings – SDG 4 theo số liệu/ảnh người dùng cung cấp. Đây không phải số đếm trực tiếp từ OJS hay xếp hạng đã xác minh từ THE; không thêm năm nếu chưa có nguồn. Hình nửa quả cầu là họa tiết trang trí.

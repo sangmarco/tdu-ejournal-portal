@@ -1,5 +1,65 @@
 # Báo cáo kiểm thử
 
+## P2 2026-12-07 — metadata học thuật (DOI, license, structured authors, ORCID, keywords)
+
+| Lệnh/phạm vi | Kết quả thực tế |
+|---|---|
+| `npm test` | PASS 44/44; thêm 12 test cho P2: validators (ORCID/DOI/ISSN/license), mappers (authors/keywords/identifiers), metadata generation (JSON-LD/citation/alternate links) |
+| `npx tsc --noEmit` | PASS; strict type safety trên DTOs mới, validators, mappers |
+| `npm run lint` | PASS |
+| `npm run build` | PASS; Next 16.4.6; 63+ trang static + dynamic routes |
+| **Live OJS P2 fields (authors/keywords/identifiers/license)** | BLOCKED: localhost OJS không kết nối |
+| **generateMetadata() nối vào Next.js page** | NOT RUN; metadata.ts sẵn, chưa integrate vào article page.tsx |
+| **Withdrawal/private gallery P2 negative tests** | BLOCKED: chưa có fixture/staging đã được phê duyệt |
+| **Galley entitlement checks** | BLOCKED: triển khai P2 chỉ metadata, entitlement là công việc riêng sau P2 |
+
+**Trạng thái P2 sau phiên:** DTOs mở rộng, plugin OJS outputs P2 fields (optional trong v1), metadata generation sẵn (JSON-LD, citation tags, hreflang), unit tests 100% PASS, build successful. Không commit/deploy; chưa live OJS hoặc next.js integration. P0 hard-code license/policy vẫn cần sửa. Giới hạn: forward-compatibility v1, không thay OJS/DB, không test withdrawal.
+
+## P1 2026-12-07 — kết quả mới nhất
+- PASS `npm test`: 29/29; thêm 3 nhóm expiry/withdrawal/lock/backoff/purge/fencing/scope. Memory fixture, không SQL/live.
+- PASS `C:\\xampp\\php\\php.exe integrations/ojs-public-publications/tests/visibility.php`: 29 synthetic assertions.
+- PASS `npx tsc --noEmit` và `npm run lint`.
+- FAIL lần đầu `npm run build`: route dynamic config không tương thích cacheComponents; sửa dùng connection(). Chạy lại PASS Next 16.4.6, 65 trang, có /api/health và /api/ready dynamic.
+- PASS `npx tsx scripts/catalog-benchmark.ts`: memory-only 150000 records, 500 reads, populate 351ms/read total 926ms/p95 2,99ms. Không HTTP/SQL/OJS, **không chứng minh 500 RPS**.
+- BLOCKED PostgreSQL integration/SQL transaction/search load: chưa có DB riêng/driver/pool được cấp cấu hình. Schema chưa apply.
+- NOT RUN live withdrawal/negative matrix, browser, nginx -t, health HTTP staging, end-to-end HTTP load, backup restore. Không tải lớn lên live OJS, không thay dữ liệu nguồn.
+- Feedback pass: không có candidate lỗi Next đã xác minh; lỗi build là code mới dùng API không tương thích, đã sửa theo docs. Chi tiết P1_CATALOG.md.
+
+## 2026-12-07 — triển khai P0 (mới nhất)
+
+| Lệnh/phạm vi | Kết quả thực tế |
+|---|---|
+| `npm test` | PASS 26/26, gồm 3 regression nội dung/contact/policy; kiểm tra source, không browser |
+| `C:\xampp\php\php.exe integrations/ojs-public-publications/tests/visibility.php` | PASS 29 synthetic assertions; không live authorization |
+| `npx tsc --noEmit` | PASS |
+| `npm run lint` | Lần đầu FAIL: 4 no-require-imports trong manifest CJS; thêm ngoại lệ có lý do cho utility, chạy lại PASS |
+| `npm run build` | PASS Next 16.4.6, 63 trang; compile 3,9s |
+| `node scripts/release-manifest.cjs` | PASS tạo provenance local; dirty=true, deploymentApproved=false; file bị ignore, không artifact phát hành |
+| `node scripts/live-readonly-check.cjs` lần 1 | BLOCKED 3 probe projection journal-1 do mạng/timeout; 5 probe còn lại PASS; không khởi động dịch vụ |
+| Cùng lệnh live lần 2 | PASS 8/8 status: list 200, malformed 404, pagination 400, OAI Identify 200 trên cả hai tạp chí; chỉ status, bỏ body, không cookies/token |
+| Live payload/OAI merge/cross-journal detail | NOT RUN trong lượt triển khai; status không chứng minh nội dung |
+| Withdrawal/current-publication switch/unapproved/restricted/disabled/private galley | BLOCKED nghiệm thu: chưa có fixture được duyệt và không được phép thay publication/access; không giả PASS từ PHP |
+| Browser deterministic CI / browser mới | NOT RUN; chưa thêm dependency pinned hoặc tự khởi động service |
+| GitHub workflow / `npm ci` sạch | NOT RUN tại đây; workflow mới chưa được đẩy/chạy GitHub, cục bộ dùng dependency đã cài |
+| Deployment/rollback/backup/restore/load test | NOT RUN; cần phê duyệt, ngoài thực thi phiên này |
+
+Đã đọc hướng dẫn Next self-hosting cài đặt trước sửa. Rà soát feedback Next: không có lỗi framework đã xác minh cần báo; lỗi lint thuộc utility của dự án. Không commit/merge/deploy, không sửa env/OJS hoặc start service. Hiện trạng hợp nhất: CURRENT_STATE.md; chưa đóng cổng phát hành P0.
+
+## 2026-12-07 — kiểm toán production
+
+| Lệnh/phạm vi | Kết quả |
+|---|---|
+| `npm test` | PASS 23/23 |
+| `C:\xampp\php\php.exe integrations\ojs-public-publications\tests\visibility.php` | PASS 29/29; chỉ predicate tổng hợp, không phải live authorization |
+| `npx tsc --noEmit` | PASS |
+| `npm run lint` | PASS |
+| `npm run build` | PASS; Next.js 16.4.6, 63 trang, compile 2,4 giây, static generation 2,0 giây |
+| Projection tapchi1/tapchi2 và OAI Identify live | BLOCKED; localhost OJS không kết nối |
+| Chromium/Firefox/WebKit/screen reader/load/security headers | NOT RUN |
+
+- Các PASS live ngày 2026-11-26 là bằng chứng lịch sử và được xem là **STALE** cho release candidate hiện tại cho đến khi OJS hoạt động và chạy lại.
+- Kết quả 88/88 cũ không kiểm tra đầy đủ citation tabs/copy/download, ảnh thực tải thành công, Firefox/WebKit hoặc WCAG 2.2 AA.
+- Xem đánh giá và tiêu chí production tại `docs/design/tdu-ejournal-production-evolution/DESIGN.md`.
 ## 2026-12-10 — đầu trang Landing đã được duyệt
 - `npx tsc --noEmit`, `npx eslint src/components/layout/Header.tsx`, `npm test` (20/20) và `git diff --check` — **PASS**.
 - Browser VI/EN tại 1280/1440px và menu di động — **PASS**: chữ điều hướng 16px, không có menu xổ xuống, không tràn ngang.

@@ -1,4 +1,9 @@
-# Architecture
+# Kiến trúc
+
+> Hiện trạng hợp nhất bằng tiếng Việt: [CURRENT_STATE](CURRENT_STATE.md). Phần dưới được giữ nguyên như bằng chứng lịch sử của audit; mô tả plugin “proposed”, REST 401 như nguồn đang dùng, cache 60 giây và malformed ID 500 đã bị thay thế. Không triển khai catalog trong P0.
+
+## Trạng thái được kiểm toán 2026-12-07
+Tài liệu lịch sử bên dưới chứa các mô tả đã bị thay thế và không còn là nguồn current-state duy nhất. Kết luận hiện tại: public projection là implemented; malformed issue ID hiện được controller kiểm tra; explicit `publishingMode=null` được cho phép nhưng missing/malformed bị từ chối; projection/OAI dùng `no-store`. Với mục tiêu trên 100 tạp chí/500 RPS, kiến trúc request-time aggregate hiện tại không đạt bounded-work. Thiết kế được khuyến nghị là modular monolith đọc public catalog materialized/search index, đồng bộ nền từ projection/OAI. Xem `docs/design/tdu-ejournal-production-evolution/DESIGN.md`.
 ## Current correction (2026-11-26)
 The independent projection plugin is now implemented and deployed; older proposed/blocked wording below is historical. The local portal base-path omission was corrected in ignored configuration. Fresh live REST service returns 2 articles, but zero OAI-enriched articles: exact-URL hybrid acceptance remains pending. Projection malformed issue abc returns 500; nullable/malformed publishingMode defaults to OPEN and needs evidence-backed policy review. No entitlement or complete negative-visibility acceptance inferred.
 
