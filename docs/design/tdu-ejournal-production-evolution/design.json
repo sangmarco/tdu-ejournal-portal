@@ -1,0 +1,70 @@
+{
+  "version": 2,
+  "slug": "tdu-ejournal-production-evolution",
+  "title": "TDU eJournal Portal — Đánh giá hiện trạng và kiến trúc phát triển sản phẩm",
+  "mode": "repository",
+  "status": "recommended",
+  "date": "2026-12-07",
+  "baseline": {
+    "branch": "feature/multi-journal-ojs",
+    "commit": "0f96c0757fb25e517fac01bc9b4ee3a422e534e0",
+    "remoteBehindCommits": 2,
+    "ojsSourceVersion": "3.5.0.6",
+    "nextVersion": "16.4.6"
+  },
+  "requirements": {
+    "journals12Months": "100+",
+    "peakRps": "500+",
+    "deployment": "single university server",
+    "operators": "1-2",
+    "licenseAuthority": "OJS"
+  },
+  "recommendation": {
+    "candidate": "materialized-public-catalog",
+    "style": "modular-monolith",
+    "summary": "Giữ OJS làm system of record và public projection làm visibility authority; đồng bộ bất đồng bộ vào catalog/index cục bộ, để Next.js không fan-out tới OJS theo request người đọc.",
+    "rejected": [
+      "direct-request-fanout",
+      "cache-only-request-aggregation",
+      "event-driven-microservices"
+    ]
+  },
+  "invariants": [
+    "Projection OJS là nguồn duy nhất quyết định visibility",
+    "OAI không được tạo hoặc phục hồi bài",
+    "Chỉ current published publication được chiếu",
+    "Portal không dùng privileged credential hoặc đọc DB OJS trực tiếp",
+    "Không phát minh DOI, license, ORCID, PDF/open-access, peer-review hoặc usage count",
+    "Mọi request và sync đều có giới hạn",
+    "File/galley vẫn do OJS quyết định entitlement"
+  ],
+  "capacity": {
+    "articlesPlanningEnvelope": 150000,
+    "catalogStorageEstimateGiB": "2-4",
+    "portalPeakRps": 500,
+    "targetOjsAverageSyncRps": "<5",
+    "targetOjsBurstRps": "<20",
+    "targetBrowseP95Ms": 300,
+    "targetSearchP95Ms": 500,
+    "withdrawalSlaMinutes": 5
+  },
+  "verification": [
+    {"command": "npm test", "status": "PASS", "detail": "23/23"},
+    {"command": "C:\\xampp\\php\\php.exe integrations\\ojs-public-publications\\tests\\visibility.php", "status": "PASS", "detail": "29/29 synthetic; no live authorization claim"},
+    {"command": "npx tsc --noEmit", "status": "PASS"},
+    {"command": "npm run lint", "status": "PASS"},
+    {"command": "npm run build", "status": "PASS", "detail": "63 static pages; Next.js 16.4.6"},
+    {"command": "live public projection and OAI", "status": "BLOCKED", "detail": "localhost OJS connection unavailable"},
+    {"command": "browser acceptance", "status": "NOT_RUN", "detail": "live source blocked; Playwright not pinned in repository"}
+  ],
+  "releaseReadiness": "NOT_READY",
+  "p0": [
+    "Remove unsupported license and editorial/open-access claims",
+    "Replace no-op contact form",
+    "Revalidate live OJS and negative visibility/withdrawal",
+    "Add CI and reproducible browser tooling",
+    "Create deployment, rollback and backup runbooks",
+    "Consolidate contradictory documentation"
+  ],
+  "artifacts": ["DESIGN.md"]
+}

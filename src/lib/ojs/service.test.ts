@@ -3,8 +3,8 @@ import test, { beforeEach, afterEach } from 'node:test';
 import { journals, issueList, issueDetail, journalArticles } from './multiJournal';
 import { GET } from '../../../app/api/ojs/[...path]/route';
 
-const issue = { id: 2, journalId: 7, published: true, year: 2026 };
-const publication = { id: 11, submissionId: 1, status: 3, datePublished: '2026-01-01', title: { en: 'Synthetic' }, urlPublished: 'https://upstream.example/sample/article/view/custom' };
+const issue = { id: 2, journalId: 7, published: true, year: 2026, sections: [{ id: 10, contextId: 7, title: { en: 'Articles' } }] };
+const publication = { id: 11, submissionId: 1, status: 3, datePublished: '2026-01-01', title: { en: 'Synthetic' }, urlPublished: 'https://upstream.example/sample/article/view/custom', sectionId: 10 };
 const detail = { ...issue, articles: [{ id: 1, contextId: 7, status: 3, currentPublicationId: 11, publications: [publication] }] };
 const env = { ...process.env };
 const originalFetch = globalThis.fetch;

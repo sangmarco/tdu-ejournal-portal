@@ -1,4 +1,5 @@
 // Server-only public OJS service; no privileged credentials or arbitrary proxy URLs.
+import { cache } from 'react';
 import { record, rows, mapIssue, mapArticles, label, id } from './publicModel';
 import { fetchOaiRecords } from './oai';
 import { mergeOaiMetadata } from './metadataMerge';
@@ -62,11 +63,11 @@ export function safeCoverUrl(value: string) {
     return url.toString();
   } catch { return ''; }
 }
-export async function issueList(path:string) {
+export const issueList = cache(async (path:string, maxPages = 100) => {
   const result: NonNullable<ReturnType<typeof mapIssue>>[] = [];
   const seen = new Set<number>();
   let offset = 0;
-  for (let page=0; page<100; page++) {
+  for (let page=0; page<Math.min(100, maxPages); page++) {
     const body = await request(path,'issues',{count:'100',offset:String(offset),isPublished:'1'});
     if (!Array.isArray(body.items) || !Number.isSafeInteger(body.itemsMax) || (body.itemsMax as number) < 0) throw new Error('Unexpected OJS list');
     const items = rows(body.items);
@@ -85,11 +86,15 @@ export async function issueList(path:string) {
     if (!items.length) throw new Error('Incomplete OJS pagination');
   }
   throw new Error('OJS pagination limit exceeded');
-}
-export async function issueDetail(path:string, issueId:number) {
+});
+export const issueDetail = cache(async (path:string, issueId:number) => {
   if (!id(issueId)) return null;
   const listed = (await issueList(path)).find(issue => issue.id === issueId);
   if (!listed) return null;
+  return listedIssueDetail(path, listed);
+});
+export async function listedIssueDetail(path:string, listed: NonNullable<ReturnType<typeof mapIssue>>) {
+  const issueId = listed.id;
   const raw = await request(path,'issues/'+issueId);
   const issue = mapIssue(raw,path);
   if (!issue || issue.id !== issueId || issue.journalId !== listed.journalId) return null;
@@ -115,10 +120,24 @@ export async function journalArticles(path:string) {
   const all = await issueList(path);
   const result: NonNullable<Awaited<ReturnType<typeof issueDetail>>>['articles'] = [];
   for (let i=0;i<all.length;i+=4) {
-    const group = await Promise.all(all.slice(i,i+4).map(issue=>issueDetail(path,issue.id)));
+    const group = await Promise.all(all.slice(i,i+4).map(issue=>listedIssueDetail(path,issue)));
     for (const issue of group) if(issue) result.push(...issue.articles);
   }
   const articles = [...new Map(result.map(a=>[a.id,a])).values()].sort((a,b)=>b.datePublished.localeCompare(a.datePublished));
+  return enrichArticles(path, articles);
+}
+// Direct mode stops as soon as the owning issue is found; no all-archive materialization.
+// OJS v1 has no article lookup endpoint, so worst-case discovery remains a scan.
+export const articleDetail = cache(async (path: string, articleId: number) => {
+  if (!id(articleId)) return null;
+  for (const listed of await issueList(path)) {
+    const issue = await listedIssueDetail(path, listed);
+    const article = issue?.articles.find(a => a.id === articleId);
+    if (article && issue) return { article: (await enrichArticles(path, [article]))[0], issue };
+  }
+  return null;
+});
+async function enrichArticles(path: string, articles: ReturnType<typeof mapArticles>) {
   if (!articles.length || process.env.OJS_OAI_ENABLED !== 'true') return mergeOaiMetadata(articles, []);
   const locale = process.env.OJS_OAI_LOCALE || '';
   try {

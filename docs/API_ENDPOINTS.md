@@ -1,4 +1,8 @@
-# API evidence (25/11/2026)
+# Bằng chứng API (lịch sử 25/11/2026)
+
+> Ưu tiên [CURRENT_STATE](CURRENT_STATE.md) và TEST_REPORT P0 2026-12-07 cho hiện trạng. Giữ nguyên chuỗi bằng chứng bên dưới để không mất nguồn audit; không suy ra live PASS từ kết quả lịch sử hoặc fixture.
+
+> **Trạng thái kiểm toán 2026-12-07:** mã hiện tại dùng plugin projection `/{journal}/api/v1/publicPublications/issues[/{id}]`, không dùng stock anonymous issues API. Các kiểm tra live mới BLOCKED vì localhost OJS không kết nối; mọi bằng chứng live 2026-11-26 bên dưới là STALE cho release hiện tại. Xem tham chiếu contract trước P2 tại [API_P2_REFERENCE](API_P2_REFERENCE.md) và thiết kế tổng thể tại `docs/design/tdu-ejournal-production-evolution/DESIGN.md`.
 
 ## Latest approved tapchi2 evidence (2026-11-26)
 Exact plugin allowlist now tapchi1,tapchi2. Anonymous lists both 200: tapchi1 one issue, tapchi2 zero. tapchi2 requesting tapchi1 issue 1 returns 404. Malformed issue abc now returns 404 in both contexts after controller route fix. Positive second-journal detail/reverse isolation blocked by empty published list. Explicit null publishingMode is permitted by installed nullable schema and anonymous NONE-denying policy; malformed coercion removed. See TEST_REPORT; no access settings/publications changed.
@@ -63,3 +67,6 @@ VERIFIED means user-supplied response inspected, not a live test from the develo
 | PDF download, covers, current issue indicator, other journal contexts | NOT VERIFIED | Do not fabricate |
 
 Original supplied evidence had unknown authentication context. Local anonymous checks on 2026-11-26 (no cookies/bearer tokens): issues REST returned HTTP 401 after initial timeout; locale-inserted REST URL returned 404. OAI endpoint returned 302 to /tapchi1/vi/oai; direct locale endpoint returned HTTP 200 and implemented parser read 2 records with explicit vi/en metadata labels. No raw XML retained. Continuation anonymous probes confirmed both list and `/tapchi1/api/v1/issues/1` return HTTP 401 application/json with no redirects; response bodies discarded. Installed-source inspection above now establishes mandatory anonymous authorization denial; no portal credential workaround is permitted. REST detail and hybrid live merge remain BLOCKED. Second approved real journal still required. Do not publish raw workflow data or actual test records in fixtures.
+
+## C?p nh?t contract P2 hardening 2026-12-10
+Metadata optional ti?p t?c d�ng marker v1 theo additive compatibility; schema v� v� d? synthetic t?i [P2_PUBLIC_API](P2_PUBLIC_API.md). Source chua d?ng nghia deployed/live payload. ORCID kh�ng c�n c? verified; checksum/limits PHP-TS du?c �p d?ng.

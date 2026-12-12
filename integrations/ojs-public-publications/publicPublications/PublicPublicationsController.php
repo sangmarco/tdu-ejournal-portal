@@ -50,6 +50,29 @@ class PublicPublicationsController extends PKPBaseController
         $n = (int) $value;
         return $n >= $min && $n <= $max ? $n : null;
     }
+
+    private function isValidIssn(?string $issn): bool {
+        if (!$issn || !preg_match('/^[0-9]{4}-?[0-9]{3}[0-9X]$/', $issn)) return false;
+        $value = str_replace('-', '', $issn); $sum = 0;
+        for ($i = 0; $i < 7; $i++) $sum += ((int) $value[$i]) * (8 - $i);
+        $check = (11 - ($sum % 11)) % 11;
+        return $value[7] === ($check === 10 ? 'X' : (string) $check);
+    }
+
+    private function normalizeDoi($value): ?string {
+        if (!is_string($value)) return null;
+        $value = trim(preg_replace('#^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)#i', '', $value));
+        $value = rawurldecode($value);
+        return strlen($value) <= 255 && preg_match('/^10\.\d{4,9}\/[-._;()\/:A-Z0-9]+$/i', $value) && !preg_match('/[\s<>"?#]/', $value) ? $value : null;
+    }
+
+    // P2: validate license URL format with safe protocol
+    private function isValidLicenseUrl(?string $url): bool {
+        if (!$url) return false;
+        $parsed = parse_url($url);
+        return isset($parsed['scheme']) && in_array($parsed['scheme'], ['http', 'https']) && !isset($parsed['user']) ? true : false;
+    }
+
     private function issueDto($i): ?array
     {
         $c = $this->getRequest()->getContext();
@@ -69,6 +92,17 @@ class PublicPublicationsController extends PKPBaseController
             }
             if (!empty($coverUrl)) $dto['coverUrl'] = $coverUrl;
         }
+        
+        // P2: optional ISSN and DOI at issue level
+        $printIssn = $c->getData('printIssn');
+        $onlineIssn = $c->getData('onlineIssn');
+        if ($this->isValidIssn($printIssn) || $this->isValidIssn($onlineIssn)) {
+            $dto['issn'] = [];
+            if ($this->isValidIssn($printIssn)) $dto['issn']['print'] = $printIssn;
+            if ($this->isValidIssn($onlineIssn)) $dto['issn']['online'] = $onlineIssn;
+        }
+        // Note: issue-level DOI would come from $i->getDoi() if available
+        
         return $dto;
     }
     private function readerUrl(string $page, $id): string
@@ -76,6 +110,65 @@ class PublicPublicationsController extends PKPBaseController
         $r = $this->getRequest();
         return $r->getDispatcher()->url($r, Application::ROUTE_PAGE, $r->getContext()->getPath(), $page, 'view', [$id], urlLocaleForPage: '');
     }
+
+    private function isValidOrcid(?string $orcid): bool {
+        if (!$orcid || !preg_match('#^https://orcid\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$#', $orcid)) return false;
+        $value = str_replace('-', '', substr($orcid, strlen('https://orcid.org/'))); $total = 0;
+        for ($i = 0; $i < 15; $i++) $total = ($total + (int) $value[$i]) * 2;
+        $check = (12 - ($total % 11)) % 11;
+        return $value[15] === ($check === 10 ? 'X' : (string) $check);
+    }
+
+    private function mapAuthors($authors): array {
+        $result = [];
+        if (!is_iterable($authors)) return $result;
+        foreach ($authors as $author) {
+            if (count($result) >= 100) break;
+            if (!is_object($author)) continue;
+            $displayName = $author->getFullName();
+            if (!$displayName || !is_string($displayName) || strlen($displayName) > 500) continue;
+            $entry = ['displayName' => $displayName];
+            $given = $author->getGivenName(); $family = $author->getFamilyName();
+            if (is_string($given) && strlen($given) <= 500) $entry['givenName'] = $given;
+            if (is_string($family) && strlen($family) <= 500) $entry['familyName'] = $family;
+            $orcid = $author->getOrcid();
+            if ($this->isValidOrcid($orcid)) $entry['orcid'] = $orcid;
+            $result[] = $entry;
+        }
+        return $result;
+    }
+
+    private function mapLocalized($values): array {
+        $result = [];
+        if (!is_array($values)) return $result;
+        foreach (array_slice($values, 0, 8, true) as $locale => $value) {
+            if (is_string($locale) && is_string($value) && strlen($value) <= 20000) $result[$locale] = $value;
+        }
+        return $result;
+    }
+
+    // P2: map publication keywords; handle string or array
+    private function mapKeywords($keywords): array {
+        $result = [];
+        if (!is_array($keywords)) return $result;
+        foreach (array_slice($keywords, 0, 8, true) as $locale => $value) {
+            if (!is_string($locale)) continue;
+            $values = is_string($value) ? [$value] : (is_array($value) ? $value : []);
+            $filtered = array_values(array_unique(array_slice(array_filter($values, fn($x) => is_string($x) && strlen($x) > 0 && strlen($x) <= 500), 0, 100)));
+            if (!empty($filtered)) $result[$locale] = $filtered;
+        }
+        return $result;
+    }
+
+    // P2: extract publication identifiers (DOI from URL)
+    private function mapIdentifiers($pub): array {
+        $result = [];
+        if (!is_object($pub)) return $result;
+        $doi = method_exists($pub, 'getDoi') ? $this->normalizeDoi($pub->getDoi()) : null;
+        if ($doi) $result[] = ['type' => 'doi', 'value' => $doi];
+        return $result;
+    }
+
     public function listing(Request $request)
     {
         $count = $this->integer($request->query('count', '100'), 1, 100);
@@ -113,11 +206,31 @@ class PublicPublicationsController extends PKPBaseController
             $sec['title'] = $section->getData('hideTitle') ? [] : $section->getData('title');
             $sec['abbrev'] = $section->getData('hideTitle') ? [] : $section->getData('abbrev');
             $sections[$sec['id']] = $sec;
-            $pub['title'] = $p->getFullTitles();
+            $pub['title'] = $this->mapLocalized($p->getFullTitles());
             foreach (['datePublished', 'pages', 'locale'] as $key) $pub[$key] = $p->getData($key);
             // Short public display only, never author objects/emails/affiliations.
             $pub['authorsStringIncludeInBrowse'] = $section->getData('hideAuthor') ? '' : $p->getAuthorString(new \ArrayIterator([]), true);
             $pub['urlPublished'] = $this->readerUrl('article', $s->getBestId());
+            
+            // P2: add structured authors with ORCID verification flag
+            if (!$section->getData('hideAuthor')) {
+                $pub['authors'] = $this->mapAuthors($p->getAuthors());
+            } else {
+                $pub['authors'] = [];
+            }
+            
+            $pub['abstract'] = $this->mapLocalized($p->getData('abstract'));
+            $pub['keywords'] = $this->mapKeywords($p->getKeywords() ?? []);
+            
+            // P2: add DOI and identifiers
+            $pub['identifiers'] = $this->mapIdentifiers($p);
+            
+            // P2: add license URL if valid
+            $licenseUrl = $p->getLicenseUrl ? $p->getLicenseUrl() : null;
+            if ($this->isValidLicenseUrl($licenseUrl)) {
+                $pub['license'] = ['url' => $licenseUrl];
+            }
+            
             $cover = $p->getData('coverImage');
             if (is_array($cover)) {
                 $coverUrl = [];

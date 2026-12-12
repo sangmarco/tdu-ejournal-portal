@@ -1,5 +1,24 @@
 # Lộ trình
 
+## P1 cập nhật 2026-12-07
+Foundation đã có: request memoization/early-stop bài; catalog PostgreSQL schema/adapter FTS; lease/backoff/atomic/purge/expiry; health/readiness/proxy template. OPEN: driver/pool/DB test thực, nối catalog reader UI, worker global RPS budget, lookup endpoint, purge hold, HTTP load 150k/500 RPS. P0 gates vẫn mở; xem P1_CATALOG.md.
+
+## Trước P2 — tham chiếu API và contract (2026-12-07)
+Tạo [API_P2_REFERENCE.md](API_P2_REFERENCE.md) ghi rõ trạng thái IMPLEMENTED/PROPOSED/UNVERIFIED cho projection v1, Portal health/ready, OAI-PMH, P1 catalog và metadata đề xuất P2. Phân biệt endpoint thực tế, URL canonical, visibility authority, pagination, tombstone, enrichment, galley entitlement và privacy. Không triển khai P2 hoặc thay đổi OJS.
+
+## Tiến độ P0 triển khai 2026-12-07
+- ĐÃ LÀM: bỏ thông tin pháp lý/editorial không nguồn, contact unavailable; CI, 3 regression tests, manifest; CURRENT_STATE và OPERATIONS tiếng Việt.
+- CÒN CHẶN: negative/withdrawal live đầy đủ, browser deterministic CI, duyệt chính sách/contact, diễn tập rollback/restore. Chưa đóng P0/release.
+- Runbook chuyển lên P0, diễn tập chưa chạy; catalog/DB/load test vẫn P1. Các mục dưới là lịch sử, ưu tiên CURRENT_STATE.md.
+
+## Lộ trình production sau kiểm toán 2026-12-07
+- **P0 — tính đúng/trung thực:** bỏ license và policy không có nguồn; sửa contact no-op; live recheck OJS, withdrawal và negative visibility; CI/release manifest; hợp nhất tài liệu.
+- **P1 — hiệu năng:** bỏ request trùng; xây public catalog materialized + FTS; Nginx/security/health/metrics; load test 150.000 bài và 500 RPS.
+- **P2 — metadata:** projection v2 cho journal identity, DOI, license, structured authors/ORCID, abstract/keywords; dynamic metadata, citation meta và `ScholarlyArticle`; galley chỉ sau entitlement tests.
+- **P3 — accessibility/operations:** WCAG 2.2 AA, Firefox/WebKit/NVDA/VoiceOver; deployment/rollback/backup/incident runbooks và restore rehearsal.
+- Kiến trúc và tiêu chí nghiệm thu chi tiết: `docs/design/tdu-ejournal-production-evolution/DESIGN.md`.
+
+## Cập nhật công cụ trích dẫn học thuật tự động và chia sẻ bài báo (2026-11-26; mới nhất)
 ## Đầu trang Landing (2026-12-10)
 - HOÀN TẤT VÀ ĐƯỢC DUYỆT: điều hướng cỡ chữ lớn hơn, mục Tác giả & Phản biện không còn xổ xuống.
 - ĐẠT: kiểm tra trình duyệt VI/EN ở 1280/1440px, menu di động, TypeScript, ESLint và kiểm thử 20/20.
@@ -109,3 +128,9 @@
 7. TIẾP THEO: kiểm thử đáp ứng/bàn phím/khả năng tiếp cận/trình duyệt tại 1440/1024/768/375, kiểm tra HTTP sơ bộ bản dựng triển khai HOÀN TẤT (cổng 3100, 2026-11-26), kiểm tra HTTP sơ bộ phát triển 200 trên cổng 3000, nghiệm thu trình duyệt trên bản dựng triển khai còn chờ; cải thiện trải nghiệm siêu dữ liệu/trích dẫn bài chỉ từ nguồn đã xác minh.
 8. TIẾP THEO: chuyển đổi các trang/hook cũ còn lại và an toàn HTML định dạng phong phú; bỏ bộ chuyển đổi trạng thái tạm sau chuyển đổi. Rà soát TTL bộ nhớ đệm và chi phí tải lặp lại.
 9. TIẾP THEO: rà soát các commit tập trung và soạn PR; main giữ nguyên tới khi được phê duyệt và các kiểm tra đạt.
+
+## Kiểm tra backend P2 — 2026-12-10
+- CẦN NGAY: review/deploy controller; deployed khác hash và chưa phát P2 fields; sau đó recheck schema/payload/merge.
+- LIVE PASS: v1, malformed/bounds, cách ly hai chiều và OAI 2/1 record.
+- BLOCKED: visibility/entitlement đặc biệt cần fixture/staging duyệt.
+- PostgreSQL runtime đã có; vẫn thiếu driver/pool, CLI PATH, cấu hình/database test và worker.
