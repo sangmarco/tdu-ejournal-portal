@@ -253,3 +253,13 @@
 - Thêm trang bài theo phạm vi tạp chí và tìm kiếm liên tạp chí với bộ lọc tạp chí/năm/ngôn ngữ, sắp xếp/phân trang và thông báo lỗi nguồn từng phần. Cải thiện trang tạp chí, liên kết bài trong số và trang chủ cổng. Thay tương tác ngôn ngữ/trình đơn giữ chỗ và bỏ liên hệ chân trang chưa xác minh/điều hướng hỏng. Tuyến cũ giữ lại để chuyển đổi sau.
 - Kiểm tra HTTP sơ bộ phát triển đạt cho VI/EN/trang chủ/danh mục/tạp chí/tìm kiếm. Proxy trả 502 an toàn khi nguồn bị chặn và 404 cho users/tạp chí không biết. Kiểm tra trình duyệt cơ bản 1000px đạt, truy vấn được giữ trong liên kết ngôn ngữ; ma trận đầy đủ khung nhìn/khả năng tiếp cận CHƯA CHẠY.
 - Cập nhật tài liệu ghi nhớ chung. Thay đổi chưa commit để rà soát; không hợp nhất. Trở ngại tiếp theo là truy cập REST OJS không xác thực, sau đó xác minh định danh kết hợp thực và nghiệm thu tạp chí thứ hai.
+
+## 2026-12-14 � Phase 1 PDF/galley
+- �� tri?n khai endpoint plugin ki?m tra quy?n anonymous fail-closed v� BFF no-store; ch? URL viewer OJS `article/view`, kh�ng proxy/t?p th�. Live 3 probe d?u 404 n�n UI kh�ng l? n�t; kh�ng s?a d? li?u/quy?n OJS.
+- Backup tri?n khai: `C:\Users\Admin\AppData\Local\Temp\opencode\publicPublications-20261214-114410`; rollback b?ng c�ch ch�p l?i hai t?p plugin t? backup. Hash ngu?n v� deployed tr�ng nhau.
+- Raw `<p>` trong ?nh l� v?n d? render/sanitize HTML ph�a theme OJS ri�ng; Phase 1 kh�ng s?a theme.
+
+## 2026-12-14 � C?ng Playwright Phase 1 PDF ho�n t?t
+- B?n build production ch?y c� l?p t?i c?ng 3117; `npx playwright test` cu?i c�ng PASS 8/8 trong 17,6 gi�y tr�n desktop Chromium VI v� Chromium viewport 375px EN.
+- Bao ph?: fixture live t? nhi�n kh�ng entitlement kh�ng hi?n PDF; BFF 404 fail-closed; discovery synthetic allowed + click t�i ki?m tra m? OJS viewer; entitlement stale hi?n th? th�ng b�o VI/EN v� link landing. Kh�ng ghi OJS.
+- L?n ch?y d?u ph�t hi?n c?u h�nh mobile d�ng WebKit chua c�i v� test d?m request kh�ng ?n d?nh; chuy?n mobile project sang Chromium 375px v� d?ng b? stale theo click. L?n ch?y th? hai ph�t hi?n OJS canonical redirect th�m locale v� locator alert tr�ng Next announcer; assertions du?c gi?i h?n d�ng h�nh vi. K?t qu? cu?i PASS.

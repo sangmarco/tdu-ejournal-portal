@@ -315,3 +315,14 @@ NhÃ¡nh: feature/multi-journal-ojs; HEAD ban Ä‘áº§u 982c3e9. NhÃ¡nh main khÃ´ng Ä
 | `/api/ojs/users?journal=tapchi1` | Äáº T: HTTP 404 tÃ i nguyÃªn cÃ´ng khai khÃ´ng há»— trá»£ |
 | `/api/ojs/issues?journal=unknown` | Äáº T: HTTP 404 trÆ°á»›c khi truy cáº­p upstream |
 | TrÃ¬nh duyá»‡t cÆ¡ báº£n 1000px | Äáº T káº¿t xuáº¥t cÆ¡ báº£n, khÃ´ng trÃ n ngang; giá»¯ truy váº¥n khi Ä‘á»•i ngÃ´n ngá»¯ |
+
+
+## 2026-12-14 — Phase 1 PDF
+- PHP syntax + predicate 38 assertions: PASS. TypeScript và targeted ESLint: PASS. Live probes: PASS negative (3x 404 no-store); positive live BLOCKED vì fixture không có entitlement PDF anonymous. Build/full tests/Playwright: ch? ch?y cu?i.
+
+- `npm test`: PASS 29/29; `npm run build`: PASS 63 trang; `npm run lint`: FAIL do 15 l?i require có s?n trong .github/prompts và 1 warning; targeted lint PASS. `git diff --check` PASS (ch? c?nh báo line-ending).
+
+## 2026-12-14 — C?ng Playwright Phase 1 PDF hoàn t?t
+- B?n build production ch?y cô l?p t?i c?ng 3117; `npx playwright test` cu?i cùng PASS 8/8 trong 17,6 giây trên desktop Chromium VI và Chromium viewport 375px EN.
+- Bao ph?: fixture live t? nhiên không entitlement không hi?n PDF; BFF 404 fail-closed; discovery synthetic allowed + click tái ki?m tra m? OJS viewer; entitlement stale hi?n th? thông báo VI/EN và link landing. Không ghi OJS.
+- L?n ch?y d?u phát hi?n c?u hình mobile dùng WebKit chua cài và test d?m request không ?n d?nh; chuy?n mobile project sang Chromium 375px và d?ng b? stale theo click. L?n ch?y th? hai phát hi?n OJS canonical redirect thêm locale và locator alert trùng Next announcer; assertions du?c gi?i h?n dúng hành vi. K?t qu? cu?i PASS.

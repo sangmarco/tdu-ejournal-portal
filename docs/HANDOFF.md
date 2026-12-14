@@ -196,3 +196,13 @@
 
 ## Quy trÃ¬nh bÃ n giao
 Cáº­p nháº­t DEVELOPMENT_LOG, TEST_REPORT, ROADMAP vÃ  cÃ¡c quyáº¿t Ä‘á»‹nh má»—i giai Ä‘oáº¡n. KhÃ´ng lÆ°u dá»¯ liá»‡u pháº£n há»“i/XML Ä‘áº·c quyá»n thÃ´ hoáº·c tÃ i liá»‡u riÃªng trong kho mÃ£. KhÃ´ng bao giá» commit .env.local.
+
+## 2026-12-14 — Phase 1 PDF/galley
+- Ğã tri?n khai endpoint plugin ki?m tra quy?n anonymous fail-closed và BFF no-store; ch? URL viewer OJS `article/view`, không proxy/t?p thô. Live 3 probe d?u 404 nên UI không l? nút; không s?a d? li?u/quy?n OJS.
+- Backup tri?n khai: `C:\Users\Admin\AppData\Local\Temp\opencode\publicPublications-20261214-114410`; rollback b?ng cách chép l?i hai t?p plugin t? backup. Hash ngu?n và deployed trùng nhau.
+- Raw `<p>` trong ?nh là v?n d? render/sanitize HTML phía theme OJS riêng; Phase 1 không s?a theme.
+
+## 2026-12-14 — C?ng Playwright Phase 1 PDF hoàn t?t
+- B?n build production ch?y cô l?p t?i c?ng 3117; `npx playwright test` cu?i cùng PASS 8/8 trong 17,6 giây trên desktop Chromium VI và Chromium viewport 375px EN.
+- Bao ph?: fixture live t? nhiên không entitlement không hi?n PDF; BFF 404 fail-closed; discovery synthetic allowed + click tái ki?m tra m? OJS viewer; entitlement stale hi?n th? thông báo VI/EN và link landing. Không ghi OJS.
+- L?n ch?y d?u phát hi?n c?u hình mobile dùng WebKit chua cài và test d?m request không ?n d?nh; chuy?n mobile project sang Chromium 375px và d?ng b? stale theo click. L?n ch?y th? hai phát hi?n OJS canonical redirect thêm locale và locator alert trùng Next announcer; assertions du?c gi?i h?n dúng hành vi. K?t qu? cu?i PASS.

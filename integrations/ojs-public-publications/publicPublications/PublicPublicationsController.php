@@ -3,6 +3,8 @@ namespace APP\plugins\generic\publicPublications;
 
 use APP\core\Application;
 use APP\facades\Repo;
+use APP\issue\IssueAction;
+use APP\submission\Submission;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use PKP\core\PKPBaseController;
@@ -19,6 +21,7 @@ class PublicPublicationsController extends PKPBaseController
         Route::get('issues', $this->listing(...));
         // Validate inside the handler: unmatched constrained routes raise upstream 500s.
         Route::get('issues/{issueId}', $this->detail(...));
+        Route::get('articles/{articleId}/pdf', $this->pdf(...));
     }
     public function authorize(PKPRequest $request, array &$args, array $roleAssignments): bool
     {
@@ -89,6 +92,41 @@ class PublicPublicationsController extends PKPBaseController
         }
         return $this->output(['contract' => 'public-publications-v1', 'itemsMax' => $total, 'items' => $items]);
     }
+    public function pdf(Request $request)
+    {
+        $articleId = $this->integer($this->getParameter('articleId'), 1, 999999999);
+        $context = $this->getRequest()->getContext();
+        $submission = $articleId ? Repo::submission()->get($articleId, (int) $context->getId()) : null;
+        $publication = $submission?->getCurrentPublication();
+        $issue = $publication ? Repo::issue()->get((int) $publication->getData('issueId')) : null;
+        $section = $publication ? Repo::section()->get((int) $publication->getData('sectionId')) : null;
+        if (!$submission || !$publication || !$issue || !$section) return $this->output(['error' => 'Not available'], 404);
+
+        $article = ['id'=>(int)$submission->getId(), 'contextId'=>(int)$submission->getData('contextId'), 'status'=>(int)$submission->getData('status'), 'currentPublicationId'=>(int)$submission->getData('currentPublicationId')];
+        $pub = ['id'=>(int)$publication->getId(), 'submissionId'=>(int)$publication->getData('submissionId'), 'status'=>(int)$publication->getData('status'), 'issueId'=>(int)$publication->getData('issueId'), 'sectionId'=>(int)$publication->getData('sectionId')];
+        $sec = ['id'=>(int)$section->getId(), 'contextId'=>(int)$section->getData('contextId')];
+        if (!Visibility::issue(['id'=>(int)$issue->getId(), 'journalId'=>(int)$issue->getData('journalId'), 'published'=>(bool)$issue->getData('published')], (int)$context->getId())
+            || !Visibility::article($article, $pub, $sec, (int)$context->getId(), (int)$issue->getId())) return $this->output(['error' => 'Not available'], 404);
+
+        $subscriptionRequired = (new IssueAction())->subscriptionRequired($issue, $context);
+        $galleys = Repo::galley()->getCollector()->filterByPublicationIds([(int)$publication->getId()])->getMany();
+        foreach ($galleys as $galley) {
+            if ($galley->getData('urlRemote')) continue;
+            $file = Repo::submissionFile()->get((int)$galley->getData('submissionFileId'));
+            $access = [
+                'articleVisible'=>true, 'issuePublished'=>true, 'currentPublication'=>true,
+                'restrictArticleAccess'=>(bool)$context->getData('restrictArticleAccess'),
+                'subscriptionRequired'=>$subscriptionRequired,
+                'articleOpen'=>(int)$publication->getData('accessStatus') === Submission::ARTICLE_ACCESS_OPEN,
+                'localFile'=>(bool)$file, 'mime'=>$file?->getData('mimetype'),
+            ];
+            if (!Visibility::anonymousPdf($access)) continue;
+            $url = $this->getRequest()->getDispatcher()->url($this->getRequest(), Application::ROUTE_PAGE, $context->getPath(), 'article', 'view', [$submission->getBestId(), $galley->getBestGalleyId()], urlLocaleForPage: '');
+            return $this->output(['contract'=>'public-publications-v2', 'available'=>true, 'viewerUrl'=>$url, 'articleUrl'=>$this->readerUrl('article', $submission->getBestId())]);
+        }
+        return $this->output(['error' => 'Not available'], 404);
+    }
+
     public function detail(Request $request)
     {
         $id = $this->integer($this->getParameter('issueId'), 1, 999999999);

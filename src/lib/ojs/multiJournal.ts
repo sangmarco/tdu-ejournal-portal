@@ -1,5 +1,5 @@
 // Server-only public OJS service; no privileged credentials or arbitrary proxy URLs.
-import { record, rows, mapIssue, mapArticles, label, id } from './publicModel';
+import { record, rows, mapIssue, mapArticles, label, id, str } from './publicModel';
 import { fetchOaiRecords } from './oai';
 import { mergeOaiMetadata } from './metadataMerge';
 export type Journal = { path: string; name: string };
@@ -52,6 +52,29 @@ export function safePublicUrl(path:string, value:string) {
     return new URL(relative, target).toString();
   } catch { return ''; }
 }
+export function safeGalleyUrl(path: string, value: string) {
+  if (!value) return '';
+  try {
+    const upstream = new URL(base() + '/' + path + '/');
+    const url = new URL(value);
+    if (url.origin !== upstream.origin || !url.pathname.startsWith(upstream.pathname) || url.username || url.password || url.search || url.hash) return '';
+    const relative = url.pathname.slice(upstream.pathname.length);
+    if (!/^(?:[a-z]{2}(?:_[A-Z]{2})?\/)?article\/view\/[^/]+\/[^/]+\/?$/.test(relative)) return '';
+    return new URL(relative, new URL(publicJournalUrl(path) + '/')).toString();
+  } catch { return ''; }
+}
+
+export async function articlePdf(path: string, articleId: number) {
+  if (!id(articleId)) return null;
+  try {
+    const body = await request(path, `articles/${articleId}/pdf`);
+    if (body.contract !== 'public-publications-v2' || body.available !== true) return null;
+    const viewerUrl = safeGalleyUrl(path, str(body.viewerUrl));
+    const articleUrl = safePublicUrl(path, str(body.articleUrl));
+    return viewerUrl && articleUrl ? {viewerUrl, articleUrl} : null;
+  } catch { return null; }
+}
+
 export function safeCoverUrl(value: string) {
   if (!value) return '';
   try {

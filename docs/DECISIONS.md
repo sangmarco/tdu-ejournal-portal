@@ -34,3 +34,5 @@
 - D10: Merge only exact canonical reader URL identities after the same approved public-base transformation. Preserve explicit xml:lang; unlabelled descriptions stay unlabelled. No numeric-ID/title guessing and no OAI-only publication fallback when REST is denied.
 - D11: Retain Cache Components; replace incompatible dynamic exports with loading/Suspense boundaries. New public metadata is rendered as React text, not raw HTML.
 - D12: Portal navigation exposes working directory/search routes; retain legacy pages for staged migration but remove unverified footer contacts/policy links. Do not claim full wireframe acceptance until live and responsive tests pass.
+
+- D28 (2026-12-14): PDF ch? hi?n sau entitlement anonymous do OJS ch?ng minh; click ki?m tra l?i no-store và m? viewer OJS. 404 che m?i lý do t? ch?i; Phase 2 hoãn.

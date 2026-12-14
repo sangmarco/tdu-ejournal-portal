@@ -5,6 +5,7 @@ import { journals, journalArticles, issueDetail } from '@/lib/ojs/multiJournal';
 import { label, id as validId } from '@/lib/ojs/publicModel';
 import { pickLocalizedSubjects, pickLocalizedText } from '@/lib/ojs/localized';
 import { ArticleActions } from '@/components/article/ArticleActions';
+import { PdfAccessButton } from '@/components/article/PdfAccessButton';
 
 const pageShell = 'mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20';
 const cardPadding = 'p-4 sm:p-6 lg:px-6 lg:py-6 xl:px-7 xl:py-7';
@@ -130,15 +131,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
                 </header>
 
                 {article.urlPublished && (
-                  <a
-                    href={article.urlPublished}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-5 flex min-h-11 w-full items-center justify-center rounded-lg border border-[#9C0000] bg-white px-3 text-base font-medium text-[#FB0101] transition-colors hover:bg-[#FB0101] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FB0101] lg:hidden"
-                  >
-                    PDF
-                    <span className="sr-only">{vi ? ' (mở trên OJS trong tab mới)' : ' (opens on OJS in a new tab)'}</span>
-                  </a>
+                  <PdfAccessButton slug={slug} articleId={article.id} articleUrl={article.urlPublished} locale={locale} className="mt-5 flex min-h-11 w-full items-center justify-center rounded-lg border border-[#9C0000] bg-white px-3 text-base font-medium text-[#FB0101] transition-colors hover:bg-[#FB0101] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FB0101] disabled:opacity-60 lg:hidden" />
                 )}
 
                 <section className="mt-8">
@@ -176,15 +169,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
               <aside aria-label={vi ? 'Thông tin bài báo' : 'Article information'} className="order-2 min-w-0 self-start lg:order-1">
                 <div className="space-y-7">
                   {article.urlPublished && (
-                    <a
-                      href={article.urlPublished}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hidden min-h-11 w-full items-center justify-center rounded-lg border border-[#9C0000] bg-white px-3 text-base font-medium text-[#FB0101] transition-colors hover:bg-[#FB0101] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FB0101] lg:flex"
-                    >
-                      PDF
-                      <span className="sr-only">{vi ? ' (mở trên OJS trong tab mới)' : ' (opens on OJS in a new tab)'}</span>
-                    </a>
+                    <PdfAccessButton slug={slug} articleId={article.id} articleUrl={article.urlPublished} locale={locale} className="hidden min-h-11 w-full items-center justify-center rounded-lg border border-[#9C0000] bg-white px-3 text-base font-medium text-[#FB0101] transition-colors hover:bg-[#FB0101] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FB0101] disabled:opacity-60 lg:flex" />
                   )}
 
                   {article.datePublished && (

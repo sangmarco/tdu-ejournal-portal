@@ -109,3 +109,11 @@
 7. TIẾP THEO: kiểm thử đáp ứng/bàn phím/khả năng tiếp cận/trình duyệt tại 1440/1024/768/375, kiểm tra HTTP sơ bộ bản dựng triển khai HOÀN TẤT (cổng 3100, 2026-11-26), kiểm tra HTTP sơ bộ phát triển 200 trên cổng 3000, nghiệm thu trình duyệt trên bản dựng triển khai còn chờ; cải thiện trải nghiệm siêu dữ liệu/trích dẫn bài chỉ từ nguồn đã xác minh.
 8. TIẾP THEO: chuyển đổi các trang/hook cũ còn lại và an toàn HTML định dạng phong phú; bỏ bộ chuyển đổi trạng thái tạm sau chuyển đổi. Rà soát TTL bộ nhớ đệm và chi phí tải lặp lại.
 9. TIẾP THEO: rà soát các commit tập trung và soạn PR; main giữ nguyên tới khi được phê duyệt và các kiểm tra đạt.
+
+
+## Phase 1 PDF (2026-12-14)
+- HO�N T?T m� v� tri?n khai fail-closed; fixture live kh�ng c� PDF anonymous n�n positive live BLOCKED t? nhi�n. Phase 2 ho�n.
+
+
+## C?ng t? d?ng Phase 1 PDF
+- HO�N T?T: Playwright production c� l?p PASS 8/8 desktop VI + mobile-width EN; Phase 1 d?t c?ng E2E. Positive live th?t v?n BLOCKED do kh�ng c� fixture entitlement t? nhi�n; positive synthetic d� PASS.
