@@ -8,9 +8,14 @@ interface ArticleActionsProps {
   locale: string;
 }
 
+type CitationFormat = 'apa' | 'bibtex' | 'ris';
+
+const actionClass = 'text-[12px] font-medium leading-5 text-[#555] underline decoration-[#BDBDBD] underline-offset-4 transition-colors hover:text-[#FB0101] hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FB0101]';
+
 export function ArticleActions({ citation, locale }: ArticleActionsProps) {
   const vi = locale === 'vi';
-  const [activeTab, setActiveTab] = useState<'apa' | 'bibtex' | 'ris'>('apa');
+  const [expanded, setExpanded] = useState(false);
+  const [activeTab, setActiveTab] = useState<CitationFormat>('apa');
   const [copied, setCopied] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
 
@@ -31,7 +36,7 @@ export function ArticleActions({ citation, locale }: ArticleActionsProps) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      // Fallback if clipboard API is unavailable
+      // Clipboard unavailable; the citation stays selectable.
     }
   };
 
@@ -42,7 +47,7 @@ export function ArticleActions({ citation, locale }: ArticleActionsProps) {
       setLinkCopied(true);
       setTimeout(() => setLinkCopied(false), 2500);
     } catch {
-      // Fallback
+      // Clipboard unavailable; the address bar still holds the URL.
     }
   };
 
@@ -51,14 +56,14 @@ export function ArticleActions({ citation, locale }: ArticleActionsProps) {
     const mime = activeTab === 'bibtex' ? 'application/x-bibtex' : 'application/x-research-info-systems';
     const content = getCitationText();
     const blob = new Blob([content], { type: mime });
-    const url = URL.createObjectURL(blob);
+    const objectUrl = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url;
+    a.href = objectUrl;
     a.download = `citation-${citation.year || 'article'}.${ext}`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    URL.revokeObjectURL(objectUrl);
   };
 
   const shareEmailUrl = () => {
@@ -70,51 +75,42 @@ export function ArticleActions({ citation, locale }: ArticleActionsProps) {
   };
 
   return (
-    <div className="space-y-6 rounded-lg border bg-slate-50 p-5">
-      {/* Share & Quick Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
-        <h2 className="text-lg font-semibold text-slate-900">
-          {vi ? 'Trích dẫn & Chia sẻ' : 'Citation & Share'}
-        </h2>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={handleCopyLink}
-            className="inline-flex items-center gap-1.5 rounded border bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-2xs hover:bg-slate-100 transition-colors"
-            aria-label={vi ? 'Sao chép liên kết bài báo' : 'Copy article link'}
-          >
-            <span>🔗</span>
-            <span>{linkCopied ? (vi ? 'Đã sao chép liên kết!' : 'Link copied!') : (vi ? 'Sao chép liên kết' : 'Copy link')}</span>
-          </button>
-          <a
-            href={shareEmailUrl()}
-            className="inline-flex items-center gap-1.5 rounded border bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-2xs hover:bg-slate-100 transition-colors"
-            aria-label={vi ? 'Gửi bài viết qua email' : 'Share article via email'}
-          >
-            <span>✉️</span>
-            <span>{vi ? 'Email' : 'Email'}</span>
-          </a>
-        </div>
-      </div>
+    <div className="min-w-0">
+      <p className="break-words text-base leading-[1.35] text-[#555] [overflow-wrap:anywhere]">
+        {formatAPA(citation)}
+      </p>
 
-      {/* Citation Box */}
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          {/* Format Tabs */}
-          <div role="tablist" aria-label={vi ? 'Định dạng trích dẫn' : 'Citation format'} className="flex rounded-md border bg-slate-200/60 p-0.5">
+      <button
+        type="button"
+        onClick={() => setExpanded(value => !value)}
+        aria-expanded={expanded}
+        aria-controls="article-citation-panel"
+        className="mt-3 flex min-h-[42px] w-full items-center justify-between gap-2 rounded-[5px] border border-[#A7A7A7] bg-white px-3 py-2 text-left text-base leading-6 text-[#555] transition-colors hover:border-[#9C0000] hover:text-[#E30303] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E30303]"
+      >
+        <span className="min-w-0 break-words [overflow-wrap:anywhere]">
+          {vi ? 'Thêm các định dạng trích dẫn' : 'More citation formats'}
+        </span>
+        <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className={`size-4 shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`}>
+          <path d="m3.5 6 4.5 4 4.5-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+
+      {expanded && (
+        <div id="article-citation-panel" className="mt-3 space-y-3 border-t border-[#E2E2E2] pt-3">
+          <div role="tablist" aria-label={vi ? 'Định dạng trích dẫn' : 'Citation format'} className="flex flex-wrap gap-1">
             {(['apa', 'bibtex', 'ris'] as const).map(tab => (
               <button
                 key={tab}
                 type="button"
                 role="tab"
-                id={`tab-${tab}`}
-                aria-controls={`panel-${tab}`}
+                id={`citation-tab-${tab}`}
+                aria-controls="citation-tabpanel"
                 aria-selected={activeTab === tab}
                 onClick={() => setActiveTab(tab)}
-                className={`rounded px-3 py-1 text-xs font-semibold transition-colors ${
+                className={`px-2 py-1 text-[11px] font-semibold uppercase leading-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#E30303] ${
                   activeTab === tab
-                    ? 'bg-white text-[#205778] shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#E30303] text-white'
+                    : 'border border-[#D6D6D6] text-[#555] hover:border-[#E30303] hover:text-[#E30303]'
                 }`}
               >
                 {tab.toUpperCase()}
@@ -122,50 +118,37 @@ export function ArticleActions({ citation, locale }: ArticleActionsProps) {
             ))}
           </div>
 
-          {/* Action buttons */}
-          <div className="flex items-center gap-2">
+          <div
+            role="tabpanel"
+            id="citation-tabpanel"
+            aria-labelledby={`citation-tab-${activeTab}`}
+            className="border border-[#E2E2E2] bg-[#FBFBFB] p-2 text-[12px] leading-5 text-[#555]"
+          >
+            {activeTab === 'apa' ? (
+              <p className="break-words [overflow-wrap:anywhere]">{getCitationText()}</p>
+            ) : (
+              <pre className="whitespace-pre-wrap break-words font-mono text-[11px] leading-4 [overflow-wrap:anywhere]">{getCitationText()}</pre>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <button type="button" onClick={handleCopyCitation} className={actionClass}>
+              {copied ? (vi ? 'Đã sao chép' : 'Copied') : (vi ? 'Sao chép' : 'Copy')}
+            </button>
+            <button type="button" onClick={handleCopyLink} className={actionClass}>
+              {linkCopied ? (vi ? 'Đã sao chép liên kết' : 'Link copied') : (vi ? 'Sao chép liên kết' : 'Copy link')}
+            </button>
+            <a href={shareEmailUrl()} className={actionClass}>
+              Email
+            </a>
             {activeTab !== 'apa' && (
-              <button
-                type="button"
-                onClick={handleDownloadFile}
-                className="rounded border bg-white px-3 py-1 text-xs font-medium text-slate-700 shadow-2xs hover:bg-slate-100 transition-colors"
-              >
+              <button type="button" onClick={handleDownloadFile} className={actionClass}>
                 {vi ? `Tải .${activeTab === 'bibtex' ? 'bib' : 'ris'}` : `Download .${activeTab === 'bibtex' ? 'bib' : 'ris'}`}
               </button>
             )}
-            <button
-              type="button"
-              onClick={handleCopyCitation}
-              className="rounded bg-[#205778] px-3 py-1 text-xs font-semibold text-white shadow-2xs hover:bg-[#18445e] transition-colors"
-            >
-              {copied ? (vi ? '✓ Đã sao chép' : '✓ Copied!') : (vi ? 'Sao chép' : 'Copy')}
-            </button>
           </div>
         </div>
-
-        {/* Citation Display */}
-        <div
-          role="tabpanel"
-          id={`panel-${activeTab}`}
-          aria-labelledby={`tab-${activeTab}`}
-          className="rounded border bg-white p-3 font-mono text-xs leading-relaxed text-slate-800 break-words [overflow-wrap:anywhere]"
-        >
-          {activeTab === 'apa' ? (
-            <p className="font-sans text-sm leading-normal">{getCitationText()}</p>
-          ) : (
-            <pre className="whitespace-pre-wrap font-mono text-xs">{getCitationText()}</pre>
-          )}
-        </div>
-      </div>
-
-      {/* License Statement */}
-      <div className="border-t pt-3 text-xs text-slate-600 leading-relaxed">
-        <p>
-          {vi
-            ? 'Tác phẩm được công bố theo giấy phép Creative Commons Ghi nhận công của tác giả - Phi thương mại 4.0 Quốc tế (CC BY-NC 4.0).'
-            : 'This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0).'}
-        </p>
-      </div>
+      )}
     </div>
   );
 }
