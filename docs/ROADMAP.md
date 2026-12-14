@@ -1,5 +1,11 @@
 # Lộ trình
 
+## Tích hợp API/UI trên nhánh merge (2026-12-10)
+- HOÀN TẤT: đối chiếu các route portal, journal, issue, article, search với adapter projection/OAI server-side; giữ nguyên thiết kế đã hợp nhất.
+- HOÀN TẤT: metadata/canonical/JSON-LD bài báo từ dữ liệu công khai; gỡ giấy phép hard-code chưa có bằng chứng. Không phát DOI/ORCID/PDF/galley khi P2 v1 chưa cung cấp.
+- ĐẠT: 23/23 unit tests, TypeScript, lint file thay đổi, production build 63 trang, `git diff --check`.
+- CHỜ: live read-only và browser acceptance khi registry/OJS công khai khả dụng; P2 mở rộng DOI/license/author objects chỉ tích hợp sau khi endpoint triển khai trả trường tùy chọn hợp lệ. Lint toàn repo còn 15 lỗi/1 cảnh báo có sẵn trong `.github/prompts/**`.
+
 ## Đầu trang Landing (2026-12-10)
 - HOÀN TẤT VÀ ĐƯỢC DUYỆT: điều hướng cỡ chữ lớn hơn, mục Tác giả & Phản biện không còn xổ xuống.
 - ĐẠT: kiểm tra trình duyệt VI/EN ở 1280/1440px, menu di động, TypeScript, ESLint và kiểm thử 20/20.
@@ -110,6 +116,7 @@
 8. TIẾP THEO: chuyển đổi các trang/hook cũ còn lại và an toàn HTML định dạng phong phú; bỏ bộ chuyển đổi trạng thái tạm sau chuyển đổi. Rà soát TTL bộ nhớ đệm và chi phí tải lặp lại.
 9. TIẾP THEO: rà soát các commit tập trung và soạn PR; main giữ nguyên tới khi được phê duyệt và các kiểm tra đạt.
 
+<<<<<<< Updated upstream
 
 ## Phase 1 PDF (2026-12-14)
 - HO�N T?T m� v� tri?n khai fail-closed; fixture live kh�ng c� PDF anonymous n�n positive live BLOCKED t? nhi�n. Phase 2 ho�n.
@@ -117,3 +124,20 @@
 
 ## C?ng t? d?ng Phase 1 PDF
 - HO�N T?T: Playwright production c� l?p PASS 8/8 desktop VI + mobile-width EN; Phase 1 d?t c?ng E2E. Positive live th?t v?n BLOCKED do kh�ng c� fixture entitlement t? nhi�n; positive synthetic d� PASS.
+=======
+- [x] 2026-12-10: Ch?n l?c backend hardening, deploy projection c�ng khai, live probes v� hu?ng d?n UI tr?c ti?p. Browser th? c�ng da viewport c�n c?n operator x�c nh?n theo docs/UI_LIVE_TEST_GUIDE.md.
+
+## 2026-12-14 � s�u h?ng m?c theo r� so�t ?nh
+- HO�N T?T (1): t�m t?t OJS du?c chuy?n HTML sang van b?n thu?n cho UI, metadata v� JSON-LD; lo?i n?i dung script/style/template, gi?i m� entity v� gi?i h?n d? d�i metadata. C� ki?m th? XSS/th?/entity.
+- HO�N T?T (2): tr�ch d?n d�ng `journal.name` t? registry c�ng khai d� c?u h�nh, kh�ng d�ng technical path v� kh�ng t? d?t t�n.
+- HO�N T?T (3): canonical, Open Graph, JSON-LD v� URL tr�ch d?n d�ng URL Portal tuy?t d?i t? `NEXT_PUBLIC_SITE_URL`; localhost ch? fallback development, production thi?u c?u h�nh s? fail r� r�ng; layout d�ng `metadataBase` theo hu?ng d?n Next 16.4.6.
+- �� X�C MINH (4): ti�u d?/t�c gi? hi?n t?i d?n t? projection/OAI OJS th? nghi?m; kh�ng s?a d? li?u xu?t b?n. M?i thay d?i n?i dung ph?i th?c hi?n t?i OJS.
+- HO�N T?T (5): DOI/license/ORCID ch? hi?n khi gi� tr? ngu?n qua ki?m tra h?p l?; ki?m th? optional/invalid hi?n c� d?t.
+- HO�N T?T (6): n�t ch? m? landing OJS, kh�ng t?o PDF/galley; UI n�i r� t?p to�n van ch? xu?t hi?n khi quy?n truy c?p cho ph�p.
+- Ki?m tra: `npm test` �?T 37/37; `npx tsc --noEmit` �?T; targeted ESLint �?T; `npm run build` �?T 63 trang; live probe ch? d?c �?T 12/12. `npm run lint` to�n repo FAIL do 15 l?i require + 1 warning c� s?n trong `.github/prompts/**`. PHP BLOCKED do `php` kh�ng c� trong PATH. Browser BLOCKED do package `playwright` kh�ng du?c c�i. Kh�ng d?i DB/env c?c b?/publication/access, kh�ng commit/push/merge/deploy.
+
+## Playwright E2E (2026-12-14)
+- COMPLETE: reusable isolated production setup and external `PLAYWRIGHT_BASE_URL` mode; Chromium 1440/1024/768/375 acceptance is 28/28 PASS.
+- COMPLETE: fixed EN homepage horizontal overflow detected at 375px.
+- NEXT: optionally add Firefox/WebKit projects in CI after installing those browsers; keep tests read-only and live-route-derived.
+>>>>>>> Stashed changes

@@ -148,7 +148,26 @@ export function ArticleActions({ citation, locale }: ArticleActionsProps) {
             )}
           </div>
         </div>
+<<<<<<< Updated upstream
       )}
+=======
+
+        {/* Citation Display */}
+        <div
+          role="tabpanel"
+          id={`panel-${activeTab}`}
+          aria-labelledby={`tab-${activeTab}`}
+          className="rounded border bg-white p-3 font-mono text-xs leading-relaxed text-slate-800 break-words [overflow-wrap:anywhere]"
+        >
+          {activeTab === 'apa' ? (
+            <p className="font-sans text-sm leading-normal">{getCitationText()}</p>
+          ) : (
+            <pre className="whitespace-pre-wrap font-mono text-xs">{getCitationText()}</pre>
+          )}
+        </div>
+      </div>
+
+>>>>>>> Stashed changes
     </div>
   );
 }

@@ -1,5 +1,11 @@
 # BÃ¡o cÃ¡o kiá»ƒm thá»­
 
+## 2026-12-10 â€” tÃ­ch há»£p API cÃ´ng khai vá»›i UI Ä‘Ã£ há»£p nháº¥t
+- `npm test` â€” **PASS**, 23/23; `npm run build` â€” **PASS**, Next.js 16.4.6/Turbopack, 63 trang; `npx tsc --noEmit` sau build â€” **PASS**; lint hai file thay Ä‘á»•i â€” **PASS**; `git diff --check` â€” **PASS**.
+- Láº§n `npx tsc --noEmit` Ä‘áº§u â€” **FAIL** do `.next/types/validator.ts` cÅ© tham chiáº¿u hai route health/ready khÃ´ng cÃ²n trong source; production build tÃ¡i sinh `.next`, láº§n cháº¡y láº¡i **PASS**. ÄÃ¢y lÃ  artifact cÅ©, khÃ´ng sá»­a route.
+- `npm run lint` â€” **FAIL**: 15 lá»—i `no-require-imports` vÃ  1 cáº£nh bÃ¡o cÃ³ sáºµn trong `.github/prompts/brand` vÃ  `.github/prompts/design-system`; khÃ´ng thuá»™c thay Ä‘á»•i tÃ­ch há»£p.
+- Live OJS read-only, browser acceptance vÃ  PHP plugin â€” **NOT RUN**; khÃ´ng thay plugin/OJS/DB/env. Metadata/JSON-LD chá»‰ dÃ¹ng title, abstract, ngÃ y, ngÃ´n ngá»¯, trang, chuá»—i tÃ¡c giáº£, issue/volume vÃ  URL cÃ´ng khai khi cÃ³; khÃ´ng phÃ¡t DOI/license/ORCID/PDF.
+
 ## 2026-12-10 â€” Ä‘áº§u trang Landing Ä‘Ã£ Ä‘Æ°á»£c duyá»‡t
 - `npx tsc --noEmit`, `npx eslint src/components/layout/Header.tsx`, `npm test` (20/20) vÃ  `git diff --check` â€” **PASS**.
 - Browser VI/EN táº¡i 1280/1440px vÃ  menu di Ä‘á»™ng â€” **PASS**: chá»¯ Ä‘iá»u hÆ°á»›ng 16px, khÃ´ng cÃ³ menu xá»• xuá»‘ng, khÃ´ng trÃ n ngang.
@@ -316,6 +322,7 @@ NhÃ¡nh: feature/multi-journal-ojs; HEAD ban Ä‘áº§u 982c3e9. NhÃ¡nh main khÃ´ng Ä
 | `/api/ojs/issues?journal=unknown` | Äáº T: HTTP 404 trÆ°á»›c khi truy cáº­p upstream |
 | TrÃ¬nh duyá»‡t cÆ¡ báº£n 1000px | Äáº T káº¿t xuáº¥t cÆ¡ báº£n, khÃ´ng trÃ n ngang; giá»¯ truy váº¥n khi Ä‘á»•i ngÃ´n ngá»¯ |
 
+<<<<<<< Updated upstream
 
 ## 2026-12-14 — Phase 1 PDF
 - PHP syntax + predicate 38 assertions: PASS. TypeScript và targeted ESLint: PASS. Live probes: PASS negative (3x 404 no-store); positive live BLOCKED vì fixture không có entitlement PDF anonymous. Build/full tests/Playwright: ch? ch?y cu?i.
@@ -326,3 +333,25 @@ NhÃ¡nh: feature/multi-journal-ojs; HEAD ban Ä‘áº§u 982c3e9. NhÃ¡nh main khÃ´ng Ä
 - B?n build production ch?y cô l?p t?i c?ng 3117; `npx playwright test` cu?i cùng PASS 8/8 trong 17,6 giây trên desktop Chromium VI và Chromium viewport 375px EN.
 - Bao ph?: fixture live t? nhiên không entitlement không hi?n PDF; BFF 404 fail-closed; discovery synthetic allowed + click tái ki?m tra m? OJS viewer; entitlement stale hi?n th? thông báo VI/EN và link landing. Không ghi OJS.
 - L?n ch?y d?u phát hi?n c?u hình mobile dùng WebKit chua cài và test d?m request không ?n d?nh; chuy?n mobile project sang Chromium 375px và d?ng b? stale theo click. L?n ch?y th? hai phát hi?n OJS canonical redirect thêm locale và locator alert trùng Next announcer; assertions du?c gi?i h?n dúng hành vi. K?t qu? cu?i PASS.
+=======
+## 2026-12-10 — tích h?p backend hardening và deploy projection
+- Ğã ch?n l?c DTO/parser/tests/metadata/schema/controller t? `feature/backend-hardening`, không merge toàn nhánh và không ghi dè Landing/team UI. S?a tuong thích OJS cài th?c: dùng `getData('keywords')`; structured authors d? r?ng khi API publication cài d?t không cung c?p entity công khai, tránh truy v?n d? li?u tác gi? riêng.
+- Deploy duy nh?t `PublicPublicationsController.php`; backup ngoài repo: `C:\Users\Admin\AppData\Local\Temp\opencode\publicPublications-20261210-162115`. SHA-256 tru?c: `8A27F95AAF9D058023C20748F0A61CD2562708E7C6291ACE983DABBADB9C29F7`; sau/source: `58E85BC5B2BA23931D51EBC3CAA5353AE07FC933C0E98B6B8CCB3C31EA20E82D`.
+- Live anonymous: list/detail tapchi1 (1 s?/2 bài), tapchi2 (1 s?/1 bài), malformed 404, pagination 400, cách ly chéo 404, OAI Identify 302 locale redirect: Ğ?T. Không d?i DB/env/publication/access.
+- UI dùng metadata optional th?t; canonical/citation URL là Portal; JSON-LD ch? t?o Person t? structured authors, không bi?n chu?i ghép thành m?t Person; không thêm PDF/galley.
+- Ki?m tra: npm test 38/38, PHP 29/29 + syntax, tsc, targeted lint, build 63 trang, diff-check Ğ?T. Full lint còn FAIL do 15 l?i require và 1 warning có s?n trong `.github/prompts/**`. Browser responsive chua ch?y vì chua xác nh?n browser runner trong lu?t này; hu?ng d?n tr?c ti?p t?i `docs/UI_LIVE_TEST_GUIDE.md`.
+
+## 2026-12-14 — sáu h?ng m?c theo rà soát ?nh
+- HOÀN T?T (1): tóm t?t OJS du?c chuy?n HTML sang van b?n thu?n cho UI, metadata và JSON-LD; lo?i n?i dung script/style/template, gi?i mã entity và gi?i h?n d? dài metadata. Có ki?m th? XSS/th?/entity.
+- HOÀN T?T (2): trích d?n dùng `journal.name` t? registry công khai dã c?u hình, không dùng technical path và không t? d?t tên.
+- HOÀN T?T (3): canonical, Open Graph, JSON-LD và URL trích d?n dùng URL Portal tuy?t d?i t? `NEXT_PUBLIC_SITE_URL`; localhost ch? fallback development, production thi?u c?u hình s? fail rõ ràng; layout dùng `metadataBase` theo hu?ng d?n Next 16.4.6.
+- ĞÃ XÁC MINH (4): tiêu d?/tác gi? hi?n t?i d?n t? projection/OAI OJS th? nghi?m; không s?a d? li?u xu?t b?n. M?i thay d?i n?i dung ph?i th?c hi?n t?i OJS.
+- HOÀN T?T (5): DOI/license/ORCID ch? hi?n khi giá tr? ngu?n qua ki?m tra h?p l?; ki?m th? optional/invalid hi?n có d?t.
+- HOÀN T?T (6): nút ch? m? landing OJS, không t?o PDF/galley; UI nói rõ t?p toàn van ch? xu?t hi?n khi quy?n truy c?p cho phép.
+- Ki?m tra: `npm test` Ğ?T 37/37; `npx tsc --noEmit` Ğ?T; targeted ESLint Ğ?T; `npm run build` Ğ?T 63 trang; live probe ch? d?c Ğ?T 12/12. `npm run lint` toàn repo FAIL do 15 l?i require + 1 warning có s?n trong `.github/prompts/**`. PHP BLOCKED do `php` không có trong PATH. Browser BLOCKED do package `playwright` không du?c cài. Không d?i DB/env c?c b?/publication/access, không commit/push/merge/deploy.
+
+## 2026-12-14 â€” Playwright E2E reusable
+- `npm test`: PASS 37/37. `npx tsc --noEmit`: PASS. Targeted ESLint: PASS after local CommonJS rule annotation. `npm run test:e2e`: PASS 28/28 on Playwright 1.57.0, Chromium 143.0.7499.4, widths 1440/1024/768/375, production server port 3101.
+- First full E2E run: FAIL 4/28 due to excessive parallel live-source requests/test assumptions; stabilized with one local worker, DOMContentLoaded, and streamed Next not-found UI acceptance. Second full run: 27/28, found real EN homepage overflow at 375px. Final run after UI fix: PASS 28/28.
+- Coverage: VI/EN home/journal/issue/article/search; responsive overflow and browser errors; breadcrumb navigation; plain abstract; citation tabs/actions; absolute Portal canonical and valid ScholarlyArticle JSON-LD; honest optional metadata; absent PDF/galley; invalid IDs/unapproved journal. Read-only only.
+>>>>>>> Stashed changes

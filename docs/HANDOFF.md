@@ -1,5 +1,11 @@
 # Báº¯t Ä‘áº§u táº¡i Ä‘Ã¢y â€” bÃ n giao cho phiÃªn tiáº¿p theo
 
+## TÃ­ch há»£p API cÃ´ng khai vÃ o UI Ä‘Ã£ há»£p nháº¥t (2026-12-10)
+- NhÃ¡nh thá»±c táº¿: `test/FE/merge-api-ojs`. Trang chá»§, danh má»¥c/táº¡p chÃ­/sá»‘/bÃ i vÃ  tÃ¬m kiáº¿m Ä‘Ã£ Ä‘Æ°á»£c Ä‘á»‘i chiáº¿u vá»›i `multiJournal` + projection `public-publications-v1`/OAI; dá»¯ liá»‡u Ä‘Æ°á»£c táº£i server-side, cÃ³ tráº¡ng thÃ¡i rá»—ng/lá»—i vÃ  cÃ´ láº­p lá»—i tá»•ng há»£p.
+- Trang bÃ i nay cÃ³ metadata Ä‘á»™ng, canonical ná»™i bá»™ vÃ  JSON-LD `ScholarlyArticle` tá»« trÆ°á»ng cÃ´ng khai thá»±c. ÄÃ£ gá»¡ tuyÃªn bá»‘ CC BY-NC 4.0 hard-code vÃ¬ API hiá»‡n khÃ´ng tráº£ giáº¥y phÃ©p. KhÃ´ng hiá»ƒn thá»‹ DOI/ORCID/PDF/galley khi contract chÆ°a cung cáº¥p.
+- Kiá»ƒm tra: unit 23/23, TypeScript, lint file thay Ä‘á»•i, build 63 trang, diff-check Ä‘áº¡t. Lint toÃ n repo cÃ²n lá»—i cÃ³ sáºµn trong `.github/prompts/**`; live/browser/PHP chÆ°a cháº¡y. KhÃ´ng sá»­a OJS/env, khÃ´ng commit/push/merge. Giá»¯ `release-manifest.json` untracked cá»§a ngÆ°á»i dÃ¹ng.
+- NÄƒm tÃ i liá»‡u P2/operations/UI Ä‘Æ°á»£c yÃªu cáº§u nhÆ°ng khÃ´ng cÃ³ trong repository; xem DEVELOPMENT_LOG/TEST_REPORT cho pháº¡m vi rÃ  soÃ¡t vÃ  káº¿t quáº£ chÃ­nh xÃ¡c.
+
 ## Äáº§u trang Landing (2026-12-10; Ä‘Ã£ Ä‘Æ°á»£c ngÆ°á»i dÃ¹ng duyá»‡t)
 - Chá»¯ Ä‘iá»u hÆ°á»›ng Ä‘Æ°á»£c tÄƒng cá»¡; má»¥c TÃ¡c giáº£ & Pháº£n biá»‡n dáº«n tháº³ng tá»›i hÆ°á»›ng dáº«n tÃ¡c giáº£, khÃ´ng cÃ²n menu xá»• xuá»‘ng.
 - Kiá»ƒm tra kiá»ƒu, ESLint, kiá»ƒm thá»­ 20/20 vÃ  trÃ¬nh duyá»‡t VI/EN á»Ÿ 1280/1440px cÃ¹ng menu di Ä‘á»™ng Ä‘áº¡t; khÃ´ng trÃ n ngang.
@@ -197,6 +203,7 @@
 ## Quy trÃ¬nh bÃ n giao
 Cáº­p nháº­t DEVELOPMENT_LOG, TEST_REPORT, ROADMAP vÃ  cÃ¡c quyáº¿t Ä‘á»‹nh má»—i giai Ä‘oáº¡n. KhÃ´ng lÆ°u dá»¯ liá»‡u pháº£n há»“i/XML Ä‘áº·c quyá»n thÃ´ hoáº·c tÃ i liá»‡u riÃªng trong kho mÃ£. KhÃ´ng bao giá» commit .env.local.
 
+<<<<<<< Updated upstream
 ## 2026-12-14 — Phase 1 PDF/galley
 - Ğã tri?n khai endpoint plugin ki?m tra quy?n anonymous fail-closed và BFF no-store; ch? URL viewer OJS `article/view`, không proxy/t?p thô. Live 3 probe d?u 404 nên UI không l? nút; không s?a d? li?u/quy?n OJS.
 - Backup tri?n khai: `C:\Users\Admin\AppData\Local\Temp\opencode\publicPublications-20261214-114410`; rollback b?ng cách chép l?i hai t?p plugin t? backup. Hash ngu?n và deployed trùng nhau.
@@ -206,3 +213,24 @@ Cáº­p nháº­t DEVELOPMENT_LOG, TEST_REPORT, ROADMAP vÃ  cÃ¡c quyáº¿t Ä‘á»‹nh má»—
 - B?n build production ch?y cô l?p t?i c?ng 3117; `npx playwright test` cu?i cùng PASS 8/8 trong 17,6 giây trên desktop Chromium VI và Chromium viewport 375px EN.
 - Bao ph?: fixture live t? nhiên không entitlement không hi?n PDF; BFF 404 fail-closed; discovery synthetic allowed + click tái ki?m tra m? OJS viewer; entitlement stale hi?n th? thông báo VI/EN và link landing. Không ghi OJS.
 - L?n ch?y d?u phát hi?n c?u hình mobile dùng WebKit chua cài và test d?m request không ?n d?nh; chuy?n mobile project sang Chromium 375px và d?ng b? stale theo click. L?n ch?y th? hai phát hi?n OJS canonical redirect thêm locale và locator alert trùng Next announcer; assertions du?c gi?i h?n dúng hành vi. K?t qu? cu?i PASS.
+=======
+## 2026-12-10 — tích h?p backend hardening và deploy projection
+- Ğã ch?n l?c DTO/parser/tests/metadata/schema/controller t? `feature/backend-hardening`, không merge toàn nhánh và không ghi dè Landing/team UI. S?a tuong thích OJS cài th?c: dùng `getData('keywords')`; structured authors d? r?ng khi API publication cài d?t không cung c?p entity công khai, tránh truy v?n d? li?u tác gi? riêng.
+- Deploy duy nh?t `PublicPublicationsController.php`; backup ngoài repo: `C:\Users\Admin\AppData\Local\Temp\opencode\publicPublications-20261210-162115`. SHA-256 tru?c: `8A27F95AAF9D058023C20748F0A61CD2562708E7C6291ACE983DABBADB9C29F7`; sau/source: `58E85BC5B2BA23931D51EBC3CAA5353AE07FC933C0E98B6B8CCB3C31EA20E82D`.
+- Live anonymous: list/detail tapchi1 (1 s?/2 bài), tapchi2 (1 s?/1 bài), malformed 404, pagination 400, cách ly chéo 404, OAI Identify 302 locale redirect: Ğ?T. Không d?i DB/env/publication/access.
+- UI dùng metadata optional th?t; canonical/citation URL là Portal; JSON-LD ch? t?o Person t? structured authors, không bi?n chu?i ghép thành m?t Person; không thêm PDF/galley.
+- Ki?m tra: npm test 38/38, PHP 29/29 + syntax, tsc, targeted lint, build 63 trang, diff-check Ğ?T. Full lint còn FAIL do 15 l?i require và 1 warning có s?n trong `.github/prompts/**`. Browser responsive chua ch?y vì chua xác nh?n browser runner trong lu?t này; hu?ng d?n tr?c ti?p t?i `docs/UI_LIVE_TEST_GUIDE.md`.
+
+## 2026-12-14 — sáu h?ng m?c theo rà soát ?nh
+- HOÀN T?T (1): tóm t?t OJS du?c chuy?n HTML sang van b?n thu?n cho UI, metadata và JSON-LD; lo?i n?i dung script/style/template, gi?i mã entity và gi?i h?n d? dài metadata. Có ki?m th? XSS/th?/entity.
+- HOÀN T?T (2): trích d?n dùng `journal.name` t? registry công khai dã c?u hình, không dùng technical path và không t? d?t tên.
+- HOÀN T?T (3): canonical, Open Graph, JSON-LD và URL trích d?n dùng URL Portal tuy?t d?i t? `NEXT_PUBLIC_SITE_URL`; localhost ch? fallback development, production thi?u c?u hình s? fail rõ ràng; layout dùng `metadataBase` theo hu?ng d?n Next 16.4.6.
+- ĞÃ XÁC MINH (4): tiêu d?/tác gi? hi?n t?i d?n t? projection/OAI OJS th? nghi?m; không s?a d? li?u xu?t b?n. M?i thay d?i n?i dung ph?i th?c hi?n t?i OJS.
+- HOÀN T?T (5): DOI/license/ORCID ch? hi?n khi giá tr? ngu?n qua ki?m tra h?p l?; ki?m th? optional/invalid hi?n có d?t.
+- HOÀN T?T (6): nút ch? m? landing OJS, không t?o PDF/galley; UI nói rõ t?p toàn van ch? xu?t hi?n khi quy?n truy c?p cho phép.
+- Ki?m tra: `npm test` Ğ?T 37/37; `npx tsc --noEmit` Ğ?T; targeted ESLint Ğ?T; `npm run build` Ğ?T 63 trang; live probe ch? d?c Ğ?T 12/12. `npm run lint` toàn repo FAIL do 15 l?i require + 1 warning có s?n trong `.github/prompts/**`. PHP BLOCKED do `php` không có trong PATH. Browser BLOCKED do package `playwright` không du?c cài. Không d?i DB/env c?c b?/publication/access, không commit/push/merge/deploy.
+
+## 2026-12-14 â€” reusable Playwright acceptance
+- Added `playwright.config.ts`, `scripts/playwright-server.cjs`, and `tests/e2e/portal.spec.ts`; scripts are in package.json. Default run owns free port 3101 and production build, while `PLAYWRIGHT_BASE_URL` explicitly reuses an existing server.
+- Final results: unit 37/37 PASS; Playwright 28/28 PASS with Playwright 1.57.0 / Chromium 143.0.7499.4 at 1440/1024/768/375. Fixed EN homepage 375px overflow in PortalContent. No commit/push/deploy or OJS/DB/env/publication/access changes.
+>>>>>>> Stashed changes

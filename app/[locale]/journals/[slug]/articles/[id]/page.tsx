@@ -1,20 +1,62 @@
+<<<<<<< Updated upstream
 import Image from 'next/image';
+=======
+/* eslint-disable @next/next/no-img-element */
+import type { Metadata } from 'next';
+>>>>>>> Stashed changes
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { journals, journalArticles, issueDetail } from '@/lib/ojs/multiJournal';
+import { journals, articleDetail } from '@/lib/ojs/multiJournal';
 import { label, id as validId } from '@/lib/ojs/publicModel';
 import { pickLocalizedSubjects, pickLocalizedText } from '@/lib/ojs/localized';
 import { ArticleActions } from '@/components/article/ArticleActions';
+<<<<<<< Updated upstream
 import { PdfAccessButton } from '@/components/article/PdfAccessButton';
 
 const pageShell = 'mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20';
 const cardPadding = 'p-4 sm:p-6 lg:px-6 lg:py-6 xl:px-7 xl:py-7';
 const linkBase = 'transition-colors hover:text-[#FB0101] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FB0101]';
 const headingClass = 'text-2xl font-bold leading-8 text-[#555]';
+=======
+import { htmlToPlainText, metadataDescription, portalUrl } from '@/lib/metadata';
+>>>>>>> Stashed changes
 
-export default async function ArticlePage({ params }: { params: Promise<{ locale: string; slug: string; id: string }> }) {
+type ArticleParams = { locale: string; slug: string; id: string };
+
+async function loadArticle({ locale, slug, id }: ArticleParams) {
+  const journal = (await journals(locale)).find(item => item.path === slug);
+  if (!journal || !/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) return null;
+  const detail = await articleDetail(slug, Number(id));
+  return detail ? { ...detail, journal } : null;
+}
+
+export async function generateMetadata({ params }: { params: Promise<ArticleParams> }): Promise<Metadata> {
+  const route = await params;
+  const loaded = await loadArticle(route).catch(() => null);
+  if (!loaded) return {};
+  const title = label(loaded.article.title, route.locale);
+  const description = metadataDescription(label(loaded.article.abstract, route.locale));
+  const canonical = portalUrl(`/${route.locale}/journals/${route.slug}/articles/${route.id}`);
+  const authors = loaded.article.authors.map(author => author.displayName);
+  const doi = loaded.article.identifiers.find(identifier => identifier.type === 'doi')?.value;
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: { type: 'article', title, description, url: canonical },
+    other: {
+      ...(authors.length ? { citation_author: authors } : {}),
+      citation_title: title,
+      citation_publication_date: loaded.article.datePublished,
+      ...(doi ? { citation_doi: doi } : {}),
+    },
+  };
+}
+
+export default async function ArticlePage({ params }: { params: Promise<ArticleParams> }) {
   const { locale, slug, id } = await params;
   const vi = locale === 'vi';
+<<<<<<< Updated upstream
   const journal = (await journals(locale)).find(j => j.path === slug);
   if (!journal || !/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) notFound();
 
@@ -47,18 +89,55 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
   const abstract = pickLocalizedText(article.abstract, locale);
   const keywords = pickLocalizedSubjects(article.oaiMetadata?.subjects ?? [], locale);
   const issueHref = `/${locale}/journals/${slug}/issues/${issue?.id ?? issueId ?? ''}`;
+=======
+  if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) notFound();
+  const result = await loadArticle({ locale, slug, id }).then(value => ({ value, failed: false })).catch(() => ({ value: null, failed: true }));
+  if (result.failed) return <p role="alert" className="p-8">{vi ? 'Không thể tải bài báo từ OJS. Vui lòng thử lại.' : 'Unable to load the article from OJS. Please try again.'}</p>;
+  if (!result.value) notFound();
+  const { article, journal, issue } = result.value;
+  if (!validId(article.issueId)) notFound();
+>>>>>>> Stashed changes
 
+  const portalArticleUrl = portalUrl(`/${locale}/journals/${slug}/articles/${id}`);
   const citationData = {
+<<<<<<< Updated upstream
     title,
     authors: article.authorsString,
+=======
+    title: label(article.title, locale),
+    authors: article.authors.map(author => author.displayName).join(', ') || article.authorsString,
+>>>>>>> Stashed changes
     journalName: journal.name,
     year: article.datePublished ? article.datePublished.slice(0, 4) : (issue?.year ? String(issue.year) : ''),
     volume: issue?.volume,
     number: issue?.number,
     pages: article.pages,
-    url: article.urlPublished,
+    url: portalArticleUrl,
+    doi: article.identifiers.find(identifier => identifier.type === 'doi')?.value,
   };
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ScholarlyArticle',
+    headline: label(article.title, locale),
+    ...(htmlToPlainText(label(article.abstract, locale)) ? { abstract: htmlToPlainText(label(article.abstract, locale)) } : {}),
+    ...(article.datePublished ? { datePublished: article.datePublished } : {}),
+    ...(article.language ? { inLanguage: article.language } : {}),
+    ...(article.pages ? { pagination: article.pages } : {}),
+    ...(article.authors.length ? { author: article.authors.map(author => ({ '@type': 'Person', name: author.displayName, ...(author.orcid ? { identifier: author.orcid } : {}) })) } : {}),
+    ...(article.keywords[locale]?.length ? { keywords: article.keywords[locale] } : {}),
+    ...(article.identifiers.length ? { identifier: article.identifiers.map(identifier => ({ '@type': 'PropertyValue', name: identifier.type.toUpperCase(), value: identifier.value })) } : {}),
+    ...(article.license?.url ? { license: article.license.url } : {}),
+    isPartOf: {
+      '@type': 'PublicationIssue',
+      ...(issue?.volume ? { isPartOf: { '@type': 'PublicationVolume', volumeNumber: issue.volume } } : {}),
+      ...(issue?.number ? { issueNumber: issue.number } : {}),
+      name: journal.name,
+    },
+    url: portalArticleUrl,
+  };
+
+<<<<<<< Updated upstream
   const infoPanel = (heading: string, value: string, href?: string) => (
     <section className="overflow-hidden rounded-[5px] border border-[#A7A7A7]">
       <h2 className="flex min-h-[42px] items-center justify-center bg-[#D8D8D8] px-3 py-1 text-center text-base font-bold leading-6 text-[#4B4B4B]">
@@ -198,6 +277,53 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
               </aside>
             </div>
           </div>
+=======
+  return <article className="mx-auto w-full max-w-6xl space-y-8 px-4 py-12 [overflow-wrap:anywhere]">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+    <nav aria-label={vi ? 'Đường dẫn' : 'Breadcrumb'} className="flex flex-wrap gap-3 text-blue-700 underline">
+      <Link href={`/${locale}/journals/${slug}`}>{journal.name}</Link>
+      <Link href={`/${locale}/journals/${slug}/issues/${article.issueId}`}>{issue ? issue.identification || label(issue.title, locale) || (vi ? 'Mục lục' : 'Contents') : (vi ? 'Mục lục' : 'Contents')}</Link>
+    </nav>
+    <header className="space-y-4">
+      <p className="text-sm text-slate-600">{label(article.sectionName, locale)}</p>
+      <h1 className="text-3xl font-bold leading-tight text-[#205778]">{label(article.title, locale)}</h1>
+      {Object.entries(article.title).filter(([, title]) => title && title !== label(article.title, locale)).map(([language, title]) => <p key={language} lang={language.replace('_', '-')} className="text-xl text-slate-700">{title}</p>)}
+      {article.authors.length ? <ul className="space-y-1 text-lg font-medium text-slate-800">{article.authors.map((author, index) => <li key={`${author.displayName}-${index}`}>{author.displayName}{author.orcid && <> · <a className="text-sm text-[#205778] underline" href={author.orcid}>ORCID ↗</a></>}</li>)}</ul> : article.authorsString && <p className="text-lg font-medium text-slate-800">{article.authorsString}</p>}
+      <div className="flex flex-wrap gap-3 pt-2">
+        {article.urlPublished && <div className="space-y-2"><a className="inline-block rounded bg-[#205778] px-4 py-2 text-white font-medium hover:bg-[#18445e] transition-colors" href={article.urlPublished}>{vi ? 'Xem bài trên OJS ↗' : 'View article on OJS ↗'}</a><p className="text-sm text-slate-600">{vi ? 'Liên kết mở trang bài báo trên OJS; tệp toàn văn chỉ xuất hiện tại đó khi quyền truy cập cho phép.' : 'This opens the article landing page on OJS; full-text files appear there only when access permits.'}</p></div>}
+      </div>
+    </header>
+    <div className="grid min-w-0 max-w-full gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <section className="min-w-0 space-y-6">
+        <div className="space-y-4">
+          <h2 className="text-xl font-semibold text-slate-900">{vi ? 'Tóm tắt' : 'Abstract'}</h2>
+          {Object.values(article.abstract).some(text => htmlToPlainText(text)) ? Object.entries(article.abstract).filter(([, text]) => htmlToPlainText(text)).map(([language, text]) => <p key={language} lang={language.replace('_', '-')} className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] leading-relaxed text-slate-700">{htmlToPlainText(text)}</p>) : <p className="text-slate-600">{vi ? 'Nguồn công khai hiện chưa cung cấp tóm tắt.' : 'An abstract is not currently available from the public source.'}</p>}
+        </div>
+        {!!(article.keywords[locale]?.length || article.oaiMetadata?.subjects.length) && <div className="min-w-0 space-y-3"><h2 className="text-xl font-semibold text-slate-900">{vi ? 'Từ khóa' : 'Keywords'}</h2><ul className="flex flex-wrap gap-2">{(article.keywords[locale]?.map(value => ({ value, lang: locale })) || article.oaiMetadata?.subjects || []).map((subject, index) => <li key={index} lang={subject.lang?.replace('_', '-')} className="max-w-full break-words rounded bg-slate-100 px-3 py-1 text-sm text-slate-700 [overflow-wrap:anywhere]">{subject.value}</li>)}</ul></div>}
+        <ArticleActions citation={citationData} locale={locale} />
+      </section>
+      <aside className="min-w-0 rounded border bg-slate-50 p-5 space-y-5">
+        {label(article.coverUrl, locale) && (
+          <div>
+            <img
+              src={label(article.coverUrl, locale)}
+              alt=""
+              className="w-full max-w-[200px] h-auto rounded border object-cover shadow-xs mx-auto"
+              loading="lazy"
+            />
+          </div>
+        )}
+        <div>
+          <h2 className="mb-4 text-xl font-semibold text-slate-900">{vi ? 'Thông tin bài báo' : 'Article information'}</h2>
+          <dl className="space-y-3 text-sm">
+            {article.datePublished && <div><dt className="font-medium text-slate-700">{vi ? 'Ngày xuất bản' : 'Published'}</dt><dd className="text-slate-600">{article.datePublished}</dd></div>}
+            {article.language && <div><dt className="font-medium text-slate-700">{vi ? 'Ngôn ngữ' : 'Language'}</dt><dd className="text-slate-600">{article.language}</dd></div>}
+            {article.pages && <div><dt className="font-medium text-slate-700">{vi ? 'Trang' : 'Pages'}</dt><dd className="text-slate-600">{article.pages}</dd></div>}
+            {article.identifiers.map(identifier => <div key={`${identifier.type}-${identifier.value}`}><dt className="font-medium uppercase text-slate-700">{identifier.type}</dt><dd className="text-slate-600">{identifier.type === 'doi' ? <a className="text-[#205778] underline" href={`https://doi.org/${identifier.value}`}>{identifier.value} ↗</a> : identifier.value}</dd></div>)}
+            {article.license?.url && <div><dt className="font-medium text-slate-700">{vi ? 'Giấy phép' : 'License'}</dt><dd><a className="text-[#205778] underline" href={article.license.url}>{vi ? 'Xem giấy phép ↗' : 'View license ↗'}</a></dd></div>}
+            {issue && <div><dt className="font-medium text-slate-700">{vi ? 'Số tạp chí' : 'Issue'}</dt><dd className="text-slate-600"><Link href={`/${locale}/journals/${slug}/issues/${issue.id}`} className="text-[#205778] underline">{issue.identification || label(issue.title, locale)}</Link></dd></div>}
+          </dl>
+>>>>>>> Stashed changes
         </div>
       </div>
     </article>
