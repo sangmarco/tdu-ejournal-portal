@@ -390,7 +390,7 @@ export default async function PortalContent({ locale }: { locale: string }) {
   const hasPublicArticles = articles.length > 0;
   return (
     <div className="bg-[#FBFBFB] text-[#172B3B]">
-      <div className="w-full overflow-hidden bg-[#E2E2E2]">
+      <div className="aspect-[4096/1748] w-full overflow-hidden bg-[#E2E2E2]">
         <Image
           src="/images/banners/banner.png"
           alt={vi ? 'Banner Tạp chí khoa học Đại học Thành Đông' : 'Thanh Dong University Scientific Journal banner'}
@@ -398,11 +398,11 @@ export default async function PortalContent({ locale }: { locale: string }) {
           height={2057}
           sizes="100vw"
           loading="eager"
-          className="block h-auto w-full"
+          className="block h-full w-full object-cover object-center"
         />
       </div>
 
-      <div className="mx-auto w-full max-w-[1300px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
         <section aria-labelledby="portal-title" className="py-10 sm:py-14">
           <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center lg:gap-5">
             <h1 id="portal-title" className="min-w-0 text-2xl font-semibold leading-tight tracking-tight text-[#172B3B] sm:text-3xl">
