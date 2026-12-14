@@ -1,4 +1,3 @@
-<<<<<<< Updated upstream
 # Public OJS projection contract
 
 ## v2 — Phase 1 PDF entitlement
@@ -10,8 +9,7 @@ Missing, cross-journal, withdrawn/non-current, restricted/login-required, subscr
 
 
 ## Browser gate
-Playwright production PASS 8/8: live denial, BFF 404, synthetic allowed/recheck/viewer, stale denial VI/EN tr�n desktop v� 375px. URL viewer c� th? canonical-redirect th�m locale OJS nhung ph?i gi? d�ng origin/journal/article/view path.
-=======
+Playwright production PASS 8/8: live denial, BFF 404, synthetic allowed/recheck/viewer, stale denial VI/EN tr�n desktop v� 375px. URL viewer c� th? canonical-redirect th�m locale OJS nhung ph?i gi? d�ng origin/journal/article/view path.
 # Hợp đồng public metadata P2 — triển khai cộng thêm trên v1
 
 Ngày rà soát: 2026-12-10. Schema máy đọc: [`public-publications-v1.schema.json`](public-publications-v1.schema.json).
@@ -61,4 +59,3 @@ Cố ý không tạo ORCID/DOI/ISSN/license giả. Error công khai: 400 `Invali
 - **LIVE read-only:** chỉ status list/malformed/pagination/OAI Identify trên hai journal; không đọc/lưu payload riêng tư.
 - **BLOCKED:** withdrawn, old current publication, unapproved/restricted/disabled context, private galley và metadata P2 live vì chưa có fixture/staging được duyệt. Không thay publication/access để tạo test.
 - PostgreSQL catalog vẫn BLOCKED: repository chưa có driver/pool hay DB portal riêng/test transaction; không thêm worker/driver dựa trên DB tưởng tượng.
->>>>>>> Stashed changes

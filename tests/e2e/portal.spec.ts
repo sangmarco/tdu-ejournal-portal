@@ -50,6 +50,7 @@ test.describe('read-only public portal', () => {
       const abstractSection = page.getByRole('heading', { name: locale === 'vi' ? 'Tóm tắt' : 'Abstract' }).locator('..');
       await expect(abstractSection.locator('p').first()).not.toContainText(/<\/?(?:p|script|style|div)\b/i);
 
+      await page.getByRole('button', { name: locale === 'vi' ? 'Thêm các định dạng trích dẫn' : 'More citation formats' }).click();
       const tabs = page.getByRole('tab');
       await expect(tabs).toHaveCount(3);
       for (const name of ['BIBTEX', 'RIS', 'APA']) {

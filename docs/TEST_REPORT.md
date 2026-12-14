@@ -322,36 +322,39 @@ Nh√°nh: feature/multi-journal-ojs; HEAD ban ƒë·∫ßu 982c3e9. Nh√°nh main kh√¥ng ƒ
 | `/api/ojs/issues?journal=unknown` | ƒê·∫†T: HTTP 404 tr∆∞·ªõc khi truy c·∫≠p upstream |
 | Tr√¨nh duy·ªát c∆° b·∫£n 1000px | ƒê·∫†T k·∫øt xu·∫•t c∆° b·∫£n, kh√¥ng tr√†n ngang; gi·ªØ truy v·∫•n khi ƒë·ªïi ng√¥n ng·ªØ |
 
-<<<<<<< Updated upstream
 
-## 2026-12-14 ó Phase 1 PDF
-- PHP syntax + predicate 38 assertions: PASS. TypeScript v‡ targeted ESLint: PASS. Live probes: PASS negative (3x 404 no-store); positive live BLOCKED vÏ fixture khÙng cÛ entitlement PDF anonymous. Build/full tests/Playwright: ch? ch?y cu?i.
+## 2026-12-14 ÔøΩ Phase 1 PDF
+- PHP syntax + predicate 38 assertions: PASS. TypeScript vÔøΩ targeted ESLint: PASS. Live probes: PASS negative (3x 404 no-store); positive live BLOCKED vÔøΩ fixture khÔøΩng cÔøΩ entitlement PDF anonymous. Build/full tests/Playwright: ch? ch?y cu?i.
 
-- `npm test`: PASS 29/29; `npm run build`: PASS 63 trang; `npm run lint`: FAIL do 15 l?i require cÛ s?n trong .github/prompts v‡ 1 warning; targeted lint PASS. `git diff --check` PASS (ch? c?nh b·o line-ending).
+- `npm test`: PASS 29/29; `npm run build`: PASS 63 trang; `npm run lint`: FAIL do 15 l?i require cÔøΩ s?n trong .github/prompts vÔøΩ 1 warning; targeted lint PASS. `git diff --check` PASS (ch? c?nh bÔøΩo line-ending).
 
-## 2026-12-14 ó C?ng Playwright Phase 1 PDF ho‡n t?t
-- B?n build production ch?y cÙ l?p t?i c?ng 3117; `npx playwright test` cu?i c˘ng PASS 8/8 trong 17,6 gi‚y trÍn desktop Chromium VI v‡ Chromium viewport 375px EN.
-- Bao ph?: fixture live t? nhiÍn khÙng entitlement khÙng hi?n PDF; BFF 404 fail-closed; discovery synthetic allowed + click t·i ki?m tra m? OJS viewer; entitlement stale hi?n th? thÙng b·o VI/EN v‡ link landing. KhÙng ghi OJS.
-- L?n ch?y d?u ph·t hi?n c?u hÏnh mobile d˘ng WebKit chua c‡i v‡ test d?m request khÙng ?n d?nh; chuy?n mobile project sang Chromium 375px v‡ d?ng b? stale theo click. L?n ch?y th? hai ph·t hi?n OJS canonical redirect thÍm locale v‡ locator alert tr˘ng Next announcer; assertions du?c gi?i h?n d˙ng h‡nh vi. K?t qu? cu?i PASS.
-=======
-## 2026-12-10 ó tÌch h?p backend hardening v‡ deploy projection
-- –„ ch?n l?c DTO/parser/tests/metadata/schema/controller t? `feature/backend-hardening`, khÙng merge to‡n nh·nh v‡ khÙng ghi dË Landing/team UI. S?a tuong thÌch OJS c‡i th?c: d˘ng `getData('keywords')`; structured authors d? r?ng khi API publication c‡i d?t khÙng cung c?p entity cÙng khai, tr·nh truy v?n d? li?u t·c gi? riÍng.
-- Deploy duy nh?t `PublicPublicationsController.php`; backup ngo‡i repo: `C:\Users\Admin\AppData\Local\Temp\opencode\publicPublications-20261210-162115`. SHA-256 tru?c: `8A27F95AAF9D058023C20748F0A61CD2562708E7C6291ACE983DABBADB9C29F7`; sau/source: `58E85BC5B2BA23931D51EBC3CAA5353AE07FC933C0E98B6B8CCB3C31EA20E82D`.
-- Live anonymous: list/detail tapchi1 (1 s?/2 b‡i), tapchi2 (1 s?/1 b‡i), malformed 404, pagination 400, c·ch ly chÈo 404, OAI Identify 302 locale redirect: –?T. KhÙng d?i DB/env/publication/access.
-- UI d˘ng metadata optional th?t; canonical/citation URL l‡ Portal; JSON-LD ch? t?o Person t? structured authors, khÙng bi?n chu?i ghÈp th‡nh m?t Person; khÙng thÍm PDF/galley.
-- Ki?m tra: npm test 38/38, PHP 29/29 + syntax, tsc, targeted lint, build 63 trang, diff-check –?T. Full lint cÚn FAIL do 15 l?i require v‡ 1 warning cÛ s?n trong `.github/prompts/**`. Browser responsive chua ch?y vÏ chua x·c nh?n browser runner trong lu?t n‡y; hu?ng d?n tr?c ti?p t?i `docs/UI_LIVE_TEST_GUIDE.md`.
+## 2026-12-14 ÔøΩ C?ng Playwright Phase 1 PDF hoÔøΩn t?t
+- B?n build production ch?y cÔøΩ l?p t?i c?ng 3117; `npx playwright test` cu?i cÔøΩng PASS 8/8 trong 17,6 giÔøΩy trÔøΩn desktop Chromium VI vÔøΩ Chromium viewport 375px EN.
+- Bao ph?: fixture live t? nhiÔøΩn khÔøΩng entitlement khÔøΩng hi?n PDF; BFF 404 fail-closed; discovery synthetic allowed + click tÔøΩi ki?m tra m? OJS viewer; entitlement stale hi?n th? thÔøΩng bÔøΩo VI/EN vÔøΩ link landing. KhÔøΩng ghi OJS.
+- L?n ch?y d?u phÔøΩt hi?n c?u hÔøΩnh mobile dÔøΩng WebKit chua cÔøΩi vÔøΩ test d?m request khÔøΩng ?n d?nh; chuy?n mobile project sang Chromium 375px vÔøΩ d?ng b? stale theo click. L?n ch?y th? hai phÔøΩt hi?n OJS canonical redirect thÔøΩm locale vÔøΩ locator alert trÔøΩng Next announcer; assertions du?c gi?i h?n dÔøΩng hÔøΩnh vi. K?t qu? cu?i PASS.
+## 2026-12-10 ÔøΩ tÔøΩch h?p backend hardening vÔøΩ deploy projection
+- ÔøΩÔøΩ ch?n l?c DTO/parser/tests/metadata/schema/controller t? `feature/backend-hardening`, khÔøΩng merge toÔøΩn nhÔøΩnh vÔøΩ khÔøΩng ghi dÔøΩ Landing/team UI. S?a tuong thÔøΩch OJS cÔøΩi th?c: dÔøΩng `getData('keywords')`; structured authors d? r?ng khi API publication cÔøΩi d?t khÔøΩng cung c?p entity cÔøΩng khai, trÔøΩnh truy v?n d? li?u tÔøΩc gi? riÔøΩng.
+- Deploy duy nh?t `PublicPublicationsController.php`; backup ngoÔøΩi repo: `C:\Users\Admin\AppData\Local\Temp\opencode\publicPublications-20261210-162115`. SHA-256 tru?c: `8A27F95AAF9D058023C20748F0A61CD2562708E7C6291ACE983DABBADB9C29F7`; sau/source: `58E85BC5B2BA23931D51EBC3CAA5353AE07FC933C0E98B6B8CCB3C31EA20E82D`.
+- Live anonymous: list/detail tapchi1 (1 s?/2 bÔøΩi), tapchi2 (1 s?/1 bÔøΩi), malformed 404, pagination 400, cÔøΩch ly chÔøΩo 404, OAI Identify 302 locale redirect: ÔøΩ?T. KhÔøΩng d?i DB/env/publication/access.
+- UI dÔøΩng metadata optional th?t; canonical/citation URL lÔøΩ Portal; JSON-LD ch? t?o Person t? structured authors, khÔøΩng bi?n chu?i ghÔøΩp thÔøΩnh m?t Person; khÔøΩng thÔøΩm PDF/galley.
+- Ki?m tra: npm test 38/38, PHP 29/29 + syntax, tsc, targeted lint, build 63 trang, diff-check ÔøΩ?T. Full lint cÔøΩn FAIL do 15 l?i require vÔøΩ 1 warning cÔøΩ s?n trong `.github/prompts/**`. Browser responsive chua ch?y vÔøΩ chua xÔøΩc nh?n browser runner trong lu?t nÔøΩy; hu?ng d?n tr?c ti?p t?i `docs/UI_LIVE_TEST_GUIDE.md`.
 
-## 2026-12-14 ó s·u h?ng m?c theo r‡ so·t ?nh
-- HO¿N T?T (1): tÛm t?t OJS du?c chuy?n HTML sang van b?n thu?n cho UI, metadata v‡ JSON-LD; lo?i n?i dung script/style/template, gi?i m„ entity v‡ gi?i h?n d? d‡i metadata. CÛ ki?m th? XSS/th?/entity.
-- HO¿N T?T (2): trÌch d?n d˘ng `journal.name` t? registry cÙng khai d„ c?u hÏnh, khÙng d˘ng technical path v‡ khÙng t? d?t tÍn.
-- HO¿N T?T (3): canonical, Open Graph, JSON-LD v‡ URL trÌch d?n d˘ng URL Portal tuy?t d?i t? `NEXT_PUBLIC_SITE_URL`; localhost ch? fallback development, production thi?u c?u hÏnh s? fail rı r‡ng; layout d˘ng `metadataBase` theo hu?ng d?n Next 16.4.6.
-- –√ X¡C MINH (4): tiÍu d?/t·c gi? hi?n t?i d?n t? projection/OAI OJS th? nghi?m; khÙng s?a d? li?u xu?t b?n. M?i thay d?i n?i dung ph?i th?c hi?n t?i OJS.
-- HO¿N T?T (5): DOI/license/ORCID ch? hi?n khi gi· tr? ngu?n qua ki?m tra h?p l?; ki?m th? optional/invalid hi?n cÛ d?t.
-- HO¿N T?T (6): n˙t ch? m? landing OJS, khÙng t?o PDF/galley; UI nÛi rı t?p to‡n van ch? xu?t hi?n khi quy?n truy c?p cho phÈp.
-- Ki?m tra: `npm test` –?T 37/37; `npx tsc --noEmit` –?T; targeted ESLint –?T; `npm run build` –?T 63 trang; live probe ch? d?c –?T 12/12. `npm run lint` to‡n repo FAIL do 15 l?i require + 1 warning cÛ s?n trong `.github/prompts/**`. PHP BLOCKED do `php` khÙng cÛ trong PATH. Browser BLOCKED do package `playwright` khÙng du?c c‡i. KhÙng d?i DB/env c?c b?/publication/access, khÙng commit/push/merge/deploy.
+## 2026-12-14 ÔøΩ sÔøΩu h?ng m?c theo rÔøΩ soÔøΩt ?nh
+- HOÔøΩN T?T (1): tÔøΩm t?t OJS du?c chuy?n HTML sang van b?n thu?n cho UI, metadata vÔøΩ JSON-LD; lo?i n?i dung script/style/template, gi?i mÔøΩ entity vÔøΩ gi?i h?n d? dÔøΩi metadata. CÔøΩ ki?m th? XSS/th?/entity.
+- HOÔøΩN T?T (2): trÔøΩch d?n dÔøΩng `journal.name` t? registry cÔøΩng khai dÔøΩ c?u hÔøΩnh, khÔøΩng dÔøΩng technical path vÔøΩ khÔøΩng t? d?t tÔøΩn.
+- HOÔøΩN T?T (3): canonical, Open Graph, JSON-LD vÔøΩ URL trÔøΩch d?n dÔøΩng URL Portal tuy?t d?i t? `NEXT_PUBLIC_SITE_URL`; localhost ch? fallback development, production thi?u c?u hÔøΩnh s? fail rÔøΩ rÔøΩng; layout dÔøΩng `metadataBase` theo hu?ng d?n Next 16.4.6.
+- ÔøΩÔøΩ XÔøΩC MINH (4): tiÔøΩu d?/tÔøΩc gi? hi?n t?i d?n t? projection/OAI OJS th? nghi?m; khÔøΩng s?a d? li?u xu?t b?n. M?i thay d?i n?i dung ph?i th?c hi?n t?i OJS.
+- HOÔøΩN T?T (5): DOI/license/ORCID ch? hi?n khi giÔøΩ tr? ngu?n qua ki?m tra h?p l?; ki?m th? optional/invalid hi?n cÔøΩ d?t.
+- HOÔøΩN T?T (6): nÔøΩt ch? m? landing OJS, khÔøΩng t?o PDF/galley; UI nÔøΩi rÔøΩ t?p toÔøΩn van ch? xu?t hi?n khi quy?n truy c?p cho phÔøΩp.
+- Ki?m tra: `npm test` ÔøΩ?T 37/37; `npx tsc --noEmit` ÔøΩ?T; targeted ESLint ÔøΩ?T; `npm run build` ÔøΩ?T 63 trang; live probe ch? d?c ÔøΩ?T 12/12. `npm run lint` toÔøΩn repo FAIL do 15 l?i require + 1 warning cÔøΩ s?n trong `.github/prompts/**`. PHP BLOCKED do `php` khÔøΩng cÔøΩ trong PATH. Browser BLOCKED do package `playwright` khÔøΩng du?c cÔøΩi. KhÔøΩng d?i DB/env c?c b?/publication/access, khÔøΩng commit/push/merge/deploy.
 
 ## 2026-12-14 ‚Äî Playwright E2E reusable
 - `npm test`: PASS 37/37. `npx tsc --noEmit`: PASS. Targeted ESLint: PASS after local CommonJS rule annotation. `npm run test:e2e`: PASS 28/28 on Playwright 1.57.0, Chromium 143.0.7499.4, widths 1440/1024/768/375, production server port 3101.
 - First full E2E run: FAIL 4/28 due to excessive parallel live-source requests/test assumptions; stabilized with one local worker, DOMContentLoaded, and streamed Next not-found UI acceptance. Second full run: 27/28, found real EN homepage overflow at 375px. Final run after UI fix: PASS 28/28.
 - Coverage: VI/EN home/journal/issue/article/search; responsive overflow and browser errors; breadcrumb navigation; plain abstract; citation tabs/actions; absolute Portal canonical and valid ScholarlyArticle JSON-LD; honest optional metadata; absent PDF/galley; invalid IDs/unapproved journal. Read-only only.
->>>>>>> Stashed changes
+
+## 2026-12-14 ‚Äî final conflict-resolution verification
+- Resolved the committed stash markers semantically, preserving the current article-detail design, sanitized/optional metadata, absolute Portal canonical/citation/JSON-LD, Phase 1 PDF BFF/button, and fail-closed OJS viewer validation.
+- Final checks: targeted ESLint PASS; full `npm run lint` PASS after excluding generated Playwright artifacts and repository prompt tooling; `npm test` PASS 43/43; `npx tsc --noEmit` PASS; `npm run build` PASS (63 static pages); full isolated `npm run test:e2e` PASS 44/44 at 1440/1024/768/375.
+- The first post-merge browser run exposed collapsed citation controls and a missing journal breadcrumb. The final UI keeps the disclosure design, restores Portal journal/issue navigation, and gives copy-link/email actions localized accessible names. PDF tests pass 16/16 within the 44-test suite.
+- Tracked-file conflict-marker search and `git diff --check` PASS. No OJS/DB/environment/publication/access changes; no commit, push, or merge.

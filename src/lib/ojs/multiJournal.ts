@@ -1,10 +1,6 @@
 // Server-only public OJS service; no privileged credentials or arbitrary proxy URLs.
-<<<<<<< Updated upstream
-import { record, rows, mapIssue, mapArticles, label, id, str } from './publicModel';
-=======
 import { cache } from 'react';
-import { record, rows, mapIssue, mapArticles, label, id } from './publicModel';
->>>>>>> Stashed changes
+import { record, rows, mapIssue, mapArticles, label, id, str } from './publicModel';
 import { fetchOaiRecords } from './oai';
 import { mergeOaiMetadata } from './metadataMerge';
 export type Journal = { path: string; name: string };

@@ -135,10 +135,19 @@ export function ArticleActions({ citation, locale }: ArticleActionsProps) {
             <button type="button" onClick={handleCopyCitation} className={actionClass}>
               {copied ? (vi ? 'Đã sao chép' : 'Copied') : (vi ? 'Sao chép' : 'Copy')}
             </button>
-            <button type="button" onClick={handleCopyLink} className={actionClass}>
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              aria-label={vi ? 'Sao chép liên kết bài báo' : 'Copy article link'}
+              className={actionClass}
+            >
               {linkCopied ? (vi ? 'Đã sao chép liên kết' : 'Link copied') : (vi ? 'Sao chép liên kết' : 'Copy link')}
             </button>
-            <a href={shareEmailUrl()} className={actionClass}>
+            <a
+              href={shareEmailUrl()}
+              aria-label={vi ? 'Gửi bài viết qua email' : 'Share article via email'}
+              className={actionClass}
+            >
               Email
             </a>
             {activeTab !== 'apa' && (
@@ -148,26 +157,7 @@ export function ArticleActions({ citation, locale }: ArticleActionsProps) {
             )}
           </div>
         </div>
-<<<<<<< Updated upstream
       )}
-=======
-
-        {/* Citation Display */}
-        <div
-          role="tabpanel"
-          id={`panel-${activeTab}`}
-          aria-labelledby={`tab-${activeTab}`}
-          className="rounded border bg-white p-3 font-mono text-xs leading-relaxed text-slate-800 break-words [overflow-wrap:anywhere]"
-        >
-          {activeTab === 'apa' ? (
-            <p className="font-sans text-sm leading-normal">{getCitationText()}</p>
-          ) : (
-            <pre className="whitespace-pre-wrap font-mono text-xs">{getCitationText()}</pre>
-          )}
-        </div>
-      </div>
-
->>>>>>> Stashed changes
     </div>
   );
 }

@@ -1,4 +1,3 @@
-<<<<<<< Updated upstream
 # HÆ°á»›ng dáº«n kiá»ƒm tra UI trá»±c tiáº¿p
 
 ## Phase 1 PDF
@@ -9,9 +8,8 @@
 5. KhÃ´ng thay Ä‘á»•i dá»¯ liá»‡u xuáº¥t báº£n/quyá»n truy cáº­p trong OJS Ä‘á»ƒ táº¡o fixture.
 
 
-## T? d?ng hóa dã ch?y
-`npx playwright test` trên production port 3117: PASS 8/8; hai project Chromium desktop VI và Chromium 375px EN. Không c?n thay d?i d? li?u OJS.
-=======
+## T? d?ng hï¿½a dï¿½ ch?y
+`npx playwright test` trï¿½n production port 3117: PASS 8/8; hai project Chromium desktop VI vï¿½ Chromium 375px EN. Khï¿½ng c?n thay d?i d? li?u OJS.
 # HÆ°á»›ng dáº«n kiá»ƒm thá»­ UI trá»±c tiáº¿p vá»›i dá»¯ liá»‡u OJS live
 
 NgÃ y cáº­p nháº­t: 10/12/2026. Thá»±c hiá»‡n trÃªn mÃ¡y cÃ³ OJS localhost vÃ  cáº¥u hÃ¬nh portal hiá»‡n hÃ nh; khÃ´ng cáº§n Ä‘Äƒng nháº­p, khÃ´ng thay DB/publication/access.
@@ -57,14 +55,14 @@ NgÃ y cáº­p nháº­t: 10/12/2026. Thá»±c hiá»‡n trÃªn mÃ¡y cÃ³ OJS localhost vÃ  c
 
 Báº£n sao trÆ°á»›c deploy náº±m ngoÃ i repository táº¡i `C:\Users\Admin\AppData\Local\Temp\opencode\publicPublications-20261210-162115`. Khi cáº§n rollback, sao chÃ©p láº¡i riÃªng `PublicPublicationsController.php` vÃ o `C:\xampp\htdocs\ojs\plugins\generic\publicPublications`, cháº¡y `C:\xampp\php\php.exe -l` vÃ  láº·p list/detail/negative probes. KhÃ´ng sá»­a DB, env, publication/access vÃ  khÃ´ng khá»Ÿi Ä‘á»™ng láº¡i dá»‹ch vá»¥ khÃ´ng liÃªn quan.
 
-## 2026-12-14 — sáu h?ng m?c theo rà soát ?nh
-- HOÀN T?T (1): tóm t?t OJS du?c chuy?n HTML sang van b?n thu?n cho UI, metadata và JSON-LD; lo?i n?i dung script/style/template, gi?i mã entity và gi?i h?n d? dài metadata. Có ki?m th? XSS/th?/entity.
-- HOÀN T?T (2): trích d?n dùng `journal.name` t? registry công khai dã c?u hình, không dùng technical path và không t? d?t tên.
-- HOÀN T?T (3): canonical, Open Graph, JSON-LD và URL trích d?n dùng URL Portal tuy?t d?i t? `NEXT_PUBLIC_SITE_URL`; localhost ch? fallback development, production thi?u c?u hình s? fail rõ ràng; layout dùng `metadataBase` theo hu?ng d?n Next 16.4.6.
-- ĞÃ XÁC MINH (4): tiêu d?/tác gi? hi?n t?i d?n t? projection/OAI OJS th? nghi?m; không s?a d? li?u xu?t b?n. M?i thay d?i n?i dung ph?i th?c hi?n t?i OJS.
-- HOÀN T?T (5): DOI/license/ORCID ch? hi?n khi giá tr? ngu?n qua ki?m tra h?p l?; ki?m th? optional/invalid hi?n có d?t.
-- HOÀN T?T (6): nút ch? m? landing OJS, không t?o PDF/galley; UI nói rõ t?p toàn van ch? xu?t hi?n khi quy?n truy c?p cho phép.
-- Ki?m tra: `npm test` Ğ?T 37/37; `npx tsc --noEmit` Ğ?T; targeted ESLint Ğ?T; `npm run build` Ğ?T 63 trang; live probe ch? d?c Ğ?T 12/12. `npm run lint` toàn repo FAIL do 15 l?i require + 1 warning có s?n trong `.github/prompts/**`. PHP BLOCKED do `php` không có trong PATH. Browser BLOCKED do package `playwright` không du?c cài. Không d?i DB/env c?c b?/publication/access, không commit/push/merge/deploy.
+## 2026-12-14 ï¿½ sï¿½u h?ng m?c theo rï¿½ soï¿½t ?nh
+- HOï¿½N T?T (1): tï¿½m t?t OJS du?c chuy?n HTML sang van b?n thu?n cho UI, metadata vï¿½ JSON-LD; lo?i n?i dung script/style/template, gi?i mï¿½ entity vï¿½ gi?i h?n d? dï¿½i metadata. Cï¿½ ki?m th? XSS/th?/entity.
+- HOï¿½N T?T (2): trï¿½ch d?n dï¿½ng `journal.name` t? registry cï¿½ng khai dï¿½ c?u hï¿½nh, khï¿½ng dï¿½ng technical path vï¿½ khï¿½ng t? d?t tï¿½n.
+- HOï¿½N T?T (3): canonical, Open Graph, JSON-LD vï¿½ URL trï¿½ch d?n dï¿½ng URL Portal tuy?t d?i t? `NEXT_PUBLIC_SITE_URL`; localhost ch? fallback development, production thi?u c?u hï¿½nh s? fail rï¿½ rï¿½ng; layout dï¿½ng `metadataBase` theo hu?ng d?n Next 16.4.6.
+- ï¿½ï¿½ Xï¿½C MINH (4): tiï¿½u d?/tï¿½c gi? hi?n t?i d?n t? projection/OAI OJS th? nghi?m; khï¿½ng s?a d? li?u xu?t b?n. M?i thay d?i n?i dung ph?i th?c hi?n t?i OJS.
+- HOï¿½N T?T (5): DOI/license/ORCID ch? hi?n khi giï¿½ tr? ngu?n qua ki?m tra h?p l?; ki?m th? optional/invalid hi?n cï¿½ d?t.
+- HOï¿½N T?T (6): nï¿½t ch? m? landing OJS, khï¿½ng t?o PDF/galley; UI nï¿½i rï¿½ t?p toï¿½n van ch? xu?t hi?n khi quy?n truy c?p cho phï¿½p.
+- Ki?m tra: `npm test` ï¿½?T 37/37; `npx tsc --noEmit` ï¿½?T; targeted ESLint ï¿½?T; `npm run build` ï¿½?T 63 trang; live probe ch? d?c ï¿½?T 12/12. `npm run lint` toï¿½n repo FAIL do 15 l?i require + 1 warning cï¿½ s?n trong `.github/prompts/**`. PHP BLOCKED do `php` khï¿½ng cï¿½ trong PATH. Browser BLOCKED do package `playwright` khï¿½ng du?c cï¿½i. Khï¿½ng d?i DB/env c?c b?/publication/access, khï¿½ng commit/push/merge/deploy.
 
 ## Playwright reusable (2026-12-14)
 - One-time browser setup: `npx playwright install chromium`.
@@ -73,4 +71,3 @@ Báº£n sao trÆ°á»›c deploy náº±m ngoÃ i repository táº¡i `C:\Users\Admin\AppData\
 - Explicit existing server (no automatic build/start): `$env:PLAYWRIGHT_BASE_URL='http://127.0.0.1:3102'; npm run test:e2e`.
 - Headed/report: `npm run test:e2e:headed`; `npm run test:e2e:report`. Failure screenshots, videos and traces are gitignored.
 - Tests are read-only, derive journal/issue/article routes from UI links, and allow only the configured public journals tapchi1/tapchi2.
->>>>>>> Stashed changes
