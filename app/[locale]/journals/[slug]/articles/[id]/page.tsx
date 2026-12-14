@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { journals, journalArticles, issueDetail } from '@/lib/ojs/multiJournal';
 import { label, id as validId } from '@/lib/ojs/publicModel';
+import { pickLocalizedSubjects, pickLocalizedText } from '@/lib/ojs/localized';
 import { ArticleActions } from '@/components/article/ArticleActions';
 
 const pageShell = 'mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20';
@@ -40,10 +41,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
   const title = label(article.title, locale);
   const sectionName = label(article.sectionName, locale);
   const issueName = issue
-    ? issue.identification || label(issue.title, locale) || [issue.volume, issue.number, String(issue.year || '')].filter(Boolean).join(' / ')
+    ? label(issue.title, locale) || issue.identification || [issue.volume, issue.number, String(issue.year || '')].filter(Boolean).join(' / ')
     : '';
-  const abstractEntries = Object.entries(article.abstract).filter(([, text]) => text.trim());
-  const keywords = [...new Set((article.oaiMetadata?.subjects ?? []).map(subject => subject.value.trim()).filter(Boolean))];
+  const abstract = pickLocalizedText(article.abstract, locale);
+  const keywords = pickLocalizedSubjects(article.oaiMetadata?.subjects ?? [], locale);
   const issueHref = `/${locale}/journals/${slug}/issues/${issue?.id ?? issueId ?? ''}`;
 
   const citationData = {
@@ -142,14 +143,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
 
                 <section className="mt-8">
                   <h2 className={headingClass}>{vi ? 'Tóm tắt' : 'Abstract'}</h2>
-                  {abstractEntries.length ? (
-                    <div className="mt-3 space-y-5 text-base leading-[30px] text-[#555]">
-                      {abstractEntries.map(([language, text]) => (
-                        <p key={language} lang={language.replace('_', '-')} className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
-                          {text}
-                        </p>
-                      ))}
-                    </div>
+                  {abstract ? (
+                    <p lang={abstract.lang} className="mt-3 whitespace-pre-wrap break-words text-base leading-[30px] text-[#555] [overflow-wrap:anywhere]">
+                      {abstract.text}
+                    </p>
                   ) : (
                     <p className="mt-3 text-base leading-[30px] text-[#555]">
                       {vi ? 'Nguồn công khai hiện chưa cung cấp tóm tắt.' : 'An abstract is not currently available from the public source.'}
