@@ -20,17 +20,21 @@ function formatDate(value: string, locale: string) {
 
 function ArticleCard({ article, locale }: { article: JournalArticle; locale: string }) {
   const vi = locale === 'vi';
-  const cover = label(article.coverUrl, locale);
+  const remoteCover = label(article.coverUrl, locale);
+  const cover = remoteCover || '/images/mock-demo/demo1.png';
   const title = label(article.title, locale) || (vi ? 'Chưa có tiêu đề' : 'Title unavailable');
   const sectionName = label(article.sectionName, locale);
 
   return (
     <article className="flex min-w-0 flex-col gap-5 rounded-[23px] border border-[#E2E2E2] bg-white p-5 sm:flex-row sm:p-6">
-      {cover && (
-        <div className="flex h-44 w-32 shrink-0 items-center justify-center self-start overflow-hidden rounded-lg border border-[#E2E2E2] bg-[#FBFBFB]">
-          <img src={cover} alt="" className="h-full w-full object-contain" loading="lazy" />
-        </div>
-      )}
+      <div className="flex h-44 w-32 shrink-0 items-center justify-center self-start overflow-hidden rounded-lg border border-[#E2E2E2] bg-[#FBFBFB]">
+        <img
+          src={cover}
+          alt={remoteCover ? '' : (vi ? 'Ảnh bìa minh họa' : 'Illustrative cover image')}
+          className="h-full w-full object-contain"
+          loading="lazy"
+        />
+      </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           {sectionName && (
