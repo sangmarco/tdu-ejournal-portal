@@ -79,10 +79,14 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
       </div>
 
       <div className={`${pageShell} py-8 sm:py-10`}>
-        <div className="max-w-[980px]">
+        <div className="w-full">
           <h1 className="text-3xl font-bold leading-tight text-[#555] sm:text-4xl">{vi ? 'Tìm bài báo Khoa Học' : 'Search scientific articles'}</h1>
           <form action={`/${locale}/search`} method="get" className="mt-6 space-y-4">
-            <div className="flex flex-col gap-3 sm:flex-row">
+            <input type="hidden" name="journal" value={journal} />
+            <input type="hidden" name="year" value={year} />
+            <input type="hidden" name="language" value={language} />
+            <input type="hidden" name="sort" value={sort} />
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
               <label htmlFor="search-query" className="sr-only">{vi ? 'Từ khóa, tiêu đề hoặc tác giả' : 'Keywords, title or author'}</label>
               <div className="relative min-w-0 flex-1">
                 <span aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#7A7A7A]">
@@ -97,25 +101,19 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
             </div>
 
             {fieldOptions.length > 0 && (
-              <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-[#555]">
-                {fieldOptions.map(field => (
-                  <span key={field} className="inline-flex items-center gap-2">
-                    <span aria-hidden="true" className="size-2 rounded-full bg-[#1B6392]" />
-                    {field}
-                  </span>
-                ))}
+              <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1">
+                {fieldOptions.map(field => {
+                  const active = q === field;
+                  const params = new URLSearchParams({ q: active ? '' : field, journal, year, language, sort, page: '1' });
+                  const chipLabel = field.toLocaleLowerCase(locale === 'vi' ? 'vi' : 'en').startsWith(vi ? 'lĩnh vực' : 'field') ? field : (vi ? `Lĩnh vực ${field}` : field);
+                  return (
+                    <Link key={field} href={`/${locale}/search?${params.toString()}`} className={`text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B6392] ${active ? 'font-semibold text-[#1B6392]' : 'text-[#666] hover:text-[#1B6392]'}`}>
+                      {chipLabel}
+                    </Link>
+                  );
+                })}
               </div>
             )}
-
-            <details className="rounded-md border border-[#D5D5D5] bg-white">
-              <summary className="cursor-pointer list-none px-4 py-3 text-sm font-semibold text-[#1B6392]">{vi ? 'Bộ lọc nâng cao' : 'Advanced filters'}</summary>
-              <div className="grid gap-4 border-t border-[#E2E2E2] p-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div><label className="mb-1 block text-sm font-medium" htmlFor="search-journal">{vi ? 'Tạp chí' : 'Journal'}</label><select id="search-journal" name="journal" defaultValue={journal} className="min-h-11 w-full rounded border border-[#D5D5D5] bg-white px-3 text-sm"><option value="">{vi ? 'Tất cả tạp chí' : 'All journals'}</option>{journal && !selected.length && <option value={journal}>{vi ? 'Tạp chí không hợp lệ' : 'Unknown journal'}</option>}{directory.map(j => <option key={j.path} value={j.path}>{j.name}</option>)}</select></div>
-                <div><label className="mb-1 block text-sm font-medium" htmlFor="search-year">{vi ? 'Năm xuất bản' : 'Publication year'}</label><select id="search-year" name="year" defaultValue={year} className="min-h-11 w-full rounded border border-[#D5D5D5] bg-white px-3 text-sm"><option value="">{vi ? 'Tất cả năm' : 'All years'}</option>{years.map(y => <option key={y}>{y}</option>)}</select></div>
-                <div><label className="mb-1 block text-sm font-medium" htmlFor="search-language">{vi ? 'Ngôn ngữ' : 'Language'}</label><select id="search-language" name="language" defaultValue={language} className="min-h-11 w-full rounded border border-[#D5D5D5] bg-white px-3 text-sm"><option value="">{vi ? 'Tất cả ngôn ngữ' : 'All languages'}</option>{languages.map(l => <option key={l} value={l}>{l === 'vi' ? (vi ? 'Tiếng Việt' : 'Vietnamese') : l === 'en' ? (vi ? 'Tiếng Anh' : 'English') : l}</option>)}</select></div>
-                <div><label className="mb-1 block text-sm font-medium" htmlFor="search-sort">{vi ? 'Sắp xếp' : 'Sort'}</label><select id="search-sort" name="sort" defaultValue={sort} className="min-h-11 w-full rounded border border-[#D5D5D5] bg-white px-3 text-sm"><option value="newest">{vi ? 'Mới nhất' : 'Newest first'}</option><option value="oldest">{vi ? 'Cũ nhất' : 'Oldest first'}</option></select></div>
-              </div>
-            </details>
           </form>
           <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
             <p role="status" className="text-[#555]">{matches.length} {vi ? 'kết quả trong dữ liệu công khai đã tải' : 'results in loaded public data'}</p>
@@ -127,6 +125,68 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[300px_minmax(0,1fr)] xl:gap-10">
           <aside className="space-y-8">
+            <section aria-labelledby="search-filter-title" className="overflow-hidden rounded-[23px] border border-[#E2E2E2] bg-white">
+              <h2 id="search-filter-title" className="px-5 pb-4 pt-5 text-[28px] font-bold leading-none text-[#1B6392]">{vi ? 'Bộ lọc' : 'Filters'}</h2>
+              <form action={`/${locale}/search`} method="get" className="space-y-3 px-5 pb-5">
+                <input type="hidden" name="q" value={q} />
+                <input type="hidden" name="sort" value={sort} />
+
+                <details className="group rounded-sm border border-[#1B6392]">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-[16px] leading-6 text-[#555] marker:content-none [&::-webkit-details-marker]:hidden">
+                    <span>{vi ? 'Lĩnh vực' : 'Field'}</span>
+                    <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-5 shrink-0 text-[#777] transition-transform duration-150 group-open:rotate-180"><path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  </summary>
+                  <div className="space-y-3 border-t border-[#D9D9D9] px-3 py-3 text-[15px] leading-6 text-[#555]">
+                    <label className="flex cursor-pointer items-center gap-3"><input type="radio" name="journal" value="" defaultChecked={!journal} className="size-[18px] shrink-0 appearance-none rounded-[5px] border-2 border-[#1B6392] bg-white checked:bg-[radial-gradient(circle,#1B6392_32%,transparent_38%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B6392]" /><span>{vi ? 'Tất cả' : 'All'}</span></label>
+                    {directory.map(j => (
+                      <label key={j.path} className="flex cursor-pointer items-center gap-3">
+                        <input type="radio" name="journal" value={j.path} defaultChecked={journal === j.path} className="size-[18px] shrink-0 appearance-none rounded-[5px] border-2 border-[#1B6392] bg-white checked:bg-[radial-gradient(circle,#1B6392_32%,transparent_38%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B6392]" />
+                        <span className="break-words [overflow-wrap:anywhere]">{j.name}</span>
+                      </label>
+                    ))}
+                    {!directory.length && <p className="text-[#777]">{vi ? 'Chưa có dữ liệu lĩnh vực.' : 'No field data available.'}</p>}
+                  </div>
+                </details>
+
+                <details className="group rounded-sm border border-[#1B6392]">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-[16px] leading-6 text-[#555] marker:content-none [&::-webkit-details-marker]:hidden">
+                    <span>{vi ? 'Năm' : 'Year'}</span>
+                    <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-5 shrink-0 text-[#777] transition-transform duration-150 group-open:rotate-180"><path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  </summary>
+                  <div className="space-y-3 border-t border-[#D9D9D9] px-3 py-3 text-[15px] leading-6 text-[#555]">
+                    <label className="flex cursor-pointer items-center gap-3"><input type="radio" name="year" value="" defaultChecked={!year} className="size-[18px] shrink-0 appearance-none rounded-[5px] border-2 border-[#1B6392] bg-white checked:bg-[radial-gradient(circle,#1B6392_32%,transparent_38%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B6392]" /><span>{vi ? 'Tất cả' : 'All'}</span></label>
+                    {years.map(y => (
+                      <label key={y} className="flex cursor-pointer items-center gap-3">
+                        <input type="radio" name="year" value={y} defaultChecked={year === y} className="size-[18px] shrink-0 appearance-none rounded-[5px] border-2 border-[#1B6392] bg-white checked:bg-[radial-gradient(circle,#1B6392_32%,transparent_38%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B6392]" />
+                        <span>{y}</span>
+                      </label>
+                    ))}
+                    {!years.length && <p className="text-[#777]">{vi ? 'Chưa có dữ liệu năm.' : 'No year data available.'}</p>}
+                  </div>
+                </details>
+
+                <fieldset className="m-0 min-w-0 border-0 p-0 pt-5">
+                  <legend className="sr-only">{vi ? 'Ngôn ngữ' : 'Language'}</legend>
+                  <div className="space-y-4 text-[15px] leading-6 text-[#555]">
+                    <label className="flex cursor-pointer items-center gap-3"><input type="radio" name="language" value="" defaultChecked={!language} className="size-[18px] shrink-0 appearance-none rounded-[5px] border-2 border-[#1B6392] bg-white checked:bg-[radial-gradient(circle,#1B6392_32%,transparent_38%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B6392]" /><span>{vi ? 'Tất cả' : 'All'}</span></label>
+                    {(languages.length ? languages : ['vi', 'en']).map(l => (
+                      <label key={l} className="flex cursor-pointer items-center gap-3">
+                        <input type="radio" name="language" value={l} defaultChecked={language === l} className="size-[18px] shrink-0 appearance-none rounded-[5px] border-2 border-[#1B6392] bg-white checked:bg-[radial-gradient(circle,#1B6392_32%,transparent_38%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B6392]" />
+                        <span className="font-semibold text-black">{l === 'vi' ? (vi ? 'Bài tiếng Việt' : 'Vietnamese articles') : l === 'en' ? (vi ? 'Bài tiếng Anh' : 'English articles') : l.toUpperCase()}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <div className="pt-5">
+                  <button className="inline-flex min-h-9 items-center gap-2 rounded-[2px] bg-[#1B2F92] px-4 py-2 text-[14px] font-medium text-white transition-colors hover:bg-[#16277A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B2F92]">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-[16px]" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" strokeLinecap="round"/></svg>
+                    <span>{vi ? 'Tìm kiếm' : 'Search'}</span>
+                  </button>
+                </div>
+              </form>
+            </section>
+
             <section aria-labelledby="latest-issue-title">
               <div className="mb-4 flex items-center gap-3">
                 <h2 id="latest-issue-title" className="text-2xl font-bold leading-tight text-[#555]">{vi ? 'Số mới nhất' : 'Latest issue'}</h2>
