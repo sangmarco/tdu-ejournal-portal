@@ -396,13 +396,13 @@ export default async function PortalContent({ locale }: { locale: string }) {
     <div className="bg-[#FBFBFB] text-[#172B3B]">
       <div className="w-full overflow-hidden bg-[#E2E2E2]">
         <Image
-          src="/images/banners/banner-small.jpg"
+          src="/images/banners/Banner.svg"
           alt={vi ? 'Banner Tạp chí khoa học Đại học Thành Đông' : 'Thanh Dong University Scientific Journal banner'}
-          width={1600}
-          height={803}
+          width={1350}
+          height={491}
           sizes="100vw"
           loading="eager"
-          className="block h-[clamp(220px,36vw,620px)] w-full object-cover object-[center_40%]"
+          className="block h-auto w-full"
         />
       </div>
 
