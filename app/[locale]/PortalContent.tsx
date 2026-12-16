@@ -394,15 +394,15 @@ export default async function PortalContent({ locale }: { locale: string }) {
   const hasPublicArticles = articles.length > 0;
   return (
     <div className="bg-[#FBFBFB] text-[#172B3B]">
-      <div className="aspect-[4096/1748] w-full overflow-hidden bg-[#E2E2E2]">
+      <div className="w-full overflow-hidden bg-[#E2E2E2]">
         <Image
-          src="/images/banners/banner.png"
+          src="/images/banners/banner-small.jpg"
           alt={vi ? 'Banner Tạp chí khoa học Đại học Thành Đông' : 'Thanh Dong University Scientific Journal banner'}
-          width={4096}
-          height={2057}
+          width={1600}
+          height={803}
           sizes="100vw"
           loading="eager"
-          className="block h-full w-full object-cover object-center"
+          className="block h-[clamp(220px,36vw,620px)] w-full object-cover object-[center_40%]"
         />
       </div>
 
