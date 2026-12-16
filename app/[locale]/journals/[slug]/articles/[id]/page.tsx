@@ -14,6 +14,89 @@ const cardPadding = 'p-4 sm:p-6 lg:px-6 lg:py-6 xl:px-7 xl:py-7';
 const linkBase = 'transition-colors hover:text-[#FB0101] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FB0101]';
 const headingClass = 'text-2xl font-bold leading-8 text-[#555]';
 
+export default async function ArticlePage({ params }: { params: Promise<{ locale: string; slug: string; id: string }> }) {
+  const { locale, slug, id } = await params;
+  const vi = locale === 'vi';
+  const journal = (await journals(locale)).find(j => j.path === slug);
+  if (!journal) notFound();
+  const invalidId = !/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id));
+
+  const result = invalidId
+    ? { articles: [], failed: false }
+    : await journalArticles(slug)
+      .then(articles => ({ articles, failed: false }))
+      .catch(() => ({ articles: [], failed: true }));
+
+  if (result.failed) {
+    return (
+      <section className="min-h-[40vh] bg-[#FBFBFB] py-10 text-[#555]">
+        <div className={pageShell}>
+          <p role="alert" className="border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+            {vi ? 'Không thể tải bài báo từ OJS. Vui lòng thử lại.' : 'Unable to load the article from OJS. Please try again.'}
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  const article = result.articles.find(a => a.id === Number(id)) ?? null;
+  if (!article) {
+    return (
+      <article className="bg-[#FBFBFB] text-[#555]">
+        <Image
+          src="/images/banners/article-banner.png"
+          alt={vi ? 'Banner Tạp chí khoa học Đại học Thành Đông' : 'Thanh Dong University Scientific Journal banner'}
+          width={1920}
+          height={450}
+          sizes="100vw"
+          priority
+          className="block h-auto w-full"
+        />
+
+        <div className="border-y border-[#D5D5D5] bg-white">
+          <nav aria-label={vi ? 'Đường dẫn' : 'Breadcrumb'} className={`${pageShell} flex flex-wrap items-center gap-x-3 gap-y-1 py-3 text-base font-medium leading-6 text-[#555]`}>
+            <Link href={`/${locale}`} className={linkBase}>
+              {vi ? 'Trang chủ' : 'Home'}
+            </Link>
+            <Link href={`/${locale}/journals/${slug}`} className={linkBase}>
+              {journal.name}
+            </Link>
+            <span aria-current="page" className="text-[#FB0101]">404</span>
+          </nav>
+        </div>
+
+        <div className={pageShell}>
+          <div className="py-10 sm:py-14">
+            <div className="border border-[#E2E2E2] bg-white px-6 py-12 text-center sm:px-10">
+              <p className="text-5xl font-bold tracking-tight text-[#1B6392]">404</p>
+              <h1 className="mt-4 text-2xl font-bold text-[#555]">
+                {vi ? 'Không tìm thấy bài báo' : 'Article not found'}
+              </h1>
+              <p className="mx-auto mt-3 max-w-2xl text-base leading-7 text-[#666]">
+                {vi
+                  ? 'Bài báo bạn yêu cầu không có trong dữ liệu công khai hiện tại hoặc đã bị thay đổi đường dẫn.'
+                  : 'The article you requested is not available in the current public data or the link has changed.'}
+              </p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <Link
+                  href={`/${locale}/journals/${slug}`}
+                  className="inline-flex min-h-11 items-center justify-center rounded-md bg-[#1B6392] px-5 text-sm font-semibold text-white hover:bg-[#164F75] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B6392]"
+                >
+                  {vi ? 'Về trang tạp chí' : 'Back to journal'}
+                </Link>
+                <Link
+                  href={`/${locale}/search`}
+                  className="inline-flex min-h-11 items-center justify-center rounded-md border border-[#1B6392] px-5 text-sm font-semibold text-[#1B6392] hover:bg-[#F3F8FB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B6392]"
+                >
+                  {vi ? 'Tìm bài báo' : 'Search articles'}
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    );
+  }
 type ArticleParams = { locale: string; slug: string; id: string };
 
 async function loadArticle({ locale, slug, id }: ArticleParams) {
