@@ -15,3 +15,7 @@ OJS /{journal}/api/v1/issues -> items/itemsMax -> published issue detail -> arti
 Use composite keys journal path + issue/submission/section ID; verify journal ownership on all detail requests. Keep locale and version metadata. Match REST and OAI canonical public URLs and validated identifiers; do not guess a slug from numeric ID. OAI alone must not resurrect unpublished or deleted records. Fetch only configured upstream paths, prohibit arbitrary URLs, sanitize HTML, avoid XML external entities and DTDs, bound response sizes, pagination and concurrency.
 Public URLs must point to the approved browser-facing OJS base. Never expose workflow URLs or administrative data. No fake metadata, no automatic PDF links without verification. Current issue must be identified from verified upstream information, not inferred from newest publication.
 Cache is currently fetch revalidation=60 in REST implementation; verify behavior and decide TTL after tests. Separate source errors from empty collections and isolate journal failures in aggregate search.
+
+
+## Phase 1 PDF (2026-12-14)
+Portal discovery g?i projection v2; nút client g?i BFF no-store d? tái ki?m tra, r?i m? URL OJS article/view dã xác th?c origin/path. Không proxy PDF, không credential/cache.

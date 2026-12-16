@@ -31,4 +31,16 @@ final class Visibility
             && ($p['sectionId'] ?? null) === ($section['id'] ?? null)
             && ($section['contextId'] ?? null) === $context;
     }
+
+    /** Anonymous access must match ArticleHandler's login/subscription gates. */
+    public static function anonymousPdf(array $access): bool
+    {
+        return ($access['articleVisible'] ?? false) === true
+            && ($access['issuePublished'] ?? false) === true
+            && ($access['currentPublication'] ?? false) === true
+            && ($access['restrictArticleAccess'] ?? true) === false
+            && (($access['subscriptionRequired'] ?? true) === false || ($access['articleOpen'] ?? false) === true)
+            && ($access['localFile'] ?? false) === true
+            && ($access['mime'] ?? null) === 'application/pdf';
+    }
 }
