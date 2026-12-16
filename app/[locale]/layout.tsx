@@ -4,6 +4,7 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { isValidLocale, locales, dict } from '@/lib/i18n';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { portalOrigin } from '@/lib/metadata';
 
 const sans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] });
 const mono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] });
@@ -22,6 +23,7 @@ export async function generateMetadata({ params }: LocaleLayoutProps): Promise<M
   if (!isValidLocale(locale)) notFound();
   const t = dict[locale];
   return {
+    metadataBase: new URL(portalOrigin()),
     title: {
       default: t.heroTitle,
       template: `%s | ${t.heroTitle}`,

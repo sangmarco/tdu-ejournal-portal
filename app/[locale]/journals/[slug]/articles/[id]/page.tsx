@@ -1,10 +1,13 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { journals, journalArticles, issueDetail } from '@/lib/ojs/multiJournal';
+import { journals, articleDetail } from '@/lib/ojs/multiJournal';
 import { label, id as validId } from '@/lib/ojs/publicModel';
 import { pickLocalizedSubjects, pickLocalizedText } from '@/lib/ojs/localized';
 import { ArticleActions } from '@/components/article/ArticleActions';
+import { htmlToPlainText, metadataDescription, portalUrl } from '@/lib/metadata';
+import { PdfAccessButton } from '@/components/article/PdfAccessButton';
 
 const pageShell = 'mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20';
 const cardPadding = 'p-4 sm:p-6 lg:px-6 lg:py-6 xl:px-7 xl:py-7';
@@ -94,27 +97,86 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
       </article>
     );
   }
+type ArticleParams = { locale: string; slug: string; id: string };
 
-  const issueId = validId(article.issueId) ? article.issueId : null;
-  const issue = issueId ? await issueDetail(slug, issueId).catch(() => null) : null;
+async function loadArticle({ locale, slug, id }: ArticleParams) {
+  const journal = (await journals(locale)).find(item => item.path === slug);
+  if (!journal || !/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) return null;
+  const detail = await articleDetail(slug, Number(id));
+  return detail ? { ...detail, journal } : null;
+}
+
+export async function generateMetadata({ params }: { params: Promise<ArticleParams> }): Promise<Metadata> {
+  const route = await params;
+  const loaded = await loadArticle(route).catch(() => null);
+  if (!loaded) return {};
+  const title = label(loaded.article.title, route.locale);
+  const description = metadataDescription(label(loaded.article.abstract, route.locale));
+  const canonical = portalUrl(`/${route.locale}/journals/${route.slug}/articles/${route.id}`);
+  const authors = loaded.article.authors.map(author => author.displayName);
+  const doi = loaded.article.identifiers.find(identifier => identifier.type === 'doi')?.value;
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: { type: 'article', title, description, url: canonical },
+    other: {
+      ...(authors.length ? { citation_author: authors } : {}),
+      citation_title: title,
+      citation_publication_date: loaded.article.datePublished,
+      ...(doi ? { citation_doi: doi } : {}),
+    },
+  };
+}
+
+export default async function ArticlePage({ params }: { params: Promise<ArticleParams> }) {
+  const { locale, slug, id } = await params;
+  const vi = locale === 'vi';
+  if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) notFound();
+  const result = await loadArticle({ locale, slug, id }).then(value => ({ value, failed: false })).catch(() => ({ value: null, failed: true }));
+  if (result.failed) return <p role="alert" className="p-8">{vi ? 'Không thể tải bài báo từ OJS. Vui lòng thử lại.' : 'Unable to load the article from OJS. Please try again.'}</p>;
+  if (!result.value) notFound();
+  const { article, journal, issue } = result.value;
+  if (!validId(article.issueId)) notFound();
+  const issueId = article.issueId;
   const title = label(article.title, locale);
   const sectionName = label(article.sectionName, locale);
-  const issueName = issue
-    ? label(issue.title, locale) || issue.identification || [issue.volume, issue.number, String(issue.year || '')].filter(Boolean).join(' / ')
-    : '';
+  const issueName = issue.identification || label(issue.title, locale) || [issue.volume, issue.number, String(issue.year || '')].filter(Boolean).join(' / ');
   const abstract = pickLocalizedText(article.abstract, locale);
   const keywords = pickLocalizedSubjects(article.oaiMetadata?.subjects ?? [], locale);
-  const issueHref = `/${locale}/journals/${slug}/issues/${issue?.id ?? issueId ?? ''}`;
-
+  const issueHref = `/${locale}/journals/${slug}/issues/${issue.id}`;
+  const portalArticleUrl = portalUrl(`/${locale}/journals/${slug}/articles/${id}`);
   const citationData = {
     title,
-    authors: article.authorsString,
+    authors: article.authors.map(author => author.displayName).join(', ') || article.authorsString,
     journalName: journal.name,
     year: article.datePublished ? article.datePublished.slice(0, 4) : (issue?.year ? String(issue.year) : ''),
     volume: issue?.volume,
     number: issue?.number,
     pages: article.pages,
-    url: article.urlPublished,
+    url: portalArticleUrl,
+    doi: article.identifiers.find(identifier => identifier.type === 'doi')?.value,
+  };
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ScholarlyArticle',
+    headline: label(article.title, locale),
+    ...(htmlToPlainText(label(article.abstract, locale)) ? { abstract: htmlToPlainText(label(article.abstract, locale)) } : {}),
+    ...(article.datePublished ? { datePublished: article.datePublished } : {}),
+    ...(article.language ? { inLanguage: article.language } : {}),
+    ...(article.pages ? { pagination: article.pages } : {}),
+    ...(article.authors.length ? { author: article.authors.map(author => ({ '@type': 'Person', name: author.displayName, ...(author.orcid ? { identifier: author.orcid } : {}) })) } : {}),
+    ...(article.keywords[locale]?.length ? { keywords: article.keywords[locale] } : {}),
+    ...(article.identifiers.length ? { identifier: article.identifiers.map(identifier => ({ '@type': 'PropertyValue', name: identifier.type.toUpperCase(), value: identifier.value })) } : {}),
+    ...(article.license?.url ? { license: article.license.url } : {}),
+    isPartOf: {
+      '@type': 'PublicationIssue',
+      ...(issue?.volume ? { isPartOf: { '@type': 'PublicationVolume', volumeNumber: issue.volume } } : {}),
+      ...(issue?.number ? { issueNumber: issue.number } : {}),
+      name: journal.name,
+    },
+    url: portalArticleUrl,
   };
 
   const infoPanel = (heading: string, value: string, href?: string) => (
@@ -134,6 +196,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
 
   return (
     <article className="bg-[#FBFBFB] text-[#555]">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <Image
         src="/images/banners/article-banner.png"
         alt={vi ? 'Banner Tạp chí khoa học Đại học Thành Đông' : 'Thanh Dong University Scientific Journal banner'}
@@ -146,8 +209,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
 
       <div className="border-y border-[#D5D5D5] bg-white">
         <nav aria-label={vi ? 'Đường dẫn' : 'Breadcrumb'} className={`${pageShell} flex flex-wrap items-center gap-x-3 gap-y-1 py-3 text-base font-medium leading-6 text-[#555]`}>
-          <Link href={`/${locale}`} className={linkBase}>
-            {vi ? 'Trang chủ' : 'Home'}
+          <Link href={`/${locale}/journals/${slug}`} className={linkBase}>
+            {journal.name}
           </Link>
           {(issueName || issueId) && (
             <Link href={issueHref} className={linkBase}>
@@ -189,15 +252,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
                 </header>
 
                 {article.urlPublished && (
-                  <a
-                    href={article.urlPublished}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-5 flex min-h-11 w-full items-center justify-center rounded-lg border border-[#9C0000] bg-white px-3 text-base font-medium text-[#FB0101] transition-colors hover:bg-[#FB0101] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FB0101] lg:hidden"
-                  >
-                    PDF
-                    <span className="sr-only">{vi ? ' (mở trên OJS trong tab mới)' : ' (opens on OJS in a new tab)'}</span>
-                  </a>
+                  <PdfAccessButton slug={slug} articleId={article.id} articleUrl={article.urlPublished} locale={locale} className="mt-5 flex min-h-11 w-full items-center justify-center rounded-lg border border-[#9C0000] bg-white px-3 text-base font-medium text-[#FB0101] transition-colors hover:bg-[#FB0101] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FB0101] disabled:opacity-60 lg:hidden" />
                 )}
 
                 <section className="mt-8">
@@ -235,15 +290,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
               <aside aria-label={vi ? 'Thông tin bài báo' : 'Article information'} className="order-2 min-w-0 self-start lg:order-1">
                 <div className="space-y-7">
                   {article.urlPublished && (
-                    <a
-                      href={article.urlPublished}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hidden min-h-11 w-full items-center justify-center rounded-lg border border-[#9C0000] bg-white px-3 text-base font-medium text-[#FB0101] transition-colors hover:bg-[#FB0101] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FB0101] lg:flex"
-                    >
-                      PDF
-                      <span className="sr-only">{vi ? ' (mở trên OJS trong tab mới)' : ' (opens on OJS in a new tab)'}</span>
-                    </a>
+                    <PdfAccessButton slug={slug} articleId={article.id} articleUrl={article.urlPublished} locale={locale} className="hidden min-h-11 w-full items-center justify-center rounded-lg border border-[#9C0000] bg-white px-3 text-base font-medium text-[#FB0101] transition-colors hover:bg-[#FB0101] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FB0101] disabled:opacity-60 lg:flex" />
                   )}
 
                   {article.datePublished && (

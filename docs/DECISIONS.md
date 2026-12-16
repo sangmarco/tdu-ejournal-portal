@@ -1,4 +1,5 @@
 # Decision log
+- D28 (2026-12-10): UI chỉ hiển thị và xuất metadata có trong projection công khai/OAI đã xác minh. Gỡ tuyên bố giấy phép CC BY-NC hard-code; DOI, license, author objects/ORCID và galley/PDF tiếp tục bị ẩn đến khi contract công khai cung cấp trường tùy chọn và URL entitlement-backed. Canonical portal và JSON-LD bài báo được tạo từ route/DTO công khai, không gọi OJS trực tiếp từ browser.
 - D20 (2026-12-09): Landing bỏ thanh tìm kiếm khỏi content nhưng giữ tìm kiếm header. CTA gửi bài đặt trong sidebar bài mới nhất. Banner nhỏ dùng ảnh derivative riêng nhằm tránh cùng URL Next Image với hero.
 - D21 (2026-12-09): Landing hiển thị 1000 bài báo Việt Nam, 600 bài báo quốc tế, hạng 100 Việt Nam và hạng 6.969 thế giới về Giáo dục chất lượng / THE Impact Rankings – SDG 4 theo số liệu/ảnh người dùng cung cấp. Đây không phải số đếm trực tiếp từ OJS hay xếp hạng đã xác minh từ THE; không thêm năm nếu chưa có nguồn. Hình nửa quả cầu là họa tiết trang trí.
 - D22 (2026-12-09): Khu vực bài mới ưu tiên tối đa hai bản ghi OJS công khai. Chỉ khi chưa có bài, hiển thị hai nội dung minh họa từ ảnh demo; phải ghi rõ không phải ấn phẩm/dữ liệu TDU và vô hiệu hóa nút PDF/trích dẫn. Không để mẫu giả thành dữ liệu bài báo thật.
@@ -34,3 +35,13 @@
 - D10: Merge only exact canonical reader URL identities after the same approved public-base transformation. Preserve explicit xml:lang; unlabelled descriptions stay unlabelled. No numeric-ID/title guessing and no OAI-only publication fallback when REST is denied.
 - D11: Retain Cache Components; replace incompatible dynamic exports with loading/Suspense boundaries. New public metadata is rendered as React text, not raw HTML.
 - D12: Portal navigation exposes working directory/search routes; retain legacy pages for staged migration but remove unverified footer contacts/policy links. Do not claim full wireframe acceptance until live and responsive tests pass.
+
+- D28 (2026-12-14): PDF ch? hi?n sau entitlement anonymous do OJS ch?ng minh; click ki?m tra l?i no-store v� m? viewer OJS. 404 che m?i l� do t? ch?i; Phase 2 ho�n.
+## 2026-12-14 � s�u h?ng m?c theo r� so�t ?nh
+- HO�N T?T (1): t�m t?t OJS du?c chuy?n HTML sang van b?n thu?n cho UI, metadata v� JSON-LD; lo?i n?i dung script/style/template, gi?i m� entity v� gi?i h?n d? d�i metadata. C� ki?m th? XSS/th?/entity.
+- HO�N T?T (2): tr�ch d?n d�ng `journal.name` t? registry c�ng khai d� c?u h�nh, kh�ng d�ng technical path v� kh�ng t? d?t t�n.
+- HO�N T?T (3): canonical, Open Graph, JSON-LD v� URL tr�ch d?n d�ng URL Portal tuy?t d?i t? `NEXT_PUBLIC_SITE_URL`; localhost ch? fallback development, production thi?u c?u h�nh s? fail r� r�ng; layout d�ng `metadataBase` theo hu?ng d?n Next 16.4.6.
+- �� X�C MINH (4): ti�u d?/t�c gi? hi?n t?i d?n t? projection/OAI OJS th? nghi?m; kh�ng s?a d? li?u xu?t b?n. M?i thay d?i n?i dung ph?i th?c hi?n t?i OJS.
+- HO�N T?T (5): DOI/license/ORCID ch? hi?n khi gi� tr? ngu?n qua ki?m tra h?p l?; ki?m th? optional/invalid hi?n c� d?t.
+- HO�N T?T (6): n�t ch? m? landing OJS, kh�ng t?o PDF/galley; UI n�i r� t?p to�n van ch? xu?t hi?n khi quy?n truy c?p cho ph�p.
+- Ki?m tra: `npm test` �?T 37/37; `npx tsc --noEmit` �?T; targeted ESLint �?T; `npm run build` �?T 63 trang; live probe ch? d?c �?T 12/12. `npm run lint` to�n repo FAIL do 15 l?i require + 1 warning c� s?n trong `.github/prompts/**`. PHP BLOCKED do `php` kh�ng c� trong PATH. Browser BLOCKED do package `playwright` kh�ng du?c c�i. Kh�ng d?i DB/env c?c b?/publication/access, kh�ng commit/push/merge/deploy.

@@ -281,8 +281,8 @@ function LanguageArticleSection({
 
   return (
     <section aria-labelledby={headingId} className="mt-12">
-      <div className="mb-5 flex items-center gap-3 sm:gap-5">
-        <h2 id={headingId} className="shrink-0 text-xl font-semibold uppercase tracking-tight text-[#172B3B] sm:text-2xl">
+      <div className="mb-5 flex flex-wrap items-center gap-3 sm:flex-nowrap sm:gap-5">
+        <h2 id={headingId} className="min-w-0 flex-1 text-xl font-semibold uppercase tracking-tight text-[#172B3B] sm:shrink-0 sm:flex-none sm:text-2xl">
           {title}
         </h2>
         <span aria-hidden="true" className="hidden h-px min-w-5 flex-1 bg-[#9B9B9B] sm:block" />

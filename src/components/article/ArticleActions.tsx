@@ -135,10 +135,19 @@ export function ArticleActions({ citation, locale }: ArticleActionsProps) {
             <button type="button" onClick={handleCopyCitation} className={actionClass}>
               {copied ? (vi ? 'Đã sao chép' : 'Copied') : (vi ? 'Sao chép' : 'Copy')}
             </button>
-            <button type="button" onClick={handleCopyLink} className={actionClass}>
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              aria-label={vi ? 'Sao chép liên kết bài báo' : 'Copy article link'}
+              className={actionClass}
+            >
               {linkCopied ? (vi ? 'Đã sao chép liên kết' : 'Link copied') : (vi ? 'Sao chép liên kết' : 'Copy link')}
             </button>
-            <a href={shareEmailUrl()} className={actionClass}>
+            <a
+              href={shareEmailUrl()}
+              aria-label={vi ? 'Gửi bài viết qua email' : 'Share article via email'}
+              className={actionClass}
+            >
               Email
             </a>
             {activeTab !== 'apa' && (
