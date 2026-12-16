@@ -74,13 +74,25 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
       <div className="border-y border-[#D5D5D5] bg-white">
         <nav aria-label={vi ? 'Đường dẫn' : 'Breadcrumb'} className={`${pageShell} flex flex-wrap items-center gap-x-3 gap-y-1 py-3 text-base font-medium leading-6 text-[#555]`}>
           <Link href={`/${locale}`} className="transition-colors hover:text-[#FB0101] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FB0101]">{vi ? 'Trang chủ' : 'Home'}</Link>
-          <span aria-current="page" className="text-[#FB0101]">{vi ? 'Tìm kiếm' : 'Search'}</span>
+          <Link href={`/${locale}/register`} className="text-[#FB0101] transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FB0101]">{vi ? 'Đăng ký' : 'Register'}</Link>
         </nav>
       </div>
 
       <div className={`${pageShell} py-8 sm:py-10`}>
         <div className="w-full">
-          <h1 className="text-3xl font-bold leading-tight text-[#555] sm:text-4xl">{vi ? 'Tìm bài báo Khoa Học' : 'Search scientific articles'}</h1>
+          <h1 className="text-3xl font-bold leading-tight sm:text-4xl">
+            {vi ? (
+              <>
+                <span className="text-black">Tìm bài báo </span>
+                <span className="text-[#1B6392]">Khoa Học</span>
+              </>
+            ) : (
+              <>
+                <span className="text-black">Search scientific </span>
+                <span className="text-[#1B6392]">articles</span>
+              </>
+            )}
+          </h1>
           <form action={`/${locale}/search`} method="get" className="mt-6 space-y-4">
             <input type="hidden" name="journal" value={journal} />
             <input type="hidden" name="year" value={year} />
@@ -92,9 +104,9 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
                 <span aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#7A7A7A]">
                   <svg viewBox="0 0 24 24" fill="none" className="size-5" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" strokeLinecap="round"/></svg>
                 </span>
-                <input id="search-query" type="search" name="q" defaultValue={q} maxLength={200} placeholder={vi ? 'Tìm theo từ khóa, tác giả, tiêu đề...' : 'Search by keyword, author, title...'} className="min-h-12 w-full rounded-md border border-[#D5D5D5] bg-white py-3 pl-11 pr-4 text-base text-[#555] outline-none transition focus:border-[#1B6392] focus:ring-2 focus:ring-[#1B6392]/15" />
+                <input id="search-query" type="search" name="q" defaultValue={q} maxLength={200} placeholder={vi ? 'Tìm theo từ khóa, tác giả, tiêu đề...' : 'Search by keyword, author, title...'} className="min-h-12 w-full rounded-[21px] border border-[#D5D5D5] bg-white py-3 pl-11 pr-4 text-base text-[#555] outline-none transition focus:border-[#1B6392] focus:ring-2 focus:ring-[#1B6392]/15" />
               </div>
-              <button className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-md bg-[#1B6392] px-6 text-base font-semibold text-white transition-colors hover:bg-[#164F75] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B6392]">
+              <button className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-[8px] border border-[#1B2F92] bg-[#1B2F92] px-6 text-base font-semibold text-white transition-colors hover:bg-[#16277A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B2F92]">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-5" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" strokeLinecap="round"/></svg>
                 {vi ? 'Tìm kiếm' : 'Search'}
               </button>
@@ -133,11 +145,11 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
 
                 <details className="group rounded-sm border border-[#1B6392]">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-[16px] leading-6 text-[#555] marker:content-none [&::-webkit-details-marker]:hidden">
-                    <span>{vi ? 'Lĩnh vực' : 'Field'}</span>
+                    <span className="text-[#1B6392]">{vi ? 'Lĩnh vực' : 'Field'}</span>
                     <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-5 shrink-0 text-[#777] transition-transform duration-150 group-open:rotate-180"><path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
                   </summary>
                   <div className="space-y-3 border-t border-[#D9D9D9] px-3 py-3 text-[15px] leading-6 text-[#555]">
-                    <label className="flex cursor-pointer items-center gap-3"><input type="radio" name="journal" value="" defaultChecked={!journal} className="size-[18px] shrink-0 appearance-none rounded-[5px] border-2 border-[#1B6392] bg-white checked:bg-[radial-gradient(circle,#1B6392_32%,transparent_38%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B6392]" /><span>{vi ? 'Tất cả' : 'All'}</span></label>
+                    <label className="flex cursor-pointer items-center gap-3"><input type="radio" name="journal" value="" defaultChecked={!journal} className="size-[18px] shrink-0 appearance-none rounded-[5px] border-2 border-[#1B6392] bg-white checked:bg-[radial-gradient(circle,#1B6392_32%,transparent_38%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B6392]" /><span className="text-[#1B6392]">{vi ? 'Tất cả' : 'All'}</span></label>
                     {directory.map(j => (
                       <label key={j.path} className="flex cursor-pointer items-center gap-3">
                         <input type="radio" name="journal" value={j.path} defaultChecked={journal === j.path} className="size-[18px] shrink-0 appearance-none rounded-[5px] border-2 border-[#1B6392] bg-white checked:bg-[radial-gradient(circle,#1B6392_32%,transparent_38%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B6392]" />
@@ -150,11 +162,11 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
 
                 <details className="group rounded-sm border border-[#1B6392]">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-[16px] leading-6 text-[#555] marker:content-none [&::-webkit-details-marker]:hidden">
-                    <span>{vi ? 'Năm' : 'Year'}</span>
+                    <span className="text-[#1B6392]">{vi ? 'Năm' : 'Year'}</span>
                     <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-5 shrink-0 text-[#777] transition-transform duration-150 group-open:rotate-180"><path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
                   </summary>
                   <div className="space-y-3 border-t border-[#D9D9D9] px-3 py-3 text-[15px] leading-6 text-[#555]">
-                    <label className="flex cursor-pointer items-center gap-3"><input type="radio" name="year" value="" defaultChecked={!year} className="size-[18px] shrink-0 appearance-none rounded-[5px] border-2 border-[#1B6392] bg-white checked:bg-[radial-gradient(circle,#1B6392_32%,transparent_38%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B6392]" /><span>{vi ? 'Tất cả' : 'All'}</span></label>
+                    <label className="flex cursor-pointer items-center gap-3"><input type="radio" name="year" value="" defaultChecked={!year} className="size-[18px] shrink-0 appearance-none rounded-[5px] border-2 border-[#1B6392] bg-white checked:bg-[radial-gradient(circle,#1B6392_32%,transparent_38%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B6392]" /><span className="text-[#1B6392]">{vi ? 'Tất cả' : 'All'}</span></label>
                     {years.map(y => (
                       <label key={y} className="flex cursor-pointer items-center gap-3">
                         <input type="radio" name="year" value={y} defaultChecked={year === y} className="size-[18px] shrink-0 appearance-none rounded-[5px] border-2 border-[#1B6392] bg-white checked:bg-[radial-gradient(circle,#1B6392_32%,transparent_38%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B6392]" />
@@ -168,7 +180,6 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
                 <fieldset className="m-0 min-w-0 border-0 p-0 pt-5">
                   <legend className="sr-only">{vi ? 'Ngôn ngữ' : 'Language'}</legend>
                   <div className="space-y-4 text-[15px] leading-6 text-[#555]">
-                    <label className="flex cursor-pointer items-center gap-3"><input type="radio" name="language" value="" defaultChecked={!language} className="size-[18px] shrink-0 appearance-none rounded-[5px] border-2 border-[#1B6392] bg-white checked:bg-[radial-gradient(circle,#1B6392_32%,transparent_38%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B6392]" /><span>{vi ? 'Tất cả' : 'All'}</span></label>
                     {(languages.length ? languages : ['vi', 'en']).map(l => (
                       <label key={l} className="flex cursor-pointer items-center gap-3">
                         <input type="radio" name="language" value={l} defaultChecked={language === l} className="size-[18px] shrink-0 appearance-none rounded-[5px] border-2 border-[#1B6392] bg-white checked:bg-[radial-gradient(circle,#1B6392_32%,transparent_38%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B6392]" />
@@ -215,17 +226,12 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
               )}
             </section>
 
-            <section aria-labelledby="search-notice-title" className="border-t border-[#E2E2E2] pt-6">
-              <h2 id="search-notice-title" className="text-2xl font-bold text-[#555]">{vi ? 'Thông báo' : 'Notices'}</h2>
-              <p className="mt-3 text-sm leading-6 text-[#666]">
-                {vi ? 'Thông báo chính thức sẽ được cập nhật từ hệ thống tạp chí khi có dữ liệu công khai.' : 'Official notices will appear here when public journal data is available.'}
-              </p>
-            </section>
+
           </aside>
 
           <section aria-labelledby="search-results-title" className="min-w-0">
             <div className="mb-5 flex items-end gap-3">
-              <h2 id="search-results-title" className="text-3xl font-bold leading-tight text-[#555] sm:text-4xl">
+              <h2 id="search-results-title" className="text-3xl font-bold leading-tight text-black sm:text-4xl">
                 {q ? (vi ? 'Kết quả tìm kiếm' : 'Search results') : (vi ? 'Bài mới đề xuất :' : 'Suggested articles')}
               </h2>
               <span aria-hidden="true" className="mb-2 h-px min-w-4 flex-1 bg-transparent" />
@@ -293,16 +299,23 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
               </nav>
             )}
 
-            <section aria-labelledby="author-cta-title" className="mt-12 grid gap-5 border-t border-[#D5D5D5] pt-8 md:grid-cols-2 md:items-start">
-              <div>
-                <h2 id="author-cta-title" className="text-2xl font-bold leading-tight text-[#555] sm:text-3xl">{vi ? 'Dành cho tác giả, phản biện' : 'For authors and reviewers'}</h2>
-                <p className="mt-3 text-base leading-7 text-[#666]">{vi ? 'Hướng dẫn, mẫu bản thảo, quy trình phản biện và thông tin gửi bài.' : 'Guidelines, manuscript templates, peer-review process, and submission information.'}</p>
-              </div>
-              <div className="flex flex-wrap gap-3 md:justify-end">
-                <Link href={`/${locale}/author-guidelines`} className="inline-flex min-h-11 items-center justify-center rounded bg-[#1B6392] px-5 text-sm font-semibold text-white hover:bg-[#164F75] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B6392]">{vi ? 'Hướng dẫn tác giả' : 'Author guidelines'}</Link>
-                <Link href={`/${locale}/submissions`} className="inline-flex min-h-11 items-center justify-center rounded border border-[#1B6392] px-5 text-sm font-semibold text-[#1B6392] hover:bg-[#F3F8FB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B6392]">{vi ? 'Gửi bài' : 'Submit'}</Link>
-              </div>
-            </section>
+            <div className="mt-10 grid gap-4 md:grid-cols-2">
+              <section aria-labelledby="search-notice-title" className="rounded-[23px] border border-[#B2B2B2] bg-white p-5">
+                <h2 id="search-notice-title" className="text-xl font-bold text-[#1B6392]">{vi ? 'Thông báo' : 'Notices'}</h2>
+                <p className="mt-2 text-sm leading-6 text-[#666]">
+                  {vi ? 'Thông báo chính thức sẽ được cập nhật từ hệ thống tạp chí khi có dữ liệu công khai.' : 'Official notices will appear here when public journal data is available.'}
+                </p>
+              </section>
+
+              <section aria-labelledby="author-cta-title" className="rounded-[23px] border border-[#B2B2B2] bg-white p-5">
+                <h2 id="author-cta-title" className="text-xl font-bold leading-tight text-[#1B6392] sm:text-2xl">{vi ? 'Dành cho tác giả, phản biện' : 'For authors and reviewers'}</h2>
+                <p className="mt-2 text-sm leading-6 text-[#666]">{vi ? 'Hướng dẫn, mẫu bản thảo, quy trình phản biện và thông tin gửi bài.' : 'Guidelines, manuscript templates, peer-review process, and submission information.'}</p>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <Link href={`/${locale}/author-guidelines`} className="inline-flex min-h-10 items-center justify-center rounded border border-[#1B2F92] bg-white px-4 text-sm font-semibold text-[#1B2F92] hover:bg-[#F3F6FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B2F92]">{vi ? 'Hướng dẫn tác giả' : 'Author guidelines'}</Link>
+                  <Link href={`/${locale}/login`} className="inline-flex min-h-10 items-center justify-center rounded border border-[#1B2F92] bg-[#1B2F92] px-4 text-sm font-semibold text-white hover:bg-[#16277A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B2F92]">{vi ? 'Gửi bài' : 'Submit'}</Link>
+                </div>
+              </section>
+            </div>
           </section>
         </div>
       </div>

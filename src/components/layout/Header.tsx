@@ -47,34 +47,32 @@ export function Header({ locale }: { locale: string }) {
 
   const accountButtons = (mobile = false) => (
     <div className={mobile ? 'flex flex-col gap-2 sm:flex-row xl:hidden' : 'hidden items-center gap-2 xl:flex'}>
-      <button
-        type="button"
-        disabled
-        aria-label={vi ? 'Đăng nhập (chưa cấu hình liên kết)' : 'Sign in (link not configured)'}
-        className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-[#A8A8A8] bg-white px-3 py-2 text-sm font-semibold text-[#4B4B4B] disabled:cursor-not-allowed disabled:opacity-100"
+      <Link
+        href={`/${locale}/login`}
+        onClick={mobile ? () => setOpenPath(null) : undefined}
+        className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-[#A8A8A8] bg-white px-3 py-2 text-sm font-semibold text-[#4B4B4B] transition-colors hover:border-[#205778] hover:text-[#205778] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#205778]"
       >
         <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-4 shrink-0" stroke="currentColor" strokeWidth="1.8">
           <path d="M11 3h5a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-5M3 10h10m-4-4 4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         {vi ? 'ĐĂNG NHẬP' : 'SIGN IN'}
-      </button>
-      <button
-        type="button"
-        disabled
-        aria-label={vi ? 'Đăng ký (chưa cấu hình liên kết)' : 'Register (link not configured)'}
-        className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#205778] px-3 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-100"
+      </Link>
+      <Link
+        href={`/${locale}/register`}
+        onClick={mobile ? () => setOpenPath(null) : undefined}
+        className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#205778] px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#163B54] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#205778]"
       >
         <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-5 shrink-0" stroke="currentColor" strokeWidth="1.8">
           <circle cx="7" cy="6" r="3" />
           <path d="M2 17c0-2.8 2.2-5 5-5 1.4 0 2.6.5 3.5 1.4M15 11v6m-3-3h6" strokeLinecap="round" />
         </svg>
         {vi ? 'ĐĂNG KÝ' : 'REGISTER'}
-      </button>
+      </Link>
     </div>
   );
 
   return (
-    <header className="border-b border-[#E2E2E2] bg-white text-[#172B3B]">
+    <header className="sticky top-0 z-40 border-b border-[#E2E2E2] bg-white text-[#172B3B]">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-[#205778] focus:shadow-lg"
