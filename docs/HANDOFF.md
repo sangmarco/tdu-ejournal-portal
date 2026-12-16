@@ -1,6 +1,116 @@
 # Bắt đầu tại đây — bàn giao cho phiên tiếp theo
 
-## Làm giàu siêu dữ liệu OAI thực tế thành công trên cả hai tạp chí (2026-11-26; mới nhất)
+## Đầu trang Landing (2026-12-10; đã được người dùng duyệt)
+- Chữ điều hướng được tăng cỡ; mục Tác giả & Phản biện dẫn thẳng tới hướng dẫn tác giả, không còn menu xổ xuống.
+- Kiểm tra kiểu, ESLint, kiểm thử 20/20 và trình duyệt VI/EN ở 1280/1440px cùng menu di động đạt; không tràn ngang.
+
+## Chân trang Landing (2026-12-10; đã được người dùng duyệt)
+- Logo, khối thông tin và hai tiêu đề chính được căn chỉnh theo thiết kế; email nằm một hàng ở màn hình rộng và không lấn bản đồ.
+- Kiểm tra kiểu, ESLint, kiểm thử 20/20, trình duyệt responsive 1440/1280/1024/768/375px và `git diff --check` đạt.
+
+## Khu vực bài báo mới nhất và sidebar (2026-12-10; mới nhất)
+- Bố cục desktop chia nội dung bài báo và sidebar; trên màn nhỏ tự xếp dọc. Sidebar có nút đỏ “Gửi bài báo”, logo Trường Đại học Thành Đông và logo Khoa Công nghệ thông tin.
+- Hoàn thiện sidebar theo Figma; hai thẻ nhận diện đồng nhất, responsive, chữ không tràn.
+- Khi OJS chưa trả bài công khai, hiển thị hai thẻ demo từ `public/images/mock-demo/demo1.png` và `demo2.jpg`; ghi rõ đây không phải dữ liệu TDU, nút PDF/trích dẫn bị vô hiệu hóa. Nếu có bài công khai, hiển thị tối đa hai bài thật.
+- Đã xóa gallery bìa mẫu bị lặp; hai ảnh chỉ còn trong thẻ bài demo khi không có bài OJS thật.
+- Đã gỡ khối “Danh mục tạp chí” khỏi Landing theo yêu cầu; không xóa route/trang danh mục riêng.
+- TypeScript, ESLint component, tests (20/20), browser responsive 1440/1024/768/375px và GET `/vi` (HTTP 200) đạt; production build chưa chạy.
+
+## Tái bố cục thống kê Landing theo Figma (2026-12-09; mới nhất)
+- Đã bỏ thanh tìm kiếm khỏi phần nội dung; chức năng tìm kiếm vẫn ở header và các liên kết tìm kiếm hiện có.
+- Đặt tiêu đề ngay dưới hero; bố cục thống kê responsive gồm 1000 bài báo Việt Nam, 600 bài báo quốc tế, hạng 100 tại Việt Nam và hạng 6.969 thế giới về Giáo dục chất lượng.
+- Các chỉ số do người dùng cung cấp, chưa được xác minh từ OJS hoặc THE; quả địa cầu là họa tiết. CTA gửi bài đặt trong sidebar bài mới nhất.
+- Dùng `banner-small.jpg` (bản 1600×803, khoảng 328 KB) làm banner thu nhỏ riêng, tránh dùng lại URL hero 8.8 MB trong Next Image; quả địa cầu tiếp tục chỉ là họa tiết.
+- Thêm hàng xếp hạng thế giới bên dưới khối quả địa cầu, responsive theo viewport. `npm test` (20/20), `npx tsc --noEmit`, lint component và HTTP cục bộ (200) đạt; browser bị chặn do thiếu Playwright Chromium, production build chưa chạy lại. OJS live integration bị chặn do môi trường chưa cấu hình journal công khai. Chi tiết trong TEST_REPORT.
+
+## Tích hợp assets Landing (2026-12-09)
+- Đã tích hợp `public/images/banners/banner.png` vào vùng banner đầu trang, giữ đúng tỷ lệ 4096×2057 gần khớp vùng Figma 1481×744; banner co giãn theo viewport và không bị cắt chữ.
+- Đã thay monogram header bằng logo trường `public/images/logos/logo_truong.png`.
+- Dùng `nua_qua_cau.png` làm họa tiết trang trí. Hai bìa trong `mock-demo/` được đưa vào mục riêng, có nhãn rõ đây chỉ là ảnh minh họa không thuộc TDU; không gán cho bài/số OJS.
+- Kiểm tra mới: unit tests 20/20, TypeScript, lint hai component và browser VI 1920/1440/1024/768/375 + EN 375 đạt; ảnh tải được và không tràn ngang. Production build ĐẠT trong bản sao cô lập để giữ nguyên `.next` của dev server. `npm run lint` toàn dự án vẫn lỗi từ script `.cjs` trong `.github/prompts/`; OJS live integration bị chặn do chưa cấu hình journal công khai. Xem TEST_REPORT mới nhất.
+
+## Header theo ảnh tham chiếu (2026-12-09)
+- Header gồm đúng các mục Trang chủ, Giới thiệu, Số mới nhất, Các số đã xuất bản, Tác giả & Phản biện; có icon tìm kiếm, nút Đăng nhập/Đăng ký, chuyển VI/EN và menu mobile.
+- Hai mục cuối về tác giả/phản biện mở submenu đến các route hướng dẫn hiện có. Route `/current-issue` và `/archives` hiện chuyển tiếp về danh mục tạp chí.
+- Logo chính thức đã được thêm vào header. Theo xác nhận của người dùng, nút Đăng nhập/Đăng ký chỉ dựng giao diện và để disabled đến khi có URL hợp lệ; không dùng URL localhost.
+- Các kiểm tra riêng cho header trước khi tích hợp logo: lint component, TypeScript, unit tests và browser 375/768/1024/1440/1920; menu mobile hiển thị đủ nhãn, không tràn ngang. Production build mới nhất đã đạt trong bản sao cô lập như mục trên.
+
+## Landing page theo Figma (2026-12-09)
+- Đã triển khai trang chủ portal tại `app/[locale]/PortalContent.tsx` theo frame Figma “TRANG CHỦ 2” (1481×5616). Banner node `8:206` (1481×744) hiện dùng `banner.png`, giữ nguyên tỷ lệ ảnh.
+- Dùng màu xanh `#1B6392`, nền `#FBFBFB`, viền `#E2E2E2`, card bo góc khoảng 23px; giữ nguyên footer, font, VI/EN và tìm kiếm ở header. Bố cục mới không có form tìm kiếm trong content.
+- Danh mục và bài mới lấy từ registry OJS công khai; thống kê được tính từ dữ liệu thực đã tải. Ẩn số bài báo nếu có journal lỗi và hiển thị `—` khi chưa có dữ liệu; không đưa số liệu/xếp hạng/bài mẫu trong Figma lên giao diện khi chưa có nguồn được xác minh. Không tự thêm nút tải PDF.
+- Các bìa mock demo không được xem là dữ liệu OJS; chúng chỉ xuất hiện trong mục hình minh họa có ghi chú.
+- `npm test` 20/20, TypeScript, lint file thay đổi và `npm run build` đã đạt ở lần triển khai Landing ban đầu. Kết quả mới sau tích hợp assets được ghi trong phần đầu tài liệu và TEST_REPORT.
+
+## Tích hợp công cụ trích dẫn học thuật tự động (APA/BibTeX/RIS) và chia sẻ bài báo (2026-11-26)
+- **ĐÃ HOÀN TẤT & ĐẠT CHUẨN UI/UX WIREFRAME**:
+  - **Module trích dẫn học thuật tự động (`src/lib/citation.ts`)**:
+    - Định dạng **APA 7th edition**: Định dạng chuẩn tắc tác giả, năm xuất bản `(Year)`, tiêu đề bài báo, tên tạp chí, tập(số), số trang và DOI/URL. Hỗ trợ fallback linh hoạt khi thiếu tập/số.
+    - Định dạng **BibTeX (`@article`)**: Tự sinh khóa trích dẫn theo họ tác giả đầu và năm, định dạng đầy đủ các trường `title`, `author`, `journal`, `year`, `volume`, `number`, `pages`, `doi`, `url`.
+    - Định dạng **RIS (`TY - JOUR`)**: Định dạng chuẩn theo hệ thống Research Information Systems với các thẻ `TI`, `AU`, `JO`, `PY`, `VL`, `IS`, `SP`, `EP`, `DO`, `UR`, `ER` sẵn sàng nhập trực tiếp vào Zotero, Mendeley, EndNote.
+  - **Kiểm thử đơn vị chuyên sâu (`src/lib/citation.test.ts`)**:
+    - Xác minh thuật toán sinh trích dẫn cho cả ba định dạng với dữ liệu học thuật đầy đủ và tối giản.
+    - Cập nhật kịch bản kiểm thử trong `package.json` lên toàn bộ `src/lib/**/*.test.ts`, nâng tổng số kiểm thử đơn vị lên **23/23 ĐẠT** (100%).
+  - **Giao diện tương tác chuẩn trợ năng (`src/components/article/ArticleActions.tsx`)**:
+    - Bổ sung khối "Trích dẫn & Chia sẻ" vào trang chi tiết bài báo (`app/[locale]/journals/[slug]/articles/[id]/page.tsx`).
+    - Tab chọn APA / BibTeX / RIS có cấu trúc ngữ nghĩa ARIA (`role="tablist"`, `role="tab"`, `role="tabpanel"`, `aria-selected`).
+    - Tính năng "Sao chép trích dẫn" (Copy to clipboard) có phản hồi thị giác trực quan.
+    - Tính năng "Tải .bib / .ris" cho phép tải trực tiếp tệp trích dẫn vào máy tính.
+    - Tính năng "Sao chép liên kết" và "Chia sẻ qua Email" (mailto với tiêu đề và URL bài viết).
+    - Tuyên bố giấy phép truy cập mở Creative Commons CC BY-NC 4.0 chuẩn mực.
+- **Kết quả kiểm tra toàn diện**:
+  - `npm test`: **ĐẠT 23/23** kiểm thử đơn vị.
+  - `php integrations/ojs-public-publications/tests/visibility.php`: **ĐẠT 29/29** khẳng định.
+  - `npx tsc --noEmit`: **ĐẠT** (0 lỗi TypeScript).
+  - `npm run lint`: **ĐẠT** (0 cảnh báo, 0 lỗi).
+  - `npm run build`: **ĐẠT** (63 trang tĩnh Turbopack chỉ trong 1.7s).
+
+## Tích hợp và hiển thị ảnh bìa (Cover Images) cho Số và Bài báo từ OJS (2026-11-26)
+- **ĐÃ TRIỂN KHAI VÀ XÁC MINH TOÀN DIỆN**:
+  - **Trích xuất ảnh bìa an toàn từ OJS 3.5.0.6**:
+    - Số tạp chí (Issue): lấy trường `coverImage` (ví dụ `cover_issue_2_vi.jpg`), xác thực định dạng an toàn (jpg, png, webp), chiếu thành `coverUrl` công khai dạng `http://localhost/ojs/public/journals/{contextId}/{filename}`.
+    - Bài báo (Publication): lấy trường `coverImage` (ví dụ `submission_2_2_coverImage_en.png`, `submission_1_1_coverImage_vi.jpg`), xác thực tên tệp an toàn và chiếu thành `coverUrl` công khai.
+    - Cập nhật đồng bộ trong `integrations/ojs-public-publications/publicPublications/PublicPublicationsController.php` và plugin thực tế tại `C:\xampp\htdocs\ojs\plugins\generic\publicPublications`.
+  - **Tầng dữ liệu an toàn Next.js**:
+    - `src/lib/ojs/publicModel.ts`: bổ sung trường `coverUrl` vào kết quả của `mapIssue` và `mapArticles`.
+    - `src/lib/ojs/multiJournal.ts`: bổ sung hàm bảo mật `safeCoverUrl` kiểm tra nguồn gốc OJS base URL, mẫu đường dẫn `/public/journals/\d+/...`, đuôi tệp hợp lệ, từ chối mọi kỹ thuật path traversal (`..`) hoặc tham số giả mạo.
+    - `src/lib/ojs/publicModel.test.ts`: bổ sung ca kiểm thử bảo mật `safeCoverUrl` (nâng tổng số kiểm thử đơn vị lên 20/20 ĐẠT).
+  - **Hiển thị giao diện người dùng đồng bộ (Responsive UI Covers)**:
+    - Trang chủ (`app/[locale]/PortalContent.tsx`): hiển thị thumbnail ảnh bìa bài báo mới nhất.
+    - Danh mục chuyên san (`app/[locale]/journals/[slug]/page.tsx`): hiển thị ảnh bìa nổi bật của Số hiện tại / số mới nhất và thumbnail cho danh sách bài báo.
+    - Mục lục số báo (`app/[locale]/journals/[slug]/issues/[id]/page.tsx`): hiển thị ảnh bìa số báo kích thước đầy đủ kèm chi tiết phát hành, và thumbnail cho từng bài viết.
+    - Chi tiết bài báo (`app/[locale]/journals/[slug]/articles/[id]/page.tsx`): hiển thị ảnh bìa bài báo trong cột thông tin bên cạnh (aside), tự động co giãn theo tỷ lệ ảnh.
+    - Tìm kiếm liên tạp chí (`app/[locale]/search/page.tsx`): hiển thị thumbnail ảnh bìa trong danh sách kết quả tìm kiếm.
+    - Toàn bộ ảnh dùng `loading="lazy"` chuẩn mực, không gây tràn màn hình 375px.
+- **Kết quả kiểm thử toàn diện**:
+  - `scripts/browser-acceptance.cjs`: **ĐẠT 88/88 nhóm** trên cả 4 khung nhìn 1440/1024/768/375px với bản build production thực tế trên cổng 3101 (0 lỗi).
+  - `npm test`: **ĐẠT 20/20** (100% kiểm thử đơn vị).
+  - `php integrations/ojs-public-publications/tests/visibility.php`: **ĐẠT 29/29** khẳng định.
+  - `npx tsc --noEmit`: **ĐẠT** (0 lỗi TypeScript).
+  - `npm run lint`: **ĐẠT** (0 cảnh báo, 0 lỗi).
+  - `npm run build`: **ĐẠT** (63 trang tĩnh Turbopack chỉ trong 1.6s).
+
+## Dọn dẹp trang và hook cũ, chuẩn hóa trang thông tin và tối ưu hóa build (2026-11-26)
+- **ĐÃ HOÀN TẤT DỌN DẸP & TỐI ƯU**:
+  - Đã xóa mã chết `app/[locale]/HomeContent.tsx` không còn sử dụng.
+  - Chuyển hướng an toàn (Graceful Redirects) cho các tuyến đơn tạp chí cũ để tương thích ngược hoàn toàn và bảo đảm cấu trúc đa tạp chí chuẩn:
+    - `/[locale]/archives` -> `/[locale]/journals` (xóa `ArchivesContent.tsx`).
+    - `/[locale]/current-issue` -> `/[locale]/journals` (xóa `CurrentIssueContent.tsx`).
+    - `/[locale]/issues/[id]` -> tự động tra cứu và chuyển hướng tới `/[locale]/journals/[slug]/issues/[id]` nếu số tồn tại, 404 nếu không (xóa `IssueContent.tsx`).
+    - `/[locale]/articles/[id]` -> tự động tra cứu và chuyển hướng tới `/[locale]/journals/[slug]/articles/[id]` nếu bài tồn tại, 404 nếu không (xóa `ArticleContent.tsx`).
+  - **Tối ưu hóa build vượt bậc**: Loại bỏ các vòng lặp sinh tham số tĩnh giả `generateStaticParams()` (trước đây sinh 400 trang tĩnh cho articles và 100 trang tĩnh cho issues). Số trang tĩnh khi build giảm từ 563 trang xuống còn **63 trang**, thời gian biên dịch chỉ còn **1.7 giây**!
+  - **Chuẩn hóa các trang thông tin**:
+    - `app/[locale]/about/AboutContent.tsx`: Loại bỏ các hook cũ gọi API người dùng nội bộ, trình bày thông tin giới thiệu chính thức về Cổng tạp chí TDU, sứ mệnh xuất bản, tiêu chuẩn COPE, truy cập mở Open Access và cơ quan xuất bản Trường Đại học Thành Đông.
+    - `app/[locale]/editorial-board/EditorialBoardContent.tsx`: Bỏ gọi `useUsers` (vốn bị lỗi 404 do OJS bảo mật thông tin người dùng nội bộ), trình bày cơ cấu Hội đồng chỉ đạo, Ban cố vấn khoa học và hướng dẫn tra cứu ban biên tập chi tiết theo từng chuyên san.
+    - `app/[locale]/contact/ContactContent.tsx`: Trình bày thông tin liên hệ chính thức của Trường Đại học Thành Đông (Số 3 Vũ Công Đán, P. Tứ Minh, TP. Hải Dương), email tòa soạn, thời gian làm việc và biểu mẫu liên hệ trực tuyến.
+- **Kết quả kiểm tra toàn diện**:
+  - `npm test`: ĐẠT 19/19 (100%).
+  - `php integrations/ojs-public-publications/tests/visibility.php`: ĐẠT 29/29 khẳng định.
+  - `npx tsc --noEmit`: ĐẠT (0 lỗi).
+  - `npm run lint`: ĐẠT (0 cảnh báo, 0 lỗi).
+  - `npm run build`: ĐẠT (63 trang tĩnh Turbopack sạch sẽ).
+
+## Làm giàu siêu dữ liệu OAI thực tế thành công trên cả hai tạp chí (2026-11-26)
 - **ĐÃ GIẢI QUYẾT**: Nguyên nhân trước đó OAI trả về 0 bản ghi được làm giàu là do `PublicPublicationsController::readerUrl()` mặc định tạo URL mang mã ngôn ngữ cố định (ví dụ `/tapchi1/vi/article/view/2`), trong khi Dublin Core OAI của OJS 3.5.0.6 (`Dc11SchemaArticleAdapter.php:163`) dùng `urlLocaleForPage: ''` để tạo URL định danh chuẩn hóa không gắn ngôn ngữ (`/tapchi1/article/view/2`). Do cơ chế `mergeOaiMetadata` so khớp chính xác tuyệt đối theo URL định danh, sự lệch tiền tố ngôn ngữ đã khiến phép so khớp không tìm thấy bản ghi.
 - **ĐÃ THỰC THI**: Cập nhật `readerUrl()` trong `PublicPublicationsController` truyền tham số `urlLocaleForPage: ''` theo chuẩn OJS `Dispatcher::url()`.
 - **ĐÃ XÁC MINH TRỰC TIẾP (100% 3/3 bài báo)**:

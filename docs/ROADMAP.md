@@ -1,6 +1,69 @@
 # Lộ trình
 
-## Cập nhật làm giàu siêu dữ liệu OAI thực tế thành công (2026-11-26; mới nhất)
+## Đầu trang Landing (2026-12-10)
+- HOÀN TẤT VÀ ĐƯỢC DUYỆT: điều hướng cỡ chữ lớn hơn, mục Tác giả & Phản biện không còn xổ xuống.
+- ĐẠT: kiểm tra trình duyệt VI/EN ở 1280/1440px, menu di động, TypeScript, ESLint và kiểm thử 20/20.
+
+## Chân trang Landing (2026-12-10)
+- HOÀN TẤT VÀ ĐƯỢC DUYỆT: bố cục logo, thông tin, tiêu đề và liên hệ; email không lấn bản đồ ở màn hình rộng.
+- ĐẠT: kiểm tra trình duyệt responsive, TypeScript, ESLint và kiểm thử 20/20.
+
+## Bài báo mới nhất và sidebar Landing (2026-12-10; mới nhất)
+- HOÀN TẤT: trình bày tối đa hai bài OJS thật; khi chưa có dữ liệu công khai, dùng hai thẻ minh họa có cảnh báo, không giả lập PDF/trích dẫn.
+- HOÀN TẤT: bố trí CTA Gửi bài báo cùng logo trường và logo Khoa Công nghệ thông tin ở sidebar; responsive desktop/mobile.
+- HOÀN TẤT: hoàn thiện sidebar theo Figma; hai thẻ trường/khoa đồng nhất, responsive và không tràn chữ.
+- HOÀN TẤT: xóa gallery bìa demo bị trùng với hai thẻ minh họa trong bài mới nhất.
+- HOÀN TẤT: bỏ riêng khối Danh mục tạp chí khỏi Landing; không thay đổi trang danh mục riêng.
+- ĐẠT: `npm test` 20/20, TypeScript, lint component, browser responsive 1440/1024/768/375px, `git diff --check`, GET `/vi` HTTP 200.
+- Production build chưa chạy.
+
+## Tái bố cục thống kê Landing (2026-12-09; mới nhất)
+- HOÀN TẤT: bỏ thanh tìm kiếm trong content, giữ chức năng tìm kiếm ở header; đặt tiêu đề ngay dưới banner và bố cục thống kê responsive theo Figma.
+- HOÀN TẤT: hiển thị 1000 bài báo Việt Nam, 600 bài báo quốc tế, hạng 100 Việt Nam và 6.969 thế giới về Giáo dục chất lượng theo số liệu người dùng cung cấp; chưa xác minh trực tiếp từ OJS/THE. CTA gửi bài nằm trong sidebar bài mới nhất.
+- HOÀN TẤT: banner nhỏ dùng bản 1600×803 riêng để tránh trùng nguồn hero và giảm tải ảnh.
+- ĐẠT: `npm test` 20/20, TypeScript, lint component và HTTP cục bộ 200.
+- CHỜ: browser bị chặn do thiếu Playwright Chromium; production build chưa chạy lại. Xác minh số liệu bằng nguồn chính thức trước khi trình bày như dữ liệu OJS/THE.
+- CÒN TỒN TẠI: `npm run lint` toàn dự án thất bại ở 15 lỗi và 1 cảnh báo `.cjs` dưới `.github/prompts/`.
+
+## Cập nhật Header theo ảnh tham chiếu (2026-12-09)
+- HOÀN TẤT: header có đúng 5 mục điều hướng, icon tìm kiếm, nút Đăng nhập/Đăng ký dạng UI, chuyển ngôn ngữ và menu mobile.
+- HOÀN TẤT: thay monogram TDU bằng logo chính thức `public/images/logos/logo_truong.png`; kiểm tra ảnh header tải được ở browser.
+- ĐẠT: kiểm tra trình duyệt tại 375/768/1024/1440/1920px; menu mobile có đủ mục, không tràn ngang; lint component, TypeScript và unit tests đều đạt.
+- CHỜ: kích hoạt các nút tài khoản khi có URL OJS hợp lệ.
+
+## Cập nhật Landing page Figma (2026-12-09)
+- HOÀN TẤT: xây dựng bố cục trang chủ VI/EN theo frame “TRANG CHỦ 2”; thay vùng banner 1481×744 bằng ảnh banner đã cung cấp, dùng logo trường và họa tiết quả địa cầu.
+- HOÀN TẤT: thêm bìa demo trong khu vực minh họa có ghi rõ không phải ấn phẩm TDU; không đưa chúng vào danh sách dữ liệu OJS.
+- ĐẠT: unit tests 20/20, TypeScript, lint component và kiểm tra trình duyệt VI 1920/1440/1024/768/375 + EN 375; ảnh tải được và không tràn ngang.
+- HOÀN TẤT: production build trong bản sao cô lập, không ảnh hưởng dev server.
+- CHỜ: live OJS integration khi có journal công khai được cấu hình.
+- CHỜ: sửa lỗi lint toàn dự án ở các script `.cjs` dưới `.github/prompts/`.
+
+## Cập nhật công cụ trích dẫn học thuật tự động và chia sẻ bài báo (2026-11-26)
+- HOÀN TẤT: Xây dựng module trích dẫn học thuật độc lập `src/lib/citation.ts` hỗ trợ 3 chuẩn định dạng quốc tế APA 7th Edition, BibTeX và RIS.
+- HOÀN TẤT: Kiểm thử đơn vị tự động 23/23 ĐẠT với 3 ca kiểm thử định dạng học thuật trong `src/lib/citation.test.ts`.
+- HOÀN TẤT: Thiết kế component tương tác `ArticleActions.tsx` (sao chép trích dẫn, tải tệp `.bib`/`.ris`, sao chép liên kết, chia sẻ qua email, bản quyền CC BY-NC 4.0).
+- HOÀN TẤT: Nghiệm thu Playwright Chromium trên bản dựng thật cổng 3101: 88/88 nhóm ĐẠT (0 lỗi console, 0 lỗi layout) ở cả 4 khung nhìn 1440/1024/768/375px.
+- HOÀN TẤT: Toàn bộ kiểm thử chất lượng: `npm test` 23/23 ĐẠT, PHP visibility 29/29 ĐẠT, TypeScript ĐẠT, lint ĐẠT, build 63 trang tĩnh Turbopack ĐẠT.
+- TIẾP THEO: Kiểm toán khả năng tiếp cận sâu (trình đọc màn hình NVDA/VoiceOver, kiểm thử phím chuyển đổi bàn phím mở rộng), kiểm thử đa trình duyệt (Firefox, WebKit); kiểm thử quyền truy cập PDF nếu OJS cấu hình tệp toàn văn thực tế.
+
+## Cập nhật tích hợp ảnh bìa và xác minh trình duyệt thực tế (2026-11-26)
+- HOÀN TẤT: Trích xuất và chiếu trường `coverUrl` an toàn từ OJS 3.5.0.6 cho cả số báo và bài báo.
+- HOÀN TẤT: Thẩm định bảo mật `safeCoverUrl` chống tấn công path traversal, kiểm tra định dạng hình ảnh và origin hợp lệ.
+- HOÀN TẤT: Hiển thị giao diện ảnh bìa đồng bộ trên Trang chủ, Trang chuyên san, Trang mục lục số báo, Trang bài báo và Trang tìm kiếm.
+- HOÀN TẤT: Kiểm thử đơn vị 20/20 ĐẠT, PHP visibility 29/29 ĐẠT, TypeScript ĐẠT, lint ĐẠT, build 63 trang tĩnh Turbopack ĐẠT.
+- HOÀN TẤT: Nghiệm thu Chromium tự động trên bản dựng sản phẩm thực tế: 88/88 nhóm ĐẠT (0 lỗi) trên cả 4 khung nhìn 1440/1024/768/375px.
+- TIẾP THEO: Kiểm toán khả năng tiếp cận sâu (trình đọc màn hình NVDA/VoiceOver, độ tương phản màu sắc toàn diện), kiểm thử đa trình duyệt (Firefox, WebKit); kiểm thử quyền truy cập PDF nếu OJS cấu hình tệp toàn văn thực tế.
+
+## Cập nhật dọn dẹp mã kế thừa và tối ưu hóa build (2026-11-26)
+- HOÀN TẤT: Xóa mã chết `HomeContent.tsx` và các component thừa `ArchivesContent.tsx`, `CurrentIssueContent.tsx`, `IssueContent.tsx`, `ArticleContent.tsx`.
+- HOÀN TẤT: Cấu hình chuyển hướng an toàn (Graceful Redirects) cho các tuyến cũ: `/archives` và `/current-issue` chuyển hướng về `/journals`; `/articles/[id]` và `/issues/[id]` tự động tra cứu tạp chí sở hữu và chuyển hướng đến các tuyến đa tạp chí chuẩn.
+- HOÀN TẤT: Chuẩn hóa các trang thông tin `about`, `editorial-board`, `contact` loại bỏ các hook gọi API users bị chặn 404, cung cấp đầy đủ thông tin chuẩn của Trường Đại học Thành Đông.
+- HOÀN TẤT: Tối ưu hóa build vượt bậc — giảm từ 563 trang tĩnh xuống **63 trang tĩnh**, thời gian biên dịch Turbopack giảm từ 4.6s xuống **1.7s**.
+- HOÀN TẤT: Kiểm thử đơn vị 19/19 ĐẠT, PHP visibility 29/29 ĐẠT, TypeScript ĐẠT, lint ĐẠT, build ĐẠT.
+- TIẾP THEO: Kiểm toán khả năng tiếp cận sâu (trình đọc màn hình, độ tương phản màu sắc toàn diện), kiểm thử đa trình duyệt (Firefox, WebKit); kiểm thử quyền truy cập PDF/bìa nếu được cấu hình trên OJS.
+
+## Cập nhật làm giàu siêu dữ liệu OAI thực tế thành công (2026-11-26)
 - HOÀN TẤT: Chuẩn hóa `readerUrl()` trong `PublicPublicationsController` dùng `urlLocaleForPage: ''` khớp chính xác với định danh Dublin Core OAI `dc:identifier` của OJS 3.5.0.6.
 - HOÀN TẤT: Xác minh làm giàu siêu dữ liệu OAI thực tế 100% (3/3 bài báo thuộc cả hai tạp chí tapchi1 và tapchi2): tóm tắt `abstract` theo từng ngôn ngữ và từ khóa `subjects` được hợp nhất đầy đủ vào kết quả của cổng thông tin.
 - HOÀN TẤT: Kiểm thử đơn vị 19/19 ĐẠT, PHP visibility 29/29 ĐẠT, TypeScript ĐẠT, lint ĐẠT, build 563 trang tĩnh Turbopack ĐẠT.
