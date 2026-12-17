@@ -1,5 +1,11 @@
 # Nhật ký phát triển
 
+## 2026-12-17 — kiểm thử tổng thể và sửa hồi quy 404
+- Chạy lại toàn bộ unit, typecheck, lint, build, Playwright responsive, PHP visibility, live HTTP entitlement/projection và browser live-view VI/EN.
+- Sửa trang chi tiết bài dùng `notFound()` thay vì redirect sang route nội dung `/not-found`; nhờ đó tài nguyên không hợp lệ/không tồn tại nhận boundary 404 và `noindex` đúng semantics Next.js 16.
+- Củng cố Playwright 404 để kiểm tra UI 404, `noindex` và không lộ trường nội bộ. Điều chỉnh bộ thu console chỉ bỏ qua lỗi tải tài nguyên 404 khi có response 404 tương ứng từ BFF `/api/pdf-access/`; đây là denial fail-closed dự kiến, không che lỗi console khác.
+- Kết quả cuối: unit 43/43, TypeScript, lint, build 72 trang, E2E 44/44, PHP synthetic 38/38 và live entitlement TC-D/TC-E đều đạt. Không commit/push/merge.
+
 ## 2026-12-10 — rà soát tích hợp API công khai vào UI đã hợp nhất
 - Xác minh nhánh thực tế `test/FE/merge-api-ojs`; bảo toàn `release-manifest.json` chưa được theo dõi. Rà soát toàn bộ trang chủ, danh mục/tạp chí/số/bài và tìm kiếm: các trang đã dùng adapter server `multiJournal` và DTO công khai, không gọi OJS trực tiếp từ trình duyệt.
 - Bổ sung metadata động, canonical và JSON-LD `ScholarlyArticle` cho trang bài; chỉ đưa trường thật đang có. Gỡ tuyên bố giấy phép CC BY-NC 4.0 hard-code vì projection v1 không cung cấp giấy phép. Không thêm DOI/ORCID/PDF/galley giả.

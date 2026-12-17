@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { journals, articleDetail } from '@/lib/ojs/multiJournal';
 import { label, id as validId } from '@/lib/ojs/publicModel';
 import { pickLocalizedSubjects, pickLocalizedText } from '@/lib/ojs/localized';
@@ -49,10 +49,10 @@ export async function generateMetadata({ params }: { params: Promise<ArticlePara
 export default async function ArticlePage({ params }: { params: Promise<ArticleParams> }) {
   const { locale, slug, id } = await params;
   const vi = locale === 'vi';
-  if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) redirect(`/${locale}/not-found`);
+  if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) notFound();
   const result = await loadArticle({ locale, slug, id }).then(value => ({ value, failed: false })).catch(() => ({ value: null, failed: true }));
   if (result.failed) return <p role="alert" className="p-8">{vi ? 'Không thể tải bài báo từ OJS. Vui lòng thử lại.' : 'Unable to load the article from OJS. Please try again.'}</p>;
-  if (!result.value) redirect(`/${locale}/not-found`);
+  if (!result.value) notFound();
   const { article, journal, issue } = result.value;
   if (!validId(article.issueId)) notFound();
   const issueId = article.issueId;

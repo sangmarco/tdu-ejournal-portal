@@ -1,5 +1,13 @@
 # Báo cáo kiểm thử
 
+## 2026-12-17 — kiểm thử tổng thể Portal/OJS
+- `npm test` — **PASS**, 43/43; `npx tsc --noEmit` — **PASS**; `npm run lint` — **PASS**; `npm run build` — **PASS**, Next.js 16.4.6/Turbopack sinh 72 trang; `git diff --check` — **PASS** (chỉ có cảnh báo LF/CRLF, không có whitespace error).
+- `npx playwright test` với Portal đang chạy tại `http://localhost:3000` — **PASS**, 44/44 trên Chromium 1440/1024/768/375: trang chủ, journal, issue, article, search, breadcrumb, 404 và bốn hành vi PDF (denied, unavailable, allowed + click-time recheck, stale entitlement). Lần đầu 28/44 do kiểm thử 404 kỳ vọng sai semantics; sau khi dùng `notFound()` và điều chỉnh assertion theo Next.js 16, chạy lại toàn bộ đạt. Một lần chạy trung gian 43/44 phát hiện console 404 hợp lệ từ BFF fail-closed; test nay chỉ loại đúng 404 `/api/pdf-access/`, các console error khác vẫn làm test thất bại.
+- PHP visibility — **PASS**, 38/38 synthetic assertions; kết quả này không phải live authorization claim.
+- Live HTTP read-only — **PASS**: projection issue/list của `tapchi1`, `tapchi2`, `testsub` trả 200; TC-D article 9 trả 404 ở OJS entitlement và Portal BFF; TC-E article 10 trả 200 ở cả hai, contract `public-publications-v2`, `available=true`, viewer là OJS `article/view`, cache `no-store, private`.
+- Live-view Chromium VI/EN — **PASS** cho homepage, search, article TC-E, author-guidelines, submissions và not-found: không tràn ngang; CTA submissions giữ nguyên URL, không liên kết OJS và hiện đúng thông báo phát triển. Lighthouse accessibility/best-practices/SEO lần lượt: homepage 1/1/1; article 0.96/1/1; search 0.93/1/1; submissions 1/1/1; not-found 1/1/1.
+- Giới hạn: chưa kiểm thử Firefox/WebKit hoặc trình đọc màn hình; TC-C private-galley độc lập chưa có bằng chứng; PostgreSQL catalog integration vẫn bị chặn do thiếu DB/schema/driver/transaction environment.
+
 ## 2026-12-10 — tích hợp API công khai với UI đã hợp nhất
 - `npm test` — **PASS**, 23/23; `npm run build` — **PASS**, Next.js 16.4.6/Turbopack, 63 trang; `npx tsc --noEmit` sau build — **PASS**; lint hai file thay đổi — **PASS**; `git diff --check` — **PASS**.
 - Lần `npx tsc --noEmit` đầu — **FAIL** do `.next/types/validator.ts` cũ tham chiếu hai route health/ready không còn trong source; production build tái sinh `.next`, lần chạy lại **PASS**. Đây là artifact cũ, không sửa route.

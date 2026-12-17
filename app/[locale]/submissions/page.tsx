@@ -1,187 +1,143 @@
-import { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Locale, locales, dict } from '@/lib/i18n';
-import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
+import { notFound } from 'next/navigation';
+import { Locale, locales } from '@/lib/i18n';
+import { DevelopmentNoticeButton } from './DevelopmentNoticeButton';
 
 interface SubmissionsPageProps {
   params: Promise<{ locale: Locale }>;
 }
 
-export async function generateStaticParams() {
-  return locales.map((locale) => ({ locale }));
+const content = {
+  vi: {
+    title: 'Nộp bài',
+    description: 'Quy trình gửi và xử lý bản thảo trên hệ thống tạp chí khoa học.',
+    home: 'Trang chủ',
+    heading: 'Quy trình nộp bài',
+    intro: 'Theo dõi năm giai đoạn từ chuẩn bị bản thảo đến xuất bản. Trước khi bắt đầu, tác giả nên đọc hướng dẫn và hoàn thiện đầy đủ hồ sơ.',
+    steps: [
+      { icon: '📝', title: 'Chuẩn bị bản thảo', description: 'Chọn đúng tạp chí, chuyên mục và định dạng bài theo hướng dẫn.' },
+      { icon: '👥', title: 'Khai báo tác giả', description: 'Cung cấp đầy đủ tác giả, cơ quan, email và người liên hệ.' },
+      { icon: '🔍', title: 'Sàng lọc & phản biện', description: 'Tòa soạn kiểm tra hồ sơ và tổ chức phản biện chuyên môn.' },
+      { icon: '✍️', title: 'Chỉnh sửa', description: 'Phản hồi từng nhận xét và nộp bản sửa theo yêu cầu.' },
+      { icon: '📚', title: 'Biên tập & xuất bản', description: 'Hoàn thiện hiệu đính, bản in thử và thông tin xuất bản.' },
+    ],
+    cards: [
+      { title: 'Trước khi gửi', items: ['Bài phù hợp phạm vi tạp chí', 'Chưa xuất bản hoặc gửi đồng thời', 'Tất cả đồng tác giả đã chấp thuận'] },
+      { title: 'Hồ sơ cần chuẩn bị', items: ['Bản thảo đúng mẫu và có thể biên tập', 'Metadata, tóm tắt và từ khóa đầy đủ', 'Bảng, hình và tệp bổ sung rõ ràng'] },
+      { title: 'Liêm chính học thuật', items: ['Khai báo tài trợ và xung đột lợi ích', 'Tuân thủ đạo đức nghiên cứu', 'Trích dẫn và quyền sử dụng hợp lệ'] },
+    ],
+    checklistTitle: 'Kiểm tra nhanh trước khi nộp',
+    checklist: ['Đã đọc hướng dẫn tác giả', 'Đã chuẩn bị bản ẩn danh nếu được yêu cầu', 'Đã kiểm tra thông tin tất cả tác giả', 'Đã đối chiếu trích dẫn và tài liệu tham khảo'],
+    readyTitle: 'Sẵn sàng gửi bản thảo?',
+    readyDescription: 'Bạn có thể xem lại hướng dẫn tác giả hoặc chọn Nộp bài. Chức năng gửi trực tuyến hiện chưa được kích hoạt.',
+    guidelines: 'Hướng dẫn tác giả',
+    submit: 'Nộp bài',
+    development: 'Tính năng đang phát triển',
+  },
+  en: {
+    title: 'Submissions',
+    description: 'The manuscript submission and editorial workflow for the scientific journal system.',
+    home: 'Home',
+    heading: 'Submission process',
+    intro: 'Follow five stages from manuscript preparation to publication. Before starting, authors should read the guidelines and complete all required files and metadata.',
+    steps: [
+      { icon: '📝', title: 'Prepare the manuscript', description: 'Select the correct journal, section, and required format.' },
+      { icon: '👥', title: 'Enter author details', description: 'Provide complete author, affiliation, email, and corresponding-author data.' },
+      { icon: '🔍', title: 'Screening & review', description: 'The editorial office checks the submission and arranges expert review.' },
+      { icon: '✍️', title: 'Revision', description: 'Address every comment and submit the requested revision files.' },
+      { icon: '📚', title: 'Editing & publication', description: 'Complete copyediting, proof review, and publication details.' },
+    ],
+    cards: [
+      { title: 'Before submission', items: ['The article fits the journal scope', 'It is not published or submitted elsewhere', 'Every co-author has approved submission'] },
+      { title: 'Files and metadata', items: ['An editable, correctly formatted manuscript', 'Complete metadata, abstract, and keywords', 'Clearly named tables, figures, and supplements'] },
+      { title: 'Research integrity', items: ['Funding and conflicts are declared', 'Research ethics requirements are met', 'Citations and permissions are valid'] },
+    ],
+    checklistTitle: 'Final pre-submission check',
+    checklist: ['Author guidelines have been reviewed', 'A blinded copy is ready if required', 'All author details have been verified', 'Citations match the reference list'],
+    readyTitle: 'Ready to submit?',
+    readyDescription: 'Review the author guidelines or choose Submit manuscript. Online submission is not enabled yet.',
+    guidelines: 'Author guidelines',
+    submit: 'Submit manuscript',
+    development: 'This feature is under development',
+  },
+} as const;
+
+export function generateStaticParams() {
+  return locales.map(locale => ({ locale }));
 }
 
 export async function generateMetadata({ params }: SubmissionsPageProps): Promise<Metadata> {
   const { locale } = await params;
   if (!locales.includes(locale)) notFound();
-  const t = dict[locale];
-  return {
-    title: t.submissionsTitle,
-    description: t.submissionsDescription,
-  };
-}
-
-const steps = [
-  {
-    number: 1,
-    titleKey: 'step1Title',
-    descKey: 'step1Desc',
-    icon: '📝',
-  },
-  {
-    number: 2,
-    titleKey: 'step2Title',
-    descKey: 'step2Desc',
-    icon: '👥',
-  },
-  {
-    number: 3,
-    titleKey: 'step3Title',
-    descKey: 'step3Desc',
-    icon: '🔍',
-  },
-  {
-    number: 4,
-    titleKey: 'step4Title',
-    descKey: 'step4Desc',
-    icon: '✍️',
-  },
-  {
-    number: 5,
-    titleKey: 'step5Title',
-    descKey: 'step5Desc',
-    icon: '📚',
-  },
-];
-
-function StepCard({ step, locale, index }: { step: typeof steps[0]; locale: Locale; index: number }) {
-  const t = dict[locale];
-  return (
-    <Card className="p-6 relative">
-      <div className="absolute -top-4 left-6 w-12 h-12 rounded-full bg-primary-100 flex items-center justify-center text-2xl">
-        {step.icon}
-      </div>
-      <div className="pt-4">
-        <div className="flex items-center gap-3 mb-3">
-          <span className="text-2xl font-bold text-primary-600">{step.number}</span>
-          <h3 className="text-lg font-semibold text-gray-900">{t[step.titleKey]}</h3>
-        </div>
-        <p className="text-gray-600 ml-10">{t[step.descKey]}</p>
-      </div>
-      {index < steps.length - 1 && (
-        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-8 h-0.5 bg-gray-200 hidden lg:block" />
-      )}
-    </Card>
-  );
-}
-
-function RequirementCard({ title, items }: { title: string; items: string[] }) {
-  return (
-    <Card className="p-6">
-      <h3 className="font-semibold text-gray-900 mb-4">{title}</h3>
-      <ul className="space-y-2">
-        {items.map((item, i) => (
-          <li key={i} className="flex items-start gap-3 text-gray-700">
-            <svg className="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-            </svg>
-            <span>{item}</span>
-          </li>
-        ))}
-      </ul>
-    </Card>
-  );
+  return { title: content[locale].title, description: content[locale].description };
 }
 
 export default async function SubmissionsPage({ params }: SubmissionsPageProps) {
   const { locale } = await params;
   if (!locales.includes(locale)) notFound();
-
-  const t = dict[locale];
+  const page = content[locale];
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <nav className="mb-6" aria-label="Breadcrumb">
-        <ol className="flex items-center gap-2 text-sm text-gray-500">
-          <li>
-            <Link href={`/${locale}`} className="hover:text-primary-600">{t.home}</Link>
-          </li>
-          <li className="text-gray-300">/</li>
-          <li className="text-gray-900 font-medium">{t.submissions}</li>
-        </ol>
-      </nav>
+    <div className="bg-[#FBFBFB] py-8 text-[#45505C] sm:py-10">
+      <div className="mx-auto w-full max-w-[1500px] px-4 sm:px-6 lg:px-10">
+        <nav aria-label={locale === 'vi' ? 'Đường dẫn' : 'Breadcrumb'} className="mb-10 flex items-center gap-2 text-sm">
+          <Link href={`/${locale}`} className="hover:text-[#155EEF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155EEF]">{page.home}</Link>
+          <span aria-hidden="true" className="text-[#B7C0CC]">/</span>
+          <span aria-current="page" className="font-medium text-[#1D2939]">{page.title}</span>
+        </nav>
 
-      <header className="mb-12 text-center max-w-3xl mx-auto">
-        <h1 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">{t.submissionsTitle}</h1>
-        <p className="text-lg text-gray-600">{t.submissionsDescription}</p>
-      </header>
+        <header className="mx-auto max-w-3xl text-center">
+          <h1 className="text-3xl font-bold text-[#1B6392] sm:text-4xl">{page.heading}</h1>
+          <p className="mt-4 text-base leading-7 text-[#667085] sm:text-lg">{page.intro}</p>
+        </header>
 
-      {/* Submission Process Steps */}
-      <section className="mb-16">
-        <h2 className="text-2xl font-bold text-gray-900 text-center mb-8">{t.submissionProcess}</h2>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-5 relative">
-          {steps.map((step, index) => (
-            <StepCard key={step.number} step={step} locale={locale} index={index} />
+        <ol className="mt-12 grid gap-7 md:grid-cols-2 lg:grid-cols-5">
+          {page.steps.map((step, index) => (
+            <li key={step.title} className="relative min-w-0 rounded-xl border border-[#E4E7EC] bg-white px-5 pb-6 pt-9 shadow-sm">
+              <div aria-hidden="true" className="absolute -top-5 left-6 flex size-12 items-center justify-center rounded-full bg-[#E3EEFF] text-2xl">{step.icon}</div>
+              <p className="text-2xl font-bold text-[#155EEF]">{index + 1}</p>
+              <h2 className="mt-2 text-lg font-bold text-[#1D2939]">{step.title}</h2>
+              <p className="mt-2 text-sm leading-6 text-[#667085]">{step.description}</p>
+              {index < page.steps.length - 1 && <span aria-hidden="true" className="absolute -right-7 top-1/2 hidden h-px w-7 bg-[#D0D5DD] lg:block" />}
+            </li>
           ))}
-        </div>
-      </section>
+        </ol>
 
-      {/* Requirements */}
-      <section className="mb-16">
-        <h2 className="text-2xl font-bold text-gray-900 text-center mb-8">{t.submissionRequirements}</h2>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 max-w-5xl mx-auto">
-          <RequirementCard
-            title={t.beforeSubmitting}
-            items={t.beforeSubmittingItems ?? []}
-          />
-          <RequirementCard
-            title={t.manuscriptRequirements}
-            items={t.manuscriptRequirementsItems ?? []}
-          />
-          <RequirementCard
-            title={t.ethicalRequirements}
-            items={t.ethicalRequirementsItems ?? []}
-          />
-        </div>
-      </section>
+        <section aria-label={locale === 'vi' ? 'Yêu cầu nộp bài' : 'Submission requirements'} className="mx-auto mt-16 grid max-w-6xl gap-6 md:grid-cols-3">
+          {page.cards.map(card => (
+            <article key={card.title} className="rounded-xl border border-[#E4E7EC] bg-white p-6 shadow-sm">
+              <h2 className="text-lg font-bold text-[#1B6392]">{card.title}</h2>
+              <ul className="mt-4 space-y-3">
+                {card.items.map(item => <li key={item} className="flex gap-3 text-sm leading-6"><span aria-hidden="true" className="font-bold text-[#12B76A]">✓</span><span>{item}</span></li>)}
+              </ul>
+            </article>
+          ))}
+        </section>
 
-      {/* Submission Checklist */}
-      <section className="mb-16">
-        <h2 className="text-2xl font-bold text-gray-900 text-center mb-8">{t.submissionChecklist}</h2>
-        <Card className="max-w-3xl mx-auto p-6">
-          <ul className="space-y-3">
-            {t.checklistItems?.map((item: string, i: number) => (
-              <li key={i} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-                <input
-                  type="checkbox"
-                  className="w-5 h-5 text-primary-600 border-gray-300 rounded focus:ring-primary-500 mt-0.5"
-                />
-                <label className="text-gray-700 cursor-pointer flex-1">{item}</label>
+        <section className="mx-auto mt-12 max-w-4xl rounded-xl border border-[#E4E7EC] bg-white p-6 shadow-sm sm:p-8">
+          <h2 className="text-center text-2xl font-bold text-[#1B6392]">{page.checklistTitle}</h2>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+            {page.checklist.map(item => (
+              <li key={item} className="flex items-start gap-3 rounded-lg bg-[#F8FAFC] p-4 text-sm leading-6">
+                <span aria-hidden="true" className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border border-[#98A2B3] bg-white text-xs text-[#155EEF]">✓</span>
+                <span>{item}</span>
               </li>
             ))}
           </ul>
-        </Card>
-      </section>
+        </section>
 
-      {/* CTA */}
-      <section className="text-center">
-        <h2 className="text-2xl font-bold text-gray-900 mb-4">{t.readyToSubmit}</h2>
-        <p className="text-gray-600 mb-6 max-w-xl mx-auto">{t.readyToSubmitDesc}</p>
-        <div className="flex flex-wrap gap-4 justify-center">
-          <Link href={`/${locale}/author-guidelines`}>
-            <Button variant="outline" size="lg">
-              {t.authorGuidelines}
-            </Button>
-          </Link>
-          <Link href="https://localhost/ojs/index.php/journal/user/register" target="_blank" rel="noopener noreferrer">
-            <Button size="lg">
-              {t.registerSubmit}
-            </Button>
-          </Link>
-        </div>
-      </section>
+        <section className="mx-auto mt-14 max-w-3xl text-center">
+          <h2 className="text-2xl font-bold text-[#1D2939]">{page.readyTitle}</h2>
+          <p className="mx-auto mt-3 max-w-2xl leading-7 text-[#667085]">{page.readyDescription}</p>
+          <div className="mt-7 flex flex-wrap items-start justify-center gap-4">
+            <Link href={`/${locale}/author-guidelines`} className="inline-flex min-h-12 items-center justify-center rounded-md border border-[#98A2B3] bg-white px-6 font-semibold text-[#344054] hover:border-[#155EEF] hover:text-[#155EEF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155EEF]">
+              {page.guidelines}
+            </Link>
+            <DevelopmentNoticeButton label={page.submit} message={page.development} />
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

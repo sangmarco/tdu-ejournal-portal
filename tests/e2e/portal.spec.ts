@@ -4,19 +4,32 @@ const allowedJournals = new Set(['tapchi1', 'tapchi2']);
 
 async function expectHealthyPage(page: Page, path: string) {
   const errors: string[] = [];
+  let expectedPdfDenials = 0;
   const onConsole = (message: { type(): string; text(): string }) => {
     if (message.type() === 'error') errors.push(`console: ${message.text()}`);
   };
   const onPageError = (error: Error) => errors.push(`page: ${error.message}`);
+  const onResponse = (response: { status(): number; url(): string }) => {
+    if (response.status() === 404 && new URL(response.url()).pathname.startsWith('/api/pdf-access/')) expectedPdfDenials += 1;
+  };
   page.on('console', onConsole);
   page.on('pageerror', onPageError);
+  page.on('response', onResponse);
   const response = await page.goto(path, { waitUntil: 'domcontentloaded' });
   expect(response?.status(), path).toBe(200);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `${path} has horizontal overflow`).toBe(true);
   await page.waitForTimeout(100);
-  expect(errors, `${path} emitted browser errors`).toEqual([]);
+  const unexpectedErrors = errors.filter((error) => {
+    if (expectedPdfDenials > 0 && error === 'console: Failed to load resource: the server responded with a status of 404 (Not Found)') {
+      expectedPdfDenials -= 1;
+      return false;
+    }
+    return true;
+  });
+  expect(unexpectedErrors, `${path} emitted browser errors`).toEqual([]);
   page.off('console', onConsole);
   page.off('pageerror', onPageError);
+  page.off('response', onResponse);
 }
 
 async function liveRoutes(page: Page, locale: 'vi' | 'en') {
@@ -92,7 +105,10 @@ test.describe('read-only public portal', () => {
     test(`404: ${path}`, async ({ page }) => {
       const response = await page.goto(path);
       // Next may stream the not-found boundary after committing a 200 response.
-      if (response?.status() !== 404) await expect(page.getByRole('heading', { name: '404', exact: true })).toBeVisible();
+      if (response?.status() !== 404) {
+        await expect(page.getByRole('heading', { name: '404', exact: true })).toBeVisible();
+      }
+      await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
       await expect(page.locator('body')).not.toContainText(/currentPublicationId|submissionId|workflow/i);
     });
   }

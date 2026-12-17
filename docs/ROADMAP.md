@@ -1,5 +1,11 @@
 # Lộ trình
 
+## Trạng thái nghiệm thu tổng thể (2026-12-17)
+- ĐẠT: unit 43/43, TypeScript, full lint, production build 72 trang, Playwright Chromium 44/44 trên 1440/1024/768/375 và PHP visibility synthetic 38/38.
+- ĐẠT: live projection và quyền PDF fail-closed với TC-D negative/TC-E positive; article 404 dùng Next.js `notFound()`, có `noindex` và không lộ dữ liệu workflow.
+- ĐẠT: live-view VI/EN cho các luồng chính và hai trang author/submissions; CTA submissions chỉ hiện thông báo đang phát triển.
+- TIẾP THEO: Firefox/WebKit, NVDA/VoiceOver, TC-C nếu OJS có private-galley mode độc lập; hoàn thiện PostgreSQL catalog khi có DB/schema/driver/transaction environment.
+
 ## Tích hợp API/UI trên nhánh merge (2026-12-10)
 - HOÀN TẤT: đối chiếu các route portal, journal, issue, article, search với adapter projection/OAI server-side; giữ nguyên thiết kế đã hợp nhất.
 - HOÀN TẤT: metadata/canonical/JSON-LD bài báo từ dữ liệu công khai; gỡ giấy phép hard-code chưa có bằng chứng. Không phát DOI/ORCID/PDF/galley khi P2 v1 chưa cung cấp.

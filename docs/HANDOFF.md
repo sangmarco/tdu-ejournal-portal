@@ -1,5 +1,11 @@
 # Bắt đầu tại đây — bàn giao cho phiên tiếp theo
 
+## Kiểm thử tổng thể mới nhất (2026-12-17)
+- Nhánh `test/FE/merge-api-ojs`; chưa commit/push. Unit 43/43, TypeScript, full lint, production build 72 trang, Playwright Chromium 44/44 tại 1440/1024/768/375 và PHP visibility synthetic 38/38 đều đạt.
+- Live OJS/Portal entitlement đạt: TC-D `testsub` article 9 fail-closed 404; TC-E article 10 trả projection v2/available và Portal BFF 200, viewer OJS hợp lệ, no-store/private.
+- Sửa hồi quy article 404: dùng `notFound()` thay redirect nội dung; kiểm thử xác nhận invalid ID, zero, ID không tồn tại và journal ngoài allowlist có UI 404, `noindex`, không lộ trường nội bộ.
+- Browser VI/EN cho homepage, search, article, author-guidelines, submissions và 404 không tràn ngang. Nút submissions chỉ báo tính năng đang phát triển, không chuyển URL/không liên kết OJS. Xem `docs/TEST_REPORT.md` để biết lệnh, điểm Lighthouse và giới hạn còn lại.
+
 ## Tích hợp API công khai vào UI đã hợp nhất (2026-12-10)
 - Nhánh thực tế: `test/FE/merge-api-ojs`. Trang chủ, danh mục/tạp chí/số/bài và tìm kiếm đã được đối chiếu với `multiJournal` + projection `public-publications-v1`/OAI; dữ liệu được tải server-side, có trạng thái rỗng/lỗi và cô lập lỗi tổng hợp.
 - Trang bài nay có metadata động, canonical nội bộ và JSON-LD `ScholarlyArticle` từ trường công khai thực. Đã gỡ tuyên bố CC BY-NC 4.0 hard-code vì API hiện không trả giấy phép. Không hiển thị DOI/ORCID/PDF/galley khi contract chưa cung cấp.
