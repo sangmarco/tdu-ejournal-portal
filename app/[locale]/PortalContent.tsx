@@ -281,8 +281,8 @@ function LanguageArticleSection({
 
   return (
     <section aria-labelledby={headingId} className="mt-12">
-      <div className="mb-5 flex items-center gap-3 sm:gap-5">
-        <h2 id={headingId} className="shrink-0 text-xl font-semibold uppercase tracking-tight text-[#172B3B] sm:text-2xl">
+      <div className="mb-5 flex flex-wrap items-center gap-3 sm:flex-nowrap sm:gap-5">
+        <h2 id={headingId} className="min-w-0 flex-1 text-xl font-semibold uppercase tracking-tight text-[#172B3B] sm:shrink-0 sm:flex-none sm:text-2xl">
           {title}
         </h2>
         <span aria-hidden="true" className="hidden h-px min-w-5 flex-1 bg-[#9B9B9B] sm:block" />
@@ -396,13 +396,13 @@ export default async function PortalContent({ locale }: { locale: string }) {
     <div className="bg-[#FBFBFB] text-[#172B3B]">
       <div className="w-full overflow-hidden bg-[#E2E2E2]">
         <Image
-          src="/images/banners/banner-small.jpg"
+          src="/images/banners/Banner.svg"
           alt={vi ? 'Banner Tạp chí khoa học Đại học Thành Đông' : 'Thanh Dong University Scientific Journal banner'}
-          width={1600}
-          height={803}
+          width={1350}
+          height={491}
           sizes="100vw"
           loading="eager"
-          className="block h-[clamp(220px,36vw,620px)] w-full object-cover object-[center_40%]"
+          className="block h-auto w-full"
         />
       </div>
 

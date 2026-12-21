@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "commit": "0f96c0757fb25e517fac01bc9b4ee3a422e534e0",
+  "dirty": true,
+  "lockfileSha256": "34d1b0a8fa88cd75384acae0ad572b1eba9f9368e1868a7415c282d51899b8a4",
+  "node": "v24.22.1",
+  "next": "16.4.6",
+  "buildId": "7I8ZkdgRoI398ZHtWoo-F",
+  "createdAt": "2026-12-07T14:01:02.063Z",
+  "deploymentApproved": false
+}

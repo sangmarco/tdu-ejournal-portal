@@ -1,5 +1,17 @@
 # Bắt đầu tại đây — bàn giao cho phiên tiếp theo
 
+## Kiểm thử tổng thể mới nhất (2026-12-17)
+- Nhánh `test/FE/merge-api-ojs`; chưa commit/push. Unit 43/43, TypeScript, full lint, production build 72 trang, Playwright Chromium 44/44 tại 1440/1024/768/375 và PHP visibility synthetic 38/38 đều đạt.
+- Live OJS/Portal entitlement đạt: TC-D `testsub` article 9 fail-closed 404; TC-E article 10 trả projection v2/available và Portal BFF 200, viewer OJS hợp lệ, no-store/private.
+- Sửa hồi quy article 404: dùng `notFound()` thay redirect nội dung; kiểm thử xác nhận invalid ID, zero, ID không tồn tại và journal ngoài allowlist có UI 404, `noindex`, không lộ trường nội bộ.
+- Browser VI/EN cho homepage, search, article, author-guidelines, submissions và 404 không tràn ngang. Nút submissions chỉ báo tính năng đang phát triển, không chuyển URL/không liên kết OJS. Xem `docs/TEST_REPORT.md` để biết lệnh, điểm Lighthouse và giới hạn còn lại.
+
+## Tích hợp API công khai vào UI đã hợp nhất (2026-12-10)
+- Nhánh thực tế: `test/FE/merge-api-ojs`. Trang chủ, danh mục/tạp chí/số/bài và tìm kiếm đã được đối chiếu với `multiJournal` + projection `public-publications-v1`/OAI; dữ liệu được tải server-side, có trạng thái rỗng/lỗi và cô lập lỗi tổng hợp.
+- Trang bài nay có metadata động, canonical nội bộ và JSON-LD `ScholarlyArticle` từ trường công khai thực. Đã gỡ tuyên bố CC BY-NC 4.0 hard-code vì API hiện không trả giấy phép. Không hiển thị DOI/ORCID/PDF/galley khi contract chưa cung cấp.
+- Kiểm tra: unit 23/23, TypeScript, lint file thay đổi, build 63 trang, diff-check đạt. Lint toàn repo còn lỗi có sẵn trong `.github/prompts/**`; live/browser/PHP chưa chạy. Không sửa OJS/env, không commit/push/merge. Giữ `release-manifest.json` untracked của người dùng.
+- Năm tài liệu P2/operations/UI được yêu cầu nhưng không có trong repository; xem DEVELOPMENT_LOG/TEST_REPORT cho phạm vi rà soát và kết quả chính xác.
+
 ## Đầu trang Landing (2026-12-10; đã được người dùng duyệt)
 - Chữ điều hướng được tăng cỡ; mục Tác giả & Phản biện dẫn thẳng tới hướng dẫn tác giả, không còn menu xổ xuống.
 - Kiểm tra kiểu, ESLint, kiểm thử 20/20 và trình duyệt VI/EN ở 1280/1440px cùng menu di động đạt; không tràn ngang.
@@ -196,3 +208,38 @@
 
 ## Quy trình bàn giao
 Cập nhật DEVELOPMENT_LOG, TEST_REPORT, ROADMAP và các quyết định mỗi giai đoạn. Không lưu dữ liệu phản hồi/XML đặc quyền thô hoặc tài liệu riêng trong kho mã. Không bao giờ commit .env.local.
+
+## 2026-12-14 � Phase 1 PDF/galley
+- �� tri?n khai endpoint plugin ki?m tra quy?n anonymous fail-closed v� BFF no-store; ch? URL viewer OJS `article/view`, kh�ng proxy/t?p th�. Live 3 probe d?u 404 n�n UI kh�ng l? n�t; kh�ng s?a d? li?u/quy?n OJS.
+- Backup tri?n khai: `C:\Users\Admin\AppData\Local\Temp\opencode\publicPublications-20261214-114410`; rollback b?ng c�ch ch�p l?i hai t?p plugin t? backup. Hash ngu?n v� deployed tr�ng nhau.
+- Raw `<p>` trong ?nh l� v?n d? render/sanitize HTML ph�a theme OJS ri�ng; Phase 1 kh�ng s?a theme.
+
+## 2026-12-14 � C?ng Playwright Phase 1 PDF ho�n t?t
+- B?n build production ch?y c� l?p t?i c?ng 3117; `npx playwright test` cu?i c�ng PASS 8/8 trong 17,6 gi�y tr�n desktop Chromium VI v� Chromium viewport 375px EN.
+- Bao ph?: fixture live t? nhi�n kh�ng entitlement kh�ng hi?n PDF; BFF 404 fail-closed; discovery synthetic allowed + click t�i ki?m tra m? OJS viewer; entitlement stale hi?n th? th�ng b�o VI/EN v� link landing. Kh�ng ghi OJS.
+- L?n ch?y d?u ph�t hi?n c?u h�nh mobile d�ng WebKit chua c�i v� test d?m request kh�ng ?n d?nh; chuy?n mobile project sang Chromium 375px v� d?ng b? stale theo click. L?n ch?y th? hai ph�t hi?n OJS canonical redirect th�m locale v� locator alert tr�ng Next announcer; assertions du?c gi?i h?n d�ng h�nh vi. K?t qu? cu?i PASS.
+## 2026-12-10 � t�ch h?p backend hardening v� deploy projection
+- �� ch?n l?c DTO/parser/tests/metadata/schema/controller t? `feature/backend-hardening`, kh�ng merge to�n nh�nh v� kh�ng ghi d� Landing/team UI. S?a tuong th�ch OJS c�i th?c: d�ng `getData('keywords')`; structured authors d? r?ng khi API publication c�i d?t kh�ng cung c?p entity c�ng khai, tr�nh truy v?n d? li?u t�c gi? ri�ng.
+- Deploy duy nh?t `PublicPublicationsController.php`; backup ngo�i repo: `C:\Users\Admin\AppData\Local\Temp\opencode\publicPublications-20261210-162115`. SHA-256 tru?c: `8A27F95AAF9D058023C20748F0A61CD2562708E7C6291ACE983DABBADB9C29F7`; sau/source: `58E85BC5B2BA23931D51EBC3CAA5353AE07FC933C0E98B6B8CCB3C31EA20E82D`.
+- Live anonymous: list/detail tapchi1 (1 s?/2 b�i), tapchi2 (1 s?/1 b�i), malformed 404, pagination 400, c�ch ly ch�o 404, OAI Identify 302 locale redirect: �?T. Kh�ng d?i DB/env/publication/access.
+- UI d�ng metadata optional th?t; canonical/citation URL l� Portal; JSON-LD ch? t?o Person t? structured authors, kh�ng bi?n chu?i gh�p th�nh m?t Person; kh�ng th�m PDF/galley.
+- Ki?m tra: npm test 38/38, PHP 29/29 + syntax, tsc, targeted lint, build 63 trang, diff-check �?T. Full lint c�n FAIL do 15 l?i require v� 1 warning c� s?n trong `.github/prompts/**`. Browser responsive chua ch?y v� chua x�c nh?n browser runner trong lu?t n�y; hu?ng d?n tr?c ti?p t?i `docs/UI_LIVE_TEST_GUIDE.md`.
+
+## 2026-12-14 � s�u h?ng m?c theo r� so�t ?nh
+- HO�N T?T (1): t�m t?t OJS du?c chuy?n HTML sang van b?n thu?n cho UI, metadata v� JSON-LD; lo?i n?i dung script/style/template, gi?i m� entity v� gi?i h?n d? d�i metadata. C� ki?m th? XSS/th?/entity.
+- HO�N T?T (2): tr�ch d?n d�ng `journal.name` t? registry c�ng khai d� c?u h�nh, kh�ng d�ng technical path v� kh�ng t? d?t t�n.
+- HO�N T?T (3): canonical, Open Graph, JSON-LD v� URL tr�ch d?n d�ng URL Portal tuy?t d?i t? `NEXT_PUBLIC_SITE_URL`; localhost ch? fallback development, production thi?u c?u h�nh s? fail r� r�ng; layout d�ng `metadataBase` theo hu?ng d?n Next 16.4.6.
+- �� X�C MINH (4): ti�u d?/t�c gi? hi?n t?i d?n t? projection/OAI OJS th? nghi?m; kh�ng s?a d? li?u xu?t b?n. M?i thay d?i n?i dung ph?i th?c hi?n t?i OJS.
+- HO�N T?T (5): DOI/license/ORCID ch? hi?n khi gi� tr? ngu?n qua ki?m tra h?p l?; ki?m th? optional/invalid hi?n c� d?t.
+- HO�N T?T (6): n�t ch? m? landing OJS, kh�ng t?o PDF/galley; UI n�i r� t?p to�n van ch? xu?t hi?n khi quy?n truy c?p cho ph�p.
+- Ki?m tra: `npm test` �?T 37/37; `npx tsc --noEmit` �?T; targeted ESLint �?T; `npm run build` �?T 63 trang; live probe ch? d?c �?T 12/12. `npm run lint` to�n repo FAIL do 15 l?i require + 1 warning c� s?n trong `.github/prompts/**`. PHP BLOCKED do `php` kh�ng c� trong PATH. Browser BLOCKED do package `playwright` kh�ng du?c c�i. Kh�ng d?i DB/env c?c b?/publication/access, kh�ng commit/push/merge/deploy.
+
+## 2026-12-14 — reusable Playwright acceptance
+- Added `playwright.config.ts`, `scripts/playwright-server.cjs`, and `tests/e2e/portal.spec.ts`; scripts are in package.json. Default run owns free port 3101 and production build, while `PLAYWRIGHT_BASE_URL` explicitly reuses an existing server.
+- Final results: unit 37/37 PASS; Playwright 28/28 PASS with Playwright 1.57.0 / Chromium 143.0.7499.4 at 1440/1024/768/375. Fixed EN homepage 375px overflow in PortalContent. No commit/push/deploy or OJS/DB/env/publication/access changes.
+
+## 2026-12-14 — final conflict-resolution verification
+- Removed all genuine committed conflict markers and retained both the latest article UI and Phase 1 metadata/PDF/Playwright behavior.
+- Final result: unit 43/43, targeted and full lint, TypeScript, 63-page production build, and isolated Playwright 44/44 PASS at 1440/1024/768/375. PDF entitlement scenarios account for 16/16 browser passes.
+- Restored journal/issue breadcrumb navigation, tested citation disclosure before its tabs, and added localized accessible names to copy-link/email actions. Generated Playwright output is excluded from ESLint consistently with `.gitignore`.
+- No OJS/DB/environment/publication/access changes and no commit/push/merge.
