@@ -17,7 +17,6 @@ export function Header({ locale }: { locale: string }) {
   const links = [
     { href: `/${locale}`, label: vi ? 'Trang chủ' : 'Home' },
     { href: `/${locale}/about`, label: vi ? 'Giới thiệu' : 'About' },
-    { href: `/${locale}/current-issue`, label: vi ? 'Số mới nhất' : 'Latest issue' },
     { href: `/${locale}/archives`, label: vi ? 'Các số đã xuất bản' : 'Published issues' },
     { href: `/${locale}/templates`, label: vi ? 'Biểu mẫu' : 'Templates' },
     {
@@ -28,11 +27,20 @@ export function Header({ locale }: { locale: string }) {
       ],
     },
   ];
-  const isActive = (href: string) => (href === `/${locale}` ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
+  const normalize = (path: string) => (path.replace(/\/+$/, '') || '/');
+  const currentPath = normalize(pathname);
+  const isActive = (href: string) => {
+    const target = normalize(href);
+    if (target === `/${locale}`) return currentPath === target;
+    if (target === `/${locale}/archives`) {
+      return currentPath === target || currentPath.startsWith(`/${locale}/journals`);
+    }
+    return currentPath === target || currentPath.startsWith(`${target}/`);
+  };
 
   const desktopLinks = links.map(link => {
     const active = isActive(link.href);
-    const baseClass = `whitespace-nowrap rounded-lg border border-transparent px-1 py-2 text-[15px] 2xl:text-base transition-colors hover:bg-slate-50 hover:text-[#205778] ${active ? 'font-bold text-[#205778]' : 'font-semibold text-slate-600'}`;
+    const baseClass = `whitespace-nowrap rounded-lg border px-2 py-2 text-[15px] 2xl:text-base transition-colors hover:bg-slate-50 hover:font-bold hover:text-[#205778] ${active ? 'border-slate-200 bg-slate-100 font-bold text-[#205778]' : 'border-transparent font-semibold text-slate-600'}`;
 
     if (link.children?.length) {
       return (
@@ -45,8 +53,8 @@ export function Header({ locale }: { locale: string }) {
           >
             {link.label}
           </Link>
-          <div className="invisible absolute left-0 top-full z-50 min-w-[220px] pt-2 opacity-0 transition-all group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-            <div role="menu" aria-label={link.label} className="rounded-lg border border-[#E2E2E2] bg-white p-1.5 shadow-lg">
+          <div className="invisible absolute left-0 top-full z-50 min-w-[220px] pt-3 opacity-0 transition-all group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+            <div role="menu" aria-label={link.label} className="bg-slate-100 py-1 shadow-lg">
               {link.children.map(child => {
                 const childActive = isActive(child.href);
                 return (
@@ -55,7 +63,7 @@ export function Header({ locale }: { locale: string }) {
                     href={child.href}
                     role="menuitem"
                     aria-current={childActive ? 'page' : undefined}
-                    className={`block rounded-md px-3 py-2 text-sm transition-colors hover:bg-slate-50 hover:text-[#205778] ${childActive ? 'font-semibold text-[#205778]' : 'font-medium text-slate-700'}`}
+                    className={`block whitespace-nowrap px-2 py-2 text-[15px] transition-colors hover:bg-slate-200 hover:font-bold hover:text-[#205778] 2xl:text-base ${childActive ? 'font-bold text-[#205778]' : 'font-semibold text-slate-600'}`}
                   >
                     {child.label}
                   </Link>
@@ -102,7 +110,7 @@ export function Header({ locale }: { locale: string }) {
                   href={child.href}
                   onClick={() => setOpenPath(null)}
                   aria-current={childActive ? 'page' : undefined}
-                  className={`block rounded-md px-3 py-2 text-sm transition-colors hover:bg-slate-50 hover:text-[#205778] ${childActive ? 'font-semibold text-[#205778]' : 'font-medium text-slate-600'}`}
+                  className={`block rounded-md px-3 py-2 text-sm transition-colors hover:bg-slate-50 hover:text-[#205778] ${childActive ? 'font-bold text-[#205778]' : 'font-semibold text-slate-600'}`}
                 >
                   {child.label}
                 </Link>
