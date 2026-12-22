@@ -1,7 +1,7 @@
 // React Hooks for OJS Data Fetching
-'use client';
+"use client";
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from "react";
 import type {
   OJSJournal,
   OJSIssue,
@@ -9,7 +9,7 @@ import type {
   OJSSection,
   OJSCategory,
   OJSSearchParams,
-} from '@/lib/ojs';
+} from "@/lib/ojs";
 import {
   getJournal,
   getIssues,
@@ -23,7 +23,7 @@ import {
   getUsers,
   searchArticles,
   getSupportedLocales,
-} from '@/lib/ojs';
+} from "@/lib/ojs";
 
 // Keep loading derived from the request identity so effects only publish async results.
 function useRequest<T>(request: () => Promise<T>, enabled = true) {
@@ -39,20 +39,28 @@ function useRequest<T>(request: () => Promise<T>, enabled = true) {
     if (!enabled) return;
     let active = true;
     request().then(
-      data => {
+      (data) => {
         if (active) setResult({ request, revision, data, error: null });
       },
-      error => {
-        if (active) setResult({ request, revision, data: null, error: error instanceof Error ? error : new Error(String(error)) });
+      (error) => {
+        if (active)
+          setResult({
+            request,
+            revision,
+            data: null,
+            error: error instanceof Error ? error : new Error(String(error)),
+          });
       },
     );
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [request, revision, enabled]);
 
-  const refetch = useCallback(() => setRevision(value => value + 1), []);
+  const refetch = useCallback(() => setRevision((value) => value + 1), []);
   const current = result?.request === request && result.revision === revision;
   return {
-    data: enabled ? result?.data ?? null : null,
+    data: enabled ? (result?.data ?? null) : null,
     loading: enabled && !current,
     error: current ? result.error : null,
     refetch,
@@ -69,7 +77,7 @@ export function useJournal() {
   useEffect(() => {
     let mounted = true;
     getJournal()
-      .then(data => {
+      .then((data) => {
         if (mounted) setJournal(data);
       })
       .catch((err: Error) => {
@@ -78,7 +86,9 @@ export function useJournal() {
       .finally(() => {
         if (mounted) setLoading(false);
       });
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   return { journal, loading, error, refetch: getJournal };
@@ -86,7 +96,7 @@ export function useJournal() {
 
 export function useSupportedLocales() {
   const { journal } = useJournal();
-  return journal ? getSupportedLocales(journal) : ['vi', 'en'];
+  return journal ? getSupportedLocales(journal) : ["vi", "en"];
 }
 
 // ==================== Issues Hooks ====================
@@ -105,7 +115,7 @@ export function useCurrentIssue() {
   useEffect(() => {
     let mounted = true;
     getCurrentIssue()
-      .then(data => {
+      .then((data) => {
         if (mounted) setIssue(data);
       })
       .catch((err: Error) => {
@@ -114,7 +124,9 @@ export function useCurrentIssue() {
       .finally(() => {
         if (mounted) setLoading(false);
       });
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   return { issue, loading, error };
@@ -129,7 +141,7 @@ export function useIssue(issueId: number) {
     if (!issueId) return;
     let mounted = true;
     getIssue(issueId)
-      .then(data => {
+      .then((data) => {
         if (mounted) setIssue(data);
       })
       .catch((err: Error) => {
@@ -138,14 +150,19 @@ export function useIssue(issueId: number) {
       .finally(() => {
         if (mounted) setLoading(false);
       });
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, [issueId]);
 
   return { issue, loading, error };
 }
 
 export function useIssueArticles(issueId: number, params?: OJSSearchParams) {
-  const request = useCallback(() => getIssueArticles(issueId, params), [issueId, params]);
+  const request = useCallback(
+    () => getIssueArticles(issueId, params),
+    [issueId, params],
+  );
   const { data: articles, ...state } = useRequest(request, Boolean(issueId));
   return { articles, ...state };
 }
@@ -167,7 +184,7 @@ export function useArticle(articleId: number) {
     if (!articleId) return;
     let mounted = true;
     getArticle(articleId)
-      .then(data => {
+      .then((data) => {
         if (mounted) setArticle(data);
       })
       .catch((err: Error) => {
@@ -176,15 +193,24 @@ export function useArticle(articleId: number) {
       .finally(() => {
         if (mounted) setLoading(false);
       });
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, [articleId]);
 
   return { article, loading, error };
 }
 
 export function useArticleSearch(query: string, params?: OJSSearchParams) {
-  const request = useCallback(() => searchArticles(query, params), [query, params]);
-  const { data: articles, loading, error } = useRequest(request, Boolean(query.trim()));
+  const request = useCallback(
+    () => searchArticles(query, params),
+    [query, params],
+  );
+  const {
+    data: articles,
+    loading,
+    error,
+  } = useRequest(request, Boolean(query.trim()));
   return { articles, loading, error };
 }
 
@@ -198,7 +224,7 @@ export function useSections() {
   useEffect(() => {
     let mounted = true;
     getSections()
-      .then(data => {
+      .then((data) => {
         if (mounted) setSections(data);
       })
       .catch((err: Error) => {
@@ -207,7 +233,9 @@ export function useSections() {
       .finally(() => {
         if (mounted) setLoading(false);
       });
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   return { sections, loading, error };
@@ -221,7 +249,7 @@ export function useCategories() {
   useEffect(() => {
     let mounted = true;
     getCategories()
-      .then(data => {
+      .then((data) => {
         if (mounted) setCategories(data);
       })
       .catch((err: Error) => {
@@ -230,7 +258,9 @@ export function useCategories() {
       .finally(() => {
         if (mounted) setLoading(false);
       });
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   return { categories, loading, error };
