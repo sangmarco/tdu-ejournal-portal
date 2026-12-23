@@ -15,10 +15,12 @@ export default function NotFoundContent({
   return (
     <div className="container mx-auto max-w-3xl px-4 py-16">
       <div className="px-2 py-8 text-center sm:px-6 sm:py-10">
-        <p className="text-5xl font-bold tracking-tight text-[#1B6392]">404</p>
-        <h1 className="mt-4 text-2xl font-bold text-[#555] sm:text-3xl">
-          {vi ? "Không tìm thấy trang" : "Page not found"}
+        <h1 className="text-5xl font-bold tracking-tight text-[#1B6392]">
+          404
         </h1>
+        <p className="mt-4 text-2xl font-bold text-[#555] sm:text-3xl">
+          {vi ? "Không tìm thấy trang" : "Page not found"}
+        </p>
         <p className="mx-auto mt-3 max-w-2xl text-base leading-7 text-[#666]">
           {vi
             ? "Trang bạn yêu cầu không tồn tại hoặc đã được thay đổi đường dẫn."

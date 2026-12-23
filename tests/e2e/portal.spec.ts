@@ -171,6 +171,14 @@ test.describe("read-only public portal", () => {
 
       await expectHealthyPage(page, `/${locale}/search`);
       await expect(page.getByRole("searchbox")).toBeVisible();
+
+      await expectHealthyPage(page, `/${locale}/templates`);
+      await expect(
+        page.getByRole("heading", {
+          level: 1,
+          name: locale === "vi" ? "Biểu mẫu" : "Templates",
+        }),
+      ).toBeVisible();
     });
   }
 

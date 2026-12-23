@@ -45,6 +45,7 @@ async function request(
   path: string,
   endpoint: string,
   params?: Record<string, string>,
+  expectedContract = "public-publications-v1",
 ) {
   if (!(await journals("vi")).some((j) => j.path === path))
     throw new Error("Unknown journal");
@@ -85,7 +86,7 @@ async function request(
     await reader.cancel();
   }
   const body = record(JSON.parse(Buffer.concat(chunks).toString("utf8")));
-  if (projection && body.contract !== "public-publications-v1")
+  if (projection && body.contract !== expectedContract)
     throw new Error("Unexpected projection contract");
   return body;
 }
@@ -147,7 +148,12 @@ export function safeGalleyUrl(path: string, value: string) {
 export async function articlePdf(path: string, articleId: number) {
   if (!id(articleId)) return null;
   try {
-    const body = await request(path, `articles/${articleId}/pdf`);
+    const body = await request(
+      path,
+      `articles/${articleId}/pdf`,
+      undefined,
+      "public-publications-v2",
+    );
     if (body.contract !== "public-publications-v2" || body.available !== true)
       return null;
     const viewerUrl = safeGalleyUrl(path, str(body.viewerUrl));

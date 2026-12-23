@@ -5,6 +5,7 @@ import {
   issueList,
   issueDetail,
   journalArticles,
+  articlePdf,
 } from "./multiJournal";
 import { GET } from "../../../app/api/ojs/[...path]/route";
 
@@ -90,6 +91,32 @@ const proxy = (path: string, query = "") =>
     ),
     { params: Promise.resolve({ path: path.split("/") }) },
   );
+
+test("PDF entitlement accepts only its v2 projection contract and validates public reader URLs", async () => {
+  process.env.OJS_PUBLIC_PROJECTION = "true";
+  const calls = mock(() => ({
+    contract: "public-publications-v2",
+    available: true,
+    viewerUrl: "https://upstream.example/sample/article/view/custom/pdf",
+    articleUrl: "https://upstream.example/sample/article/view/custom",
+  }));
+  assert.deepEqual(await articlePdf("sample", 1), {
+    viewerUrl: "https://public.example/sample/article/view/custom/pdf",
+    articleUrl: "https://public.example/sample/article/view/custom",
+  });
+  assert.equal(
+    calls[0].pathname,
+    "/sample/api/v1/publicPublications/articles/1/pdf",
+  );
+
+  mock(() => ({
+    contract: "public-publications-v1",
+    available: true,
+    viewerUrl: "https://upstream.example/sample/article/view/custom/pdf",
+    articleUrl: "https://upstream.example/sample/article/view/custom",
+  }));
+  assert.equal(await articlePdf("sample", 1), null);
+});
 
 test("registry deduplicates approved paths and rejects unknown journal before fetching", async () => {
   const calls = mock(() => {
