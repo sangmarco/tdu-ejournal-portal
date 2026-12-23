@@ -17,59 +17,152 @@ export function Header({ locale }: { locale: string }) {
   const links = [
     { href: `/${locale}`, label: vi ? 'Trang chủ' : 'Home' },
     { href: `/${locale}/about`, label: vi ? 'Giới thiệu' : 'About' },
-    { href: `/${locale}/current-issue`, label: vi ? 'Số mới nhất' : 'Latest issue' },
     { href: `/${locale}/archives`, label: vi ? 'Các số đã xuất bản' : 'Published issues' },
-    { href: `/${locale}/author-guidelines`, label: vi ? 'Tác giả & Phản biện' : 'Authors & Reviewers' },
+    { href: `/${locale}/templates`, label: vi ? 'Biểu mẫu' : 'Templates' },
+    {
+      href: `/${locale}/author-guidelines`,
+      label: vi ? 'Gửi bài & Phản biện' : 'Submission & Review',
+      children: [
+        { href: `/${locale}/author-guidelines`, label: vi ? 'Hướng dẫn gửi bài' : 'Submission guidelines' },
+      ],
+    },
   ];
-  const navLinkClass = 'whitespace-nowrap rounded-lg border border-transparent px-1 py-2 text-base font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-[#205778]';
+  const normalize = (path: string) => (path.replace(/\/+$/, '') || '/');
+  const currentPath = normalize(pathname);
+  const isActive = (href: string) => {
+    const target = normalize(href);
+    if (target === `/${locale}`) return currentPath === target;
+    if (target === `/${locale}/archives`) {
+      return currentPath === target || currentPath.startsWith(`/${locale}/journals`);
+    }
+    return currentPath === target || currentPath.startsWith(`${target}/`);
+  };
 
-  const desktopLinks = links.map(link => (
-    <Link
-      key={link.href}
-      href={link.href}
-      aria-current={pathname === link.href ? 'page' : undefined}
-      className={navLinkClass}
-    >
-      {link.label}
-    </Link>
-  ));
-  const mobileLinks = links.map(link => (
-    <Link
-      key={link.href}
-      href={link.href}
-      onClick={() => setOpenPath(null)}
-      aria-current={pathname === link.href ? 'page' : undefined}
-      className="rounded-lg px-3 py-3 text-base font-semibold text-slate-700 hover:bg-slate-50 aria-[current=page]:bg-slate-50"
-    >
-      {link.label}
-    </Link>
-  ));
+  const desktopLinks = links.map(link => {
+    const active = isActive(link.href);
+    const baseClass = `whitespace-nowrap rounded-lg border px-2 py-2 text-[15px] 2xl:text-base transition-colors hover:bg-slate-50 hover:font-bold hover:text-[#205778] ${active ? 'border-slate-200 bg-slate-100 font-bold text-[#205778]' : 'border-transparent font-semibold text-slate-600'}`;
 
-  const accountButtons = (mobile = false) => (
-    <div className={mobile ? 'flex flex-col gap-2 sm:flex-row xl:hidden' : 'hidden items-center gap-2 xl:flex'}>
+    if (link.children?.length) {
+      return (
+        <div key={link.href} className="group relative">
+          <Link
+            href={link.href}
+            aria-current={active ? 'page' : undefined}
+            aria-haspopup="menu"
+            className={baseClass}
+          >
+            {link.label}
+          </Link>
+          <div className="invisible absolute left-0 top-full z-50 min-w-[220px] pt-3 opacity-0 transition-all group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+            <div role="menu" aria-label={link.label} className="bg-slate-100 py-1 shadow-lg">
+              {link.children.map(child => {
+                const childActive = isActive(child.href);
+                return (
+                  <Link
+                    key={child.href}
+                    href={child.href}
+                    role="menuitem"
+                    aria-current={childActive ? 'page' : undefined}
+                    className={`block whitespace-nowrap px-2 py-2 text-[15px] transition-colors hover:bg-slate-200 hover:font-bold hover:text-[#205778] 2xl:text-base ${childActive ? 'font-bold text-[#205778]' : 'font-semibold text-slate-600'}`}
+                  >
+                    {child.label}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return (
       <Link
-        href={`/${locale}/login`}
-        onClick={mobile ? () => setOpenPath(null) : undefined}
-        className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-[#A8A8A8] bg-white px-3 py-2 text-sm font-semibold text-[#4B4B4B] transition-colors hover:border-[#205778] hover:text-[#205778] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#205778]"
+        key={link.href}
+        href={link.href}
+        aria-current={active ? 'page' : undefined}
+        className={baseClass}
       >
-        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-4 shrink-0" stroke="currentColor" strokeWidth="1.8">
-          <path d="M11 3h5a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-5M3 10h10m-4-4 4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        {vi ? 'ĐĂNG NHẬP' : 'SIGN IN'}
+        {link.label}
       </Link>
+    );
+  });
+
+  const mobileLinks = links.map(link => {
+    const active = isActive(link.href);
+
+    if (link.children?.length) {
+      return (
+        <div key={link.href} className="rounded-lg">
+          <Link
+            href={link.href}
+            onClick={() => setOpenPath(null)}
+            aria-current={active ? 'page' : undefined}
+            className={`block rounded-lg px-3 py-3 text-base transition-colors hover:bg-slate-50 ${active ? 'bg-slate-50 font-bold text-[#205778]' : 'font-semibold text-slate-700'}`}
+          >
+            {link.label}
+          </Link>
+          <div className="ml-3 mt-1 border-l border-slate-200 pl-2">
+            {link.children.map(child => {
+              const childActive = isActive(child.href);
+              return (
+                <Link
+                  key={child.href}
+                  href={child.href}
+                  onClick={() => setOpenPath(null)}
+                  aria-current={childActive ? 'page' : undefined}
+                  className={`block rounded-md px-3 py-2 text-sm transition-colors hover:bg-slate-50 hover:text-[#205778] ${childActive ? 'font-bold text-[#205778]' : 'font-semibold text-slate-600'}`}
+                >
+                  {child.label}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    return (
       <Link
-        href={`/${locale}/register`}
-        onClick={mobile ? () => setOpenPath(null) : undefined}
-        className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#205778] px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#163B54] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#205778]"
+        key={link.href}
+        href={link.href}
+        onClick={() => setOpenPath(null)}
+        aria-current={active ? 'page' : undefined}
+        className={`rounded-lg px-3 py-3 text-base transition-colors hover:bg-slate-50 ${active ? 'bg-slate-50 font-bold text-[#205778]' : 'font-semibold text-slate-700'}`}
       >
-        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-5 shrink-0" stroke="currentColor" strokeWidth="1.8">
-          <circle cx="7" cy="6" r="3" />
-          <path d="M2 17c0-2.8 2.2-5 5-5 1.4 0 2.6.5 3.5 1.4M15 11v6m-3-3h6" strokeLinecap="round" />
-        </svg>
-        {vi ? 'ĐĂNG KÝ' : 'REGISTER'}
+        {link.label}
       </Link>
-    </div>
-  );
+    );
+  });
+
+  const accountButtons = (mobile = false) => {
+    const accountButtonClass = `${mobile ? 'w-full sm:w-auto sm:min-w-[150px]' : 'min-w-[118px] 2xl:min-w-[136px]'} inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-[13px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#205778] 2xl:gap-2 2xl:px-3 2xl:text-sm`;
+
+    return (
+      <div className={mobile ? 'flex flex-col gap-2 sm:flex-row xl:hidden' : 'hidden items-center gap-2 xl:flex'}>
+        <Link
+          href={`/${locale}/login`}
+          onClick={mobile ? () => setOpenPath(null) : undefined}
+          className={`${accountButtonClass} border border-[#A8A8A8] bg-white text-[#4B4B4B] hover:border-[#205778] hover:text-[#205778]`}
+        >
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-4 shrink-0" stroke="currentColor" strokeWidth="1.8">
+            <path d="M11 3h5a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-5M3 10h10m-4-4 4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          {vi ? 'ĐĂNG NHẬP' : 'SIGN IN'}
+        </Link>
+        <Link
+          href={`/${locale}/register`}
+          onClick={mobile ? () => setOpenPath(null) : undefined}
+          className={`${accountButtonClass} bg-[#205778] text-white hover:bg-[#163B54]`}
+        >
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-4 shrink-0" stroke="currentColor" strokeWidth="1.8">
+            <circle cx="7" cy="6" r="3" />
+            <path d="M2 17c0-2.8 2.2-5 5-5 1.4 0 2.6.5 3.5 1.4M15 11v6m-3-3h6" strokeLinecap="round" />
+          </svg>
+          {vi ? 'ĐĂNG KÝ' : 'REGISTER'}
+        </Link>
+      </div>
+    );
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E2E2E2] bg-white text-[#172B3B]">
@@ -99,7 +192,7 @@ export function Header({ locale }: { locale: string }) {
           </span>
         </Link>
 
-        <nav aria-label={vi ? 'Điều hướng chính' : 'Main navigation'} className="hidden items-center gap-3.5 min-[1400px]:gap-4 2xl:gap-7 xl:flex">
+        <nav aria-label={vi ? 'Điều hướng chính' : 'Main navigation'} className="hidden items-center gap-2 min-[1280px]:gap-3 min-[1400px]:gap-4 2xl:gap-6 xl:flex">
           {desktopLinks}
         </nav>
 
