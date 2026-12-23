@@ -1,2 +1,2 @@
 // Hooks Index Export
-export * from "./useOJS";
+export * from './useOJS';

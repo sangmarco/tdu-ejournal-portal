@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/", destination: "/vi", permanent: false }];
   },
+  experimental: {
+    agentFeedback: true,
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

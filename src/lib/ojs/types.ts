@@ -273,7 +273,7 @@ export interface OJSSearchParams {
   page?: number;
   perPage?: number;
   sortField?: string;
-  sortDirection?: "asc" | "desc";
+  sortDirection?: 'asc' | 'desc';
   filter?: Record<string, string>;
   locale?: string;
 }

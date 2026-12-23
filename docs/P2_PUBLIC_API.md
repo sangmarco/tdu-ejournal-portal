@@ -1,17 +1,15 @@
 # Public OJS projection contract
 
 ## v2 — Phase 1 PDF entitlement
-
 `GET /{journal}/api/v1/publicPublications/articles/{positiveInteger}/pdf` performs a fresh anonymous entitlement check and returns `Cache-Control: no-store`.
 
 Allowed response: `{ "contract":"public-publications-v2", "available":true, "viewerUrl":"…/article/view/{article}/{galley}", "articleUrl":"…/article/view/{article}" }`.
 
 Missing, cross-journal, withdrawn/non-current, restricted/login-required, subscription/payment-only, remote, absent, or non-PDF galleys are indistinguishable `404 {"error":"Not available"}`. The endpoint never emits file IDs, paths, tokens, payment state, workflow fields, or raw file URLs. v1 issue list/detail remain unchanged.
 
+
 ## Browser gate
-
 Playwright production PASS 8/8: live denial, BFF 404, synthetic allowed/recheck/viewer, stale denial VI/EN tr�n desktop v� 375px. URL viewer c� th? canonical-redirect th�m locale OJS nhung ph?i gi? d�ng origin/journal/article/view path.
-
 # Hợp đồng public metadata P2 — triển khai cộng thêm trên v1
 
 Ngày rà soát: 2026-12-10. Schema máy đọc: [`public-publications-v1.schema.json`](public-publications-v1.schema.json).
@@ -33,7 +31,7 @@ Giữ marker `public-publications-v1` vì endpoint, envelope, visibility và ph�
 ## Ví dụ synthetic an toàn
 
 ```json
-{ "contract": "public-publications-v1", "itemsMax": 0, "items": [] }
+{"contract":"public-publications-v1","itemsMax":0,"items":[]}
 ```
 
 ```json
@@ -43,12 +41,12 @@ Giữ marker `public-publications-v1` vì endpoint, envelope, visibility và ph�
   "status": 3,
   "issueId": 12,
   "sectionId": 3,
-  "title": { "vi": "Bài minh họa tổng hợp" },
+  "title": {"vi": "Bài minh họa tổng hợp"},
   "datePublished": "2026-01-01",
   "urlPublished": "https://journals.example.org/index.php/demo/article/view/synthetic",
-  "authors": [{ "displayName": "Tác giả minh họa" }],
-  "abstract": { "vi": "Nội dung tổng hợp, không phải dữ liệu live." },
-  "keywords": { "vi": ["minh họa"] },
+  "authors": [{"displayName": "Tác giả minh họa"}],
+  "abstract": {"vi": "Nội dung tổng hợp, không phải dữ liệu live."},
+  "keywords": {"vi": ["minh họa"]},
   "identifiers": []
 }
 ```
