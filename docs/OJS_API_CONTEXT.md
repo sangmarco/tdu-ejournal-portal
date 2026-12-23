@@ -1,7 +1,9 @@
 # OJS API context – evidence from 25/11/2026
-Installed source verified read-only on 2026-11-26: `C:\xampp\htdocs\ojs\dbscripts\xml\version.xml:13–20` declares OJS 3.5.0.6, tag 3_5_0-6 (2026-10-31). Database upgrade state not inspected. Base http://localhost/ojs/index.php; approved test journal tapchi1, numeric context 1. Fresh anonymous REST list/detail return 401; locale reader pages and OAI are reachable. See API_ENDPOINTS for exact middleware chain and TEST_REPORT for scope.
+
+Installed source verified read-only on 2026-11-26: `C:\xampp\htdocs\ojs\dbscripts\xml\version.xml:13–20` declares OJS 3.5.0.6, tag 3_5_0-6 (2026-10-31). Database upgrade state not inspected. Base http://localhost/ojs/index.php; approved test journal tapchi1, numeric context 1. Fresh anonymous REST list/detail return 401; locale reader pages and OAI are reachable. See [API evidence](API_ENDPOINTS.md) for the middleware chain and verification scope.
 
 ## Installed visibility evidence (supersedes historical uncertainty below)
+
 - `lib/pkp/classes/submission/PKPSubmission.php:44` defines STATUS_PUBLISHED = **3**. Legacy display status 7 is not an upstream publication value.
 - Stock IssueController requires a user both through global PolicyAuthorizer -> UserRolesRequiredPolicy and route-level has.user/roles. No setting-only public REST fix established.
 - `pages/oai/OAIHandler.php:30–31,39–49,58–65` disables session initialization and checks global OAI enablement. `classes/oai/ojs/OAIDAO.php:245–340` excludes journals without enableOai=1, joins current publication, requires published issue/enabled journal/published submission, scopes journal/section and includes tombstones.
@@ -11,6 +13,7 @@ Installed source verified read-only on 2026-11-26: `C:\xampp\htdocs\ojs\dbscript
 - Live public projection verified: GenericPlugin `publicPublications` is deployed and active in `C:\xampp\htdocs\ojs\plugins\generic\publicPublications`. Endpoints `GET /{journal}/api/v1/publicPublications/issues` and `/issues/{id}` return HTTP 200 anonymously with contract `"public-publications-v1"`, matching portal requirements without admin credentials. Correction from fresh continuation: REST returns 2 articles after fixing the local base path, but OAI enrichment counts are zero; live REST/OAI merge is NOT VERIFIED.
 
 ## Historical supplied response evidence
+
 GET /tapchi1/api/v1/issues: supplied JSON shows items and itemsMax; id/journalId/volume/year numbers, number string, title/description locale maps, identification, published boolean, datePublished, publishedUrl. No articles/current fields in list sample. coverImage and doiObject null, coverImageUrl and galleys empty in sample.
 GET /tapchi1/api/v1/issues/1: published issue includes two articles and sections. Submission has id, contextId, currentPublicationId, locale, status=3, publications, urlPublished. Publication has id, submissionId, status=3, title/fullTitle, authorsStringIncludeInBrowse, datePublished, sectionId, pages, locale, galleys, doiObject, coverImage, urlPublished. Select exact currentPublicationId and require matching submissionId/contextId and published statuses. Do not fall back to arbitrary historical publication. Sections have id, contextId, title and abbrev. Link within journal. Neither detailed author objects nor abstract/keywords were observed in REST sample.
 Observed galley label PDF had file=null, submissionFileId=null and isApproved=false; do not promise PDF. DOI was null. Published URL may contain a custom article slug, not numeric ID; preserve verified public URL.
