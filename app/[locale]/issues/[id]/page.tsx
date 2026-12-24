@@ -1,6 +1,6 @@
-import { notFound, redirect, RedirectType } from 'next/navigation';
-import { Locale, locales } from '@/lib/i18n';
-import { journals, issueDetail } from '@/lib/ojs/multiJournal';
+import { notFound, redirect, RedirectType } from "next/navigation";
+import { Locale, locales } from "@/lib/i18n";
+import { journals, issueDetail } from "@/lib/ojs/multiJournal";
 
 interface IssuePageProps {
   params: Promise<{ locale: Locale; id: string }>;
@@ -17,7 +17,10 @@ export default async function IssuePage({ params }: IssuePageProps) {
   for (const j of registeredJournals) {
     const detail = await issueDetail(j.path, issueId).catch(() => null);
     if (detail) {
-      redirect(`/${locale}/journals/${j.path}/issues/${issueId}`, RedirectType.replace);
+      redirect(
+        `/${locale}/journals/${j.path}/issues/${issueId}`,
+        RedirectType.replace,
+      );
     }
   }
 

@@ -1,7 +1,7 @@
-import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { Locale, locales, dict } from '@/lib/i18n';
-import AboutContent from './AboutContent';
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Locale, locales, dict } from "@/lib/i18n";
+import AboutContent from "./AboutContent";
 
 interface AboutPageProps {
   params: Promise<{ locale: Locale }>;
@@ -11,7 +11,9 @@ export async function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
 
-export async function generateMetadata({ params }: AboutPageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: AboutPageProps): Promise<Metadata> {
   const { locale } = await params;
   if (!locales.includes(locale)) notFound();
   const t = dict[locale];

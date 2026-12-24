@@ -1,10 +1,10 @@
-import Image from 'next/image';
+import Image from "next/image";
 
 export function Footer({ locale }: { locale: string }) {
-  const vi = locale === 'vi';
+  const vi = locale === "vi";
   const address = vi
-    ? 'Số 3 Vũ Công Đán, Phường Tứ Minh, Hải Dương'
-    : 'No. 3 Vu Cong Dan, Tu Minh Ward, Hai Duong';
+    ? "Số 3 Vũ Công Đán, Phường Tứ Minh, Hải Dương"
+    : "No. 3 Vu Cong Dan, Tu Minh Ward, Hai Duong";
   const mapQuery = encodeURIComponent(address);
   const mapEmbedUrl = `https://maps.google.com/maps?q=${mapQuery}&output=embed`;
 
@@ -14,41 +14,45 @@ export function Footer({ locale }: { locale: string }) {
         <section>
           <Image
             src="/images/logos/logo_truong.png"
-            alt={vi ? 'Logo Trường Đại học Thành Đông' : 'Thanh Dong University logo'}
+            alt={
+              vi
+                ? "Logo Trường Đại học Thành Đông"
+                : "Thanh Dong University logo"
+            }
             width={140}
             height={140}
             className="h-[68px] w-[68px] object-contain md:h-20 md:w-20 lg:-ml-2"
           />
           <h2 className="mt-2 max-w-[569px] text-lg font-semibold leading-[1.2] tracking-[-0.02em]">
             {vi
-              ? 'Tạp chí khoa học đại học Thành Đông'
-              : 'Thanh Dong University Journal of Science'}
+              ? "Tạp chí khoa học đại học Thành Đông"
+              : "Thanh Dong University Journal of Science"}
           </h2>
           <div className="mt-3 space-y-1 text-sm leading-5 text-white/90">
             <p>
               <span className="font-semibold text-white">
-                {vi ? 'Cơ quan chủ quản:' : 'Governing institution:'}
-              </span>{' '}
-              {vi ? 'Trường Đại học Thành Đông' : 'Thanh Dong University'}
+                {vi ? "Cơ quan chủ quản:" : "Governing institution:"}
+              </span>{" "}
+              {vi ? "Trường Đại học Thành Đông" : "Thanh Dong University"}
             </p>
             <p>
               <span className="font-semibold text-white">
-                {vi ? 'Giấy phép hoạt động:' : 'Publication license:'}
-              </span>{' '}
-              {vi ? 'Chưa được xác nhận' : 'Not yet verified'}
+                {vi ? "Giấy phép hoạt động:" : "Publication license:"}
+              </span>{" "}
+              {vi ? "Chưa được xác nhận" : "Not yet verified"}
             </p>
             <p>
               <span className="font-semibold text-white">
-                {vi ? 'Tổng biên tập:' : 'Editor-in-Chief:'}
-              </span>{' '}
-              {vi ? 'Chưa được xác nhận' : 'Not yet verified'}
+                {vi ? "Tổng biên tập:" : "Editor-in-Chief:"}
+              </span>{" "}
+              {vi ? "Chưa được xác nhận" : "Not yet verified"}
             </p>
           </div>
         </section>
 
         <section className="md:pt-[88px]">
           <h2 className="text-lg font-semibold leading-[1.2]">
-            {vi ? 'Liên hệ' : 'Contact'}
+            {vi ? "Liên hệ" : "Contact"}
           </h2>
           <address className="mt-3 space-y-1 not-italic">
             <div className="flex items-start gap-2">
@@ -84,7 +88,7 @@ export function Footer({ locale }: { locale: string }) {
                 />
               </svg>
               <p className="text-sm leading-5 text-white/90">
-                {vi ? ' 0987.759.668' : ' 0987.759.668'}
+                {vi ? " 0987.759.668" : " 0987.759.668"}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -115,7 +119,11 @@ export function Footer({ locale }: { locale: string }) {
         <section className="mx-auto w-full max-w-[260px] md:col-span-2 md:max-w-[320px] lg:col-span-1 lg:mx-0 lg:mt-5 lg:max-w-[300px] lg:justify-self-end">
           <div className="aspect-[16/9] overflow-hidden bg-white/10">
             <iframe
-              title={vi ? 'Bản đồ vị trí Trường Đại học Thành Đông' : 'Map to Thanh Dong University'}
+              title={
+                vi
+                  ? "Bản đồ vị trí Trường Đại học Thành Đông"
+                  : "Map to Thanh Dong University"
+              }
               src={mapEmbedUrl}
               loading="lazy"
               referrerPolicy="no-referrer"

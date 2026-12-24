@@ -1,58 +1,112 @@
 // Public DTOs only. OJS 3.5.0.6 sample: published submission/publication status = 3.
 // Additive v1 metadata extension. Unknown/invalid/oversized values are omitted.
-const LIMITS = { locales: 8, localized: 20_000, authors: 100, name: 500, affiliations: 20, affiliation: 1_000, keywords: 100, keyword: 500 } as const;
+const LIMITS = {
+  locales: 8,
+  localized: 20_000,
+  authors: 100,
+  name: 500,
+  affiliations: 20,
+  affiliation: 1_000,
+  keywords: 100,
+  keyword: 500,
+} as const;
 export type Row = Record<string, unknown>;
-export const record = (v: unknown): Row => v !== null && typeof v === 'object' && !Array.isArray(v) ? v as Row : {};
-export const rows = (v: unknown): Row[] => Array.isArray(v) ? v.map(record) : [];
-export const str = (v: unknown): string => typeof v === 'string' ? v : '';
-export const id = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v > 0;
+export const record = (v: unknown): Row =>
+  v !== null && typeof v === "object" && !Array.isArray(v) ? (v as Row) : {};
+export const rows = (v: unknown): Row[] =>
+  Array.isArray(v) ? v.map(record) : [];
+export const str = (v: unknown): string => (typeof v === "string" ? v : "");
+export const id = (v: unknown): v is number =>
+  typeof v === "number" && Number.isSafeInteger(v) && v > 0;
 export const published = (v: unknown) => v === true || v === 1;
-export const strings = (v: unknown): string[] => Array.isArray(v) ? v.filter(x => typeof x === 'string') : [];
+export const strings = (v: unknown): string[] =>
+  Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
 
-export function localized(v: unknown): Record<string,string> {
-  return Object.fromEntries(Object.entries(record(v)).slice(0, LIMITS.locales).filter((entry): entry is [string,string] => typeof entry[1] === 'string' && entry[1].length <= LIMITS.localized));
+export function localized(v: unknown): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(record(v))
+      .slice(0, LIMITS.locales)
+      .filter(
+        (entry): entry is [string, string] =>
+          typeof entry[1] === "string" && entry[1].length <= LIMITS.localized,
+      ),
+  );
 }
 
 export function label(v: unknown, locale: string) {
   const values = localized(v);
-  return str(v) || values[locale] || values[locale === 'vi' ? 'vi_VN' : 'en_US'] || Object.values(values).find(Boolean) || '';
+  return (
+    str(v) ||
+    values[locale] ||
+    values[locale === "vi" ? "vi_VN" : "en_US"] ||
+    Object.values(values).find(Boolean) ||
+    ""
+  );
 }
 
 export function isValidOrcidUri(v: unknown): v is string {
-  if (typeof v !== 'string' || !/^https:\/\/orcid\.org\/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$/.test(v)) return false;
-  const chars = v.slice('https://orcid.org/'.length).replaceAll('-', '');
+  if (
+    typeof v !== "string" ||
+    !/^https:\/\/orcid\.org\/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$/.test(v)
+  )
+    return false;
+  const chars = v.slice("https://orcid.org/".length).replaceAll("-", "");
   let total = 0;
   for (const char of chars.slice(0, 15)) total = (total + Number(char)) * 2;
-  const check = (12 - total % 11) % 11;
-  return chars[15] === (check === 10 ? 'X' : String(check));
+  const check = (12 - (total % 11)) % 11;
+  return chars[15] === (check === 10 ? "X" : String(check));
 }
 
 export function normalizeDoi(v: unknown): string | undefined {
-  if (typeof v !== 'string') return undefined;
-  let value = v.trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '').replace(/^doi:\s*/i, '');
-  try { value = decodeURIComponent(value); } catch { return undefined; }
-  if (value.length > 255 || !/^10\.\d{4,9}\/[-._;()/:A-Z0-9]+$/i.test(value) || /[\s<>"?#]/.test(value)) return undefined;
+  if (typeof v !== "string") return undefined;
+  let value = v
+    .trim()
+    .replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, "")
+    .replace(/^doi:\s*/i, "");
+  try {
+    value = decodeURIComponent(value);
+  } catch {
+    return undefined;
+  }
+  if (
+    value.length > 255 ||
+    !/^10\.\d{4,9}\/[-._;()/:A-Z0-9]+$/i.test(value) ||
+    /[\s<>"?#]/.test(value)
+  )
+    return undefined;
   return value;
 }
 
 export function isValidDoiUrl(v: unknown): v is string {
-  return typeof v === 'string' && /^https:\/\/doi\.org\//i.test(v) && normalizeDoi(v) !== undefined;
+  return (
+    typeof v === "string" &&
+    /^https:\/\/doi\.org\//i.test(v) &&
+    normalizeDoi(v) !== undefined
+  );
 }
 
 export function isValidIssn(v: unknown): v is string {
-  if (typeof v !== 'string' || !/^[0-9]{4}-?[0-9]{3}[0-9X]$/.test(v)) return false;
-  const chars = v.replace('-', '');
-  const sum = [...chars.slice(0, 7)].reduce((n, char, i) => n + Number(char) * (8 - i), 0);
-  const check = (11 - sum % 11) % 11;
-  return chars[7] === (check === 10 ? 'X' : String(check));
+  if (typeof v !== "string" || !/^[0-9]{4}-?[0-9]{3}[0-9X]$/.test(v))
+    return false;
+  const chars = v.replace("-", "");
+  const sum = [...chars.slice(0, 7)].reduce(
+    (n, char, i) => n + Number(char) * (8 - i),
+    0,
+  );
+  const check = (11 - (sum % 11)) % 11;
+  return chars[7] === (check === 10 ? "X" : String(check));
 }
 
 // P2: validate license URL as http(s) with safe host/path; no credentials
 export function isValidLicenseUrl(v: unknown): v is string {
-  if (typeof v !== 'string') return false;
+  if (typeof v !== "string") return false;
   try {
     const u = new URL(v);
-    return (u.protocol === 'http:' || u.protocol === 'https:') && !u.username && !u.password;
+    return (
+      (u.protocol === "http:" || u.protocol === "https:") &&
+      !u.username &&
+      !u.password
+    );
   } catch {
     return false;
   }
@@ -132,7 +186,8 @@ export interface PublicGalley {
 }
 
 export function mapIssue(item: Row, path: string): PublicIssue | null {
-  if (!published(item.published) || !id(item.id) || !id(item.journalId)) return null;
+  if (!published(item.published) || !id(item.id) || !id(item.journalId))
+    return null;
   const issueId = item.id;
   const journalId = item.journalId;
   const issue: PublicIssue = {
@@ -142,9 +197,9 @@ export function mapIssue(item: Row, path: string): PublicIssue | null {
     title: localized(item.title),
     description: localized(item.description),
     identification: str(item.identification),
-    volume: String(item.volume ?? ''),
-    number: String(item.number ?? ''),
-    year: typeof item.year === 'number' ? item.year : 0,
+    volume: String(item.volume ?? ""),
+    number: String(item.number ?? ""),
+    year: typeof item.year === "number" ? item.year : 0,
     datePublished: str(item.datePublished),
     published: true,
     current: published(item.current),
@@ -167,19 +222,32 @@ export function mapIssue(item: Row, path: string): PublicIssue | null {
 
 export function mapArticles(issue: Row, path: string): PublicArticle[] {
   if (!mapIssue(issue, path)) return [];
-  return rows(issue.articles).flatMap(a => {
-    if (!id(a.id) || !id(a.currentPublicationId) || a.status !== 3 || a.contextId !== issue.journalId) return [];
-    const p = rows(a.publications).find(p => p.id === a.currentPublicationId && p.submissionId === a.id && p.status === 3);
+  return rows(issue.articles).flatMap((a) => {
+    if (
+      !id(a.id) ||
+      !id(a.currentPublicationId) ||
+      a.status !== 3 ||
+      a.contextId !== issue.journalId
+    )
+      return [];
+    const p = rows(a.publications).find(
+      (p) =>
+        p.id === a.currentPublicationId &&
+        p.submissionId === a.id &&
+        p.status === 3,
+    );
     if (!p || !str(p.datePublished) || !str(p.urlPublished)) return [];
     const sectionId = p.sectionId;
     if (!id(sectionId)) return [];
-    const section = rows(issue.sections).find(s => s.id === sectionId && s.contextId === a.contextId);
+    const section = rows(issue.sections).find(
+      (s) => s.id === sectionId && s.contextId === a.contextId,
+    );
     const article: PublicArticle = {
       id: a.id as number,
       publicationId: a.currentPublicationId as number,
       journalId: a.contextId as number,
       journalPath: path,
-      issueId: (issue.id as number),
+      issueId: issue.id as number,
       status: 3,
       title: localized(p.fullTitle ?? p.title),
       sectionId: sectionId as number,
@@ -205,18 +273,27 @@ export function mapArticles(issue: Row, path: string): PublicArticle[] {
 
 // P2: map OJS author array to structured public authors
 function mapAuthors(authorData: unknown): PublicAuthor[] {
-  return rows(authorData).slice(0, LIMITS.authors).flatMap(a => {
-    const displayName = str(a.fullName);
-    if (!displayName || displayName.length > LIMITS.name) return [];
-    const author: PublicAuthor = { displayName };
-    if (str(a.givenName).length <= LIMITS.name && str(a.givenName)) author.givenName = str(a.givenName);
-    if (str(a.familyName).length <= LIMITS.name && str(a.familyName)) author.familyName = str(a.familyName);
-    const affiliations = rows(a.affiliations).slice(0, LIMITS.affiliations).map(af => str(af.name ?? af)).filter(value => value.length > 0 && value.length <= LIMITS.affiliation);
-    if (affiliations.length) author.affiliations = affiliations;
-    const orcid = str(a.orcid);
-    if (isValidOrcidUri(orcid)) author.orcid = orcid;
-    return [author];
-  });
+  return rows(authorData)
+    .slice(0, LIMITS.authors)
+    .flatMap((a) => {
+      const displayName = str(a.fullName);
+      if (!displayName || displayName.length > LIMITS.name) return [];
+      const author: PublicAuthor = { displayName };
+      if (str(a.givenName).length <= LIMITS.name && str(a.givenName))
+        author.givenName = str(a.givenName);
+      if (str(a.familyName).length <= LIMITS.name && str(a.familyName))
+        author.familyName = str(a.familyName);
+      const affiliations = rows(a.affiliations)
+        .slice(0, LIMITS.affiliations)
+        .map((af) => str(af.name ?? af))
+        .filter(
+          (value) => value.length > 0 && value.length <= LIMITS.affiliation,
+        );
+      if (affiliations.length) author.affiliations = affiliations;
+      const orcid = str(a.orcid);
+      if (isValidOrcidUri(orcid)) author.orcid = orcid;
+      return [author];
+    });
 }
 
 // P2: map OJS keywords (may be flat string or array by locale)
@@ -225,8 +302,14 @@ function mapKeywords(keywordData: unknown): Record<string, string[]> {
   const kw = record(keywordData);
   for (const [locale, value] of Object.entries(kw).slice(0, LIMITS.locales)) {
     // A source string is one keyword; splitting it would invent structure.
-    const values = typeof value === 'string' ? [value] : Array.isArray(value) ? value : [];
-    const bounded = values.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= LIMITS.keyword).slice(0, LIMITS.keywords);
+    const values =
+      typeof value === "string" ? [value] : Array.isArray(value) ? value : [];
+    const bounded = values
+      .filter(
+        (x): x is string =>
+          typeof x === "string" && x.length > 0 && x.length <= LIMITS.keyword,
+      )
+      .slice(0, LIMITS.keywords);
     if (bounded.length) result[locale] = [...new Set(bounded)];
   }
   return result;
@@ -236,7 +319,7 @@ function mapKeywords(keywordData: unknown): Record<string, string[]> {
 function mapIdentifiers(pub: Row): PublicIdentifier[] {
   const ids: PublicIdentifier[] = [];
   const doi = normalizeDoi(pub.doi);
-  if (doi) ids.push({ type: 'doi', value: doi });
+  if (doi) ids.push({ type: "doi", value: doi });
   return ids;
 }
 
