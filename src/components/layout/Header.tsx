@@ -24,6 +24,7 @@ export function Header({ locale }: { locale: string }) {
       label: vi ? 'Gửi bài & Phản biện' : 'Submission & Review',
       children: [
         { href: `/${locale}/author-guidelines`, label: vi ? 'Hướng dẫn gửi bài' : 'Submission guidelines' },
+        { href: `/${locale}/peer-review`, label: vi ? 'Quy trình phản biện' : 'Peer review process' },
       ],
     },
   ];
@@ -63,6 +64,7 @@ export function Header({ locale }: { locale: string }) {
                     href={child.href}
                     role="menuitem"
                     aria-current={childActive ? 'page' : undefined}
+                    onClick={(e) => e.currentTarget.blur()}
                     className={`block whitespace-nowrap px-2 py-2 text-[15px] transition-colors hover:bg-slate-200 hover:font-bold hover:text-[#205778] 2xl:text-base ${childActive ? 'font-bold text-[#205778]' : 'font-semibold text-slate-600'}`}
                   >
                     {child.label}
